@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "types": ["node"]
+  },
+  "include": ["./**/*.ts", "../src/lib/schedule.ts", "../src/lib/i18n.ts", "../src/lib/bot.ts", "../src/lib/item.ts", "../src/lib/numbers.ts", "../src/types.ts", "../src/engine-guards.ts"],
+  "exclude": ["generated"]
+}

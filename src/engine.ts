@@ -1,0 +1,951 @@
+import { teachableWord } from './engine-guards';
+import { flushNow } from './state';
+import { editSessionPatient, firstName, getPatient, io, log, partnerLang, patchSession, pushMessages, say, sessionPatient, updatePatient } from './core';
+import { riskyPartner } from './data/medicines';
+import { exactMatch, key, matchMedicine, similarity, titleCase } from './lib/fuzzy';
+import { LANG_NAME } from './lib/i18n';
+import {
+  doseSpoken, durationText, fmt12Short, itemSentence, itemStatus, newItem, parseClock, readbackText, slotPhraseEn, syncItem, uid,
+} from './lib/item';
+import { llmEnabled } from './lib/llmConfig';
+import { applyDictionary, normalize, plain } from './lib/normalize';
+import { extractPhone } from './lib/numbers';
+import { parseDictation, parseDuration, parseEntries, parseFreq, proposalFor, reparseSegment, type ParseOutput } from './lib/parser';
+import { buildEvents, partnerIntro, planMessages, tick } from './reminders';
+import { emptySession, setUi, store } from './state';
+import type { DoseSlot, Item, Lang, Patient, Pending, Slot } from './types';
+
+// ---------- small helpers ----------
+
+const LANG_WORDS: [RegExp, Lang][] = [
+  [/\benglish\b|अंग्रेज़ी|అంగ్లం|ఇంగ్లీష్/i, 'en'],
+  [/\bhindi\b|हिंदी|हिन्दी/i, 'hi'],
+  [/\btelugu\b|తెలుగు/i, 'te'],
+  [/\btamil\b|தமிழ்/i, 'ta'],
+  [/\bkannada\b|ಕನ್ನಡ/i, 'kn'],
+];
+export function detectLang(text: string): Lang | undefined {
+  return LANG_WORDS.find(([re]) => re.test(text))?.[1];
+}
+
+const LANG_NAMES_RE = 'english|hindi|telugu|tamil|kannada';
+const YES_RE = /^(yes|yeah|yep|haan|han|ha|correct|right|ok|okay|theek hai|thik hai|sahi|avunu|aam|houdu)\b/;
+const NO_RE = /^(no|nope|nahi|nahin|wrong|not|kaadu|illai|illa)\b/;
+
+const items = () => store.get().session.items;
+const dictWords = () => store.get().doctor.personalDictionary.map((d) => d.correct);
+
+function setItems(next: Item[]) {
+  patchSession({ items: next });
+}
+
+function updateItem(id: string, fn: (it: Item) => Item, flash = true) {
+  const n = (store.get().session.flash?.n ?? 0) + 1;
+  patchSession((s) => ({
+    items: s.items.map((it) => (it.id === id ? syncItem(fn({ ...it })) : it)),
+    lastItemId: id,
+    ...(flash ? { flash: { itemId: id, n } } : {}),
+  }));
+}
+
+function getItem(id: string) {
+  return items().find((i) => i.id === id);
+}
+
+const dropUncertain = (it: Item, f: string) => ({ ...it, uncertain: it.uncertain.filter((u) => u !== f && !(f === 'dose' && u === 'dose_high')) });
+
+function freqWord(n: number) {
+  return n === 1 ? 'Once a day' : n === 2 ? 'Twice a day' : n === 3 ? 'Three times a day' : `${n} times a day`;
+}
+const SLOT_WORD: Record<Slot, string> = { morning: 'morning', afternoon: 'afternoon', evening: 'evening', night: 'night', bedtime: 'bedtime', custom: 'custom time' };
+function slotList(entries: DoseSlot[]) {
+  const w = entries.map((e) => (e.slot === 'custom' ? fmt12Short(e.time) : SLOT_WORD[e.slot]));
+  return w.length > 1 ? w.slice(0, -1).join(', ') + ' and ' + w[w.length - 1] : w.join('');
+}
+
+function inProgress(): boolean {
+  const s = store.get().session;
+  return !!s.patientId && (s.phase === 'dictating' || s.phase === 'readback');
+}
+
+// ---------- questions ----------
+
+interface Question {
+  pending: Pending;
+  text: string;
+}
+
+export function nextQuestion(): Question | null {
+  const s = store.get().session;
+  const p = sessionPatient();
+  if (!p) return null;
+  const fn = firstName(p);
+  if (!p.phone) return { pending: { kind: 'patient_phone' }, text: `What is ${fn}'s phone number?` };
+  if (!p.language) return { pending: { kind: 'patient_language' }, text: `In which language should ${fn} get reminders: English, Hindi, Telugu, Tamil or Kannada?` };
+  if (p.companionOn && p.companion && !p.companion.phone) return { pending: { kind: 'partner_phone' }, text: `What is ${p.companion.name}'s phone number?` };
+  for (const it of s.items) {
+    const f = it.flags;
+    if (f.includes('unknown_name')) return { pending: { kind: 'unknown', itemId: it.id }, text: `I don't know "${it.heardAs ?? it.name}". Not in list, please spell or type it.` };
+    if (f.includes('ambiguous_name')) {
+      const [a, b] = it.candidates;
+      return { pending: { kind: 'disambiguate', itemId: it.id, options: it.candidates }, text: b ? `Did you mean ${a} or ${b}?` : `Did you mean ${a}?` };
+    }
+    if (f.includes('unsupported_schedule')) {
+      return {
+        pending: { kind: 'field', itemId: it.id, field: 'times' },
+        text: `${it.name} is "${it.unsupported}". Rem can only send daily reminders. Please tell ${fn} directly, and say remove ${it.name}.`,
+      };
+    }
+    if (f.includes('missing:dose')) return { pending: { kind: 'field', itemId: it.id, field: 'dose' }, text: `What is the dose of ${it.name}?` };
+    if (f.includes('missing:times')) {
+      if (it.proposal && it.freq) return { pending: { kind: 'freq_fix', itemId: it.id, proposal: it.proposal }, text: `${freqWord(it.freq)}: ${slotList(it.proposal)}?` };
+      return { pending: { kind: 'field', itemId: it.id, field: 'times' }, text: `At what time should ${fn} take ${it.name}?` };
+    }
+    if (f.includes('missing:duration')) {
+      return {
+        pending: { kind: 'field', itemId: it.id, field: 'duration' },
+        text: it.type === 'followup' ? `When should ${fn} come back?` : `For how many days should ${fn} take ${it.name}?`,
+      };
+    }
+    if (f.includes('uncertain:dose_high')) {
+      return { pending: { kind: 'field', itemId: it.id, field: 'dose' }, text: `${it.name} ${doseSpoken(it)} is higher than usual. Please say the dose again to confirm.` };
+    }
+    if (f.includes('uncertain:dose')) return { pending: { kind: 'field', itemId: it.id, field: 'dose' }, text: `I didn't catch the dose for ${it.name}. Please repeat.` };
+    if (f.includes('uncertain:times')) return { pending: { kind: 'field', itemId: it.id, field: 'times' }, text: `I didn't catch the time for ${it.name}. Please repeat.` };
+    if (f.includes('uncertain:duration')) return { pending: { kind: 'field', itemId: it.id, field: 'duration' }, text: `I didn't catch how long ${it.name} should be taken. Please repeat.` };
+    if (f.includes('freq_mismatch')) {
+      if (it.proposal && it.freq) return { pending: { kind: 'freq_fix', itemId: it.id, proposal: it.proposal }, text: `${freqWord(it.freq)}: ${slotList(it.proposal)}?` };
+      return { pending: { kind: 'field', itemId: it.id, field: 'times' }, text: `${freqWord(it.freq ?? 0)}, but I heard ${it.schedule.length}. Which times for ${it.name}?` };
+    }
+  }
+  return null;
+}
+
+/** After any change: ask the next open question, or read back once the doctor has said "done". */
+async function afterChange() {
+  const q = nextQuestion();
+  if (q) {
+    patchSession({ pending: q.pending });
+    await say(q.text);
+    return;
+  }
+  const s = store.get().session;
+  patchSession({ pending: null });
+  if (s.doneRequested) {
+    patchSession({ doneRequested: false, phase: 'readback' });
+    await say(readbackText(s.items, recipientsText()));
+  }
+}
+
+const lastDigits = (phone?: string) => (phone ? phone.slice(-4).split('').join(' ') : 'unknown');
+
+/** Read back where messages go: one misheard digit would send health data to a stranger. */
+function recipientsText(): string {
+  const p = sessionPatient();
+  if (!p) return '';
+  let t = `Messages go to ${p.name}, number ending ${lastDigits(p.phone)}, in ${LANG_NAME[p.language ?? 'en']}.`;
+  if (p.companionOn && p.companion) t += ` Partner ${p.companion.name}, number ending ${lastDigits(p.companion.phone)}, in ${LANG_NAME[partnerLang(p)]}.`;
+  return t;
+}
+
+// ---------- entry point ----------
+
+let chain: Promise<void> = Promise.resolve();
+
+/** Every doctor input (mic, text box, Simulate buttons) comes through here, in order. */
+export function handleDoctorText(raw: string, confidence = 1): Promise<void> {
+  io.interrupt();
+  chain = chain.then(() => processText(raw, confidence)).catch((e) => console.error(e));
+  return chain;
+}
+
+async function processText(raw: string, confidence: number) {
+  const text = raw.trim();
+  if (!text) return;
+  log('doctor', text);
+  setUi({ banner: null });
+  // "no, make it 10" / "sorry, metformin 1000": the correction is what follows.
+  const corrected = text.replace(/^\s*(?:(?:no|nahi|sorry|actually|correction|i mean|not that|wait)[\s,.!]+)+/i, '');
+  const applied = applyDictionary(corrected || text, store.get().doctor.personalDictionary);
+  const p = plain(applied);
+  const n = normalize(applied);
+  const s = store.get().session;
+
+  if ((s.pending?.kind === 'confirm_partner' || s.pending?.kind === 'confirm_discard' || s.pending?.kind === 'confirm_name') && (await answerPending(s.pending, p, n, applied))) return;
+  if (/^(cancel|cancel (this|it|that|everything|prescription|the prescription)|discard( it)?)$/.test(p)) return cancel();
+  if (/\bnew patient\b/.test(p)) {
+    const cur = sessionPatient();
+    if (inProgress() && s.items.length && cur) {
+      patchSession({ pending: { kind: 'confirm_discard', text: applied } });
+      await say(`This will discard the prescription for ${cur.name}. Say yes to start a new patient, or keep dictating.`);
+      return;
+    }
+    return newPatient(applied);
+  }
+  if (/\bcompanion( mode)? (on|off)\b|\bcompanion mode\b/.test(p)) return companion(applied, p);
+  const langOnly = p.match(new RegExp(`^(\\p{L}+) in (${LANG_NAMES_RE})$`, 'u'));
+  if (langOnly && (await personLanguage(langOnly[1], langOnly[2]))) return;
+
+  const isCommandVerb = /^(change|remove|delete|add|make|set|update|move|repeat|confirm|done|bas)\b/.test(p);
+  const endsDone = /\b(done|bas|ho gaya|that's it|that is it|that's all|that is all|finished)$/.test(p);
+  // An answer to an open question is short. Anything that names a new medicine or routine is dictation.
+  const namesNewItem = !!s.pending && !['disambiguate', 'unknown'].includes(s.pending.kind) && parseDictation(n, dictWords()).items.length > 0;
+  if (s.pending && !isCommandVerb && !endsDone && !namesNewItem && (await answerPending(s.pending, p, n, applied, confidence))) return;
+
+  if (/^(confirm|confirmed|theek hai|thik hai|okay send|ok send|yes confirm|confirm and send)$/.test(p)) return confirm();
+  if (/^(repeat|say again|read again|repeat that|repeat please|please repeat)$/.test(p)) return repeat();
+
+  const done = p.match(/^(.*?)\s*\b(done|bas|ho gaya|that's it|that is it|that's all|that is all|finished)$/);
+  if (done) {
+    const rest = done[1].trim();
+    if (rest) await dictation(normalize(rest), rest, confidence);
+    return finishDictation();
+  }
+
+  const rm = n.match(/^(?:remove|delete|drop)\s+(.+)$/);
+  if (rm) return removeCmd(rm[1]);
+  const add = n.match(/^add\s+(.+)$/);
+  if (add) return addCmd(add[1], applied.replace(/^\s*add\s+/i, ''), confidence);
+  const mk = n.match(/^(?:make|change|set|move)\s+([^\d]+?)\s+(?:(morning|afternoon|evening|night|bedtime)\s+)?(?:dose\s+)?(?:time\s+)?(?:to\s+|at\s+)?(\d{1,2}(?::\d{2})?\s*(?:am|pm))$/);
+  if (mk) return makeTimeCmd(mk[1], mk[2] as Slot | undefined, mk[3]);
+  const chOf = n.match(/^(?:change|set|update|make)\s+(?:the\s+)?(?:dose|duration|time|times)\s+(?:of|for)\s+(.+?)\s+(?:to\s+)?(\d.*|once.*|twice.*|thrice.*)$/);
+  if (chOf) return changeCmd(chOf[1], chOf[2]);
+  const ch = n.match(/^(?:change|set|update|make)\s+(.+?)\s+(?:dose\s+|duration\s+)?(?:to\s+)?(\d.*|once.*|twice.*|thrice.*|(?:morning|afternoon|evening|night|bedtime).*)$/)
+    ?? n.match(/^(?:change|set|update|make)\s+(.+?)\s+(?:dose\s+|duration\s+)?to\s+(.+)$/);
+  if (ch) return changeCmd(ch[1].replace(/\s+(dose|duration)$/, ''), ch[2]);
+  if (/^stop\s+\S/.test(n) && inProgress()) {
+    await say('Rem can only record what to take. To stop a medicine, tell the patient directly. Say remove and the name to delete it from this list.');
+    return;
+  }
+  // A correction that matched nothing must not fall into dictation.
+  if (/^(change|make|set|update|move|remove|delete)\b/.test(n) && inProgress()) {
+    await say("Sorry, I didn't understand that change. Please say it again, for example: change Amlodipine to 10.");
+    return;
+  }
+
+  if (!inProgress()) {
+    await say(s.phase === 'sent'
+      ? 'The plan was sent. Say "new patient" to start the next one.'
+      : 'Say "new patient" first, with the name, phone number and reminder language.');
+    return;
+  }
+  const touched = await dictation(n, applied, confidence);
+  if (store.get().session.phase === 'readback') {
+    if (!touched) await say("I didn't apply that. Please say it again, or say confirm.");
+    else await afterChange();
+  }
+}
+
+// ---------- patient and companion ----------
+
+async function newPatient(applied: string) {
+  const body = applied.replace(/^.*?new patient[\s,.:-]*/i, '');
+  const phone = extractPhone(body);
+  const lang = detectLang(body);
+  const nameRaw = body
+    .split(/[\d,.]|\b(?:reminders?|phone|number|mobile|language|in (?:english|hindi|telugu|tamil|kannada))\b/i)[0]
+    .replace(/\b(name is|named|called)\b/i, '')
+    .trim();
+  const name = titleCase(nameRaw.toLowerCase());
+  if (!name) {
+    await say("Please say the patient's name.");
+    return;
+  }
+  const st = store.get();
+  let patient = phone ? st.patients.find((x) => x.phone === phone) : undefined;
+  const returning = !!patient;
+  if (patient) {
+    patient = getPatient(patient.id)!;
+  } else {
+    patient = { id: uid(), name, phone, language: lang, sharing: { allowedDoctorIds: [st.doctor.id] } };
+    store.set((s) => ({ patients: [...s.patients, patient!] }));
+  }
+  store.set({
+    session: {
+      ...emptySession(), patientId: patient.id, phase: 'dictating',
+      createdPatientId: returning ? undefined : patient.id,
+      draft: returning && lang && lang !== patient.language ? { language: lang } : undefined,
+    },
+  });
+  const q = nextQuestion();
+  if (q) {
+    patchSession({ pending: q.pending });
+    await say(q.text);
+  } else await greetPatient(sessionPatient()!, returning);
+}
+
+async function greetPatient(p: Patient, returning = false) {
+  await say(`${returning ? 'Returning patient' : 'New patient'} ${p.name}. Reminders in ${LANG_NAME[p.language ?? 'en']}. Go ahead with the prescription.`);
+}
+
+async function companion(applied: string, p: string) {
+  const patient = sessionPatient();
+  if (!patient) {
+    await say('Start a patient first, then turn on companion mode.');
+    return;
+  }
+  if (/\b(off|band)\b/.test(p) && !/\bon\b/.test(p)) {
+    editSessionPatient({ companionOn: false });
+    await say('Companion mode off.');
+    return;
+  }
+  const after = applied.replace(/^.*?companion( mode)?\s*(on)?[\s,.:-]*/i, '');
+  const m = after.match(/(?:partner|with|is)\s+([^\d,.]+)/i);
+  const name = m ? titleCase(m[1].replace(new RegExp(`\\b(in (${LANG_NAMES_RE})|phone|number|mobile)\\b.*$`, 'i'), '').trim().toLowerCase()) : patient.companion?.name;
+  if (!name) {
+    await say('Who is the partner? Say for example: companion mode on, partner Lakshmi, 9123456780.');
+    return;
+  }
+  const phone = extractPhone(after) ?? (patient.companion?.name === name ? patient.companion.phone : undefined);
+  const language = detectLang(after) ?? patient.companion?.language;
+  editSessionPatient({ companionOn: true, companion: { name, phone, language } });
+  await say(`Companion mode on. ${name} will be asked to confirm each dose.`);
+  if (!phone) {
+    patchSession({ pending: { kind: 'partner_phone' } });
+    await say(`What is ${name}'s phone number?`);
+    return;
+  }
+  await maybeSendPartnerIntro();
+}
+
+/** After the plan went out, a new partner is only messaged once the doctor confirms the number (rule 2). */
+async function maybeSendPartnerIntro() {
+  const s = store.get().session;
+  const p = sessionPatient();
+  if (s.phase !== 'sent' || !p?.companionOn || !p.companion?.phone) return;
+  patchSession({ pending: { kind: 'confirm_partner' } });
+  await say(`${p.companion.name}, number ending ${lastDigits(p.companion.phone)}, will get messages about ${p.name} in ${LANG_NAME[partnerLang(p)]}. Say confirm to send, or cancel.`);
+}
+
+async function personLanguage(who: string, langWord: string): Promise<boolean> {
+  const p = sessionPatient();
+  const lang = detectLang(langWord);
+  if (!p || !lang) return false;
+  if (p.companion && key(p.companion.name.split(' ')[0]) === key(who)) {
+    editSessionPatient({ companion: { ...p.companion, language: lang } });
+    await say(`${p.companion.name} will get messages in ${LANG_NAME[lang]}.`);
+    await maybeSendPartnerIntro();
+    return true;
+  }
+  if (key(firstName(p)) === key(who)) {
+    editSessionPatient({ language: lang });
+    await say(`${p.name} will get reminders in ${LANG_NAME[lang]}.`);
+    return true;
+  }
+  return false;
+}
+
+// ---------- dictation ----------
+
+function applyConfidence(it: Item, confidence: number): Item {
+  const out = { ...it, confidence: confidence > 0 ? confidence : 1 };
+  if (confidence > 0 && confidence < 0.7) {
+    if (out.type === 'medicine' && out.dose !== undefined && !out.uncertain.includes('dose')) out.uncertain = [...out.uncertain, 'dose'];
+    const partner = riskyPartner(out.name);
+    if (partner && out.nameState === 'ok') {
+      out.nameState = 'ambiguous';
+      out.candidates = [out.name, partner];
+    }
+  }
+  return syncItem(out);
+}
+
+async function parseChunk(n: string, applied: string, attachPrefix: boolean): Promise<ParseOutput> {
+  const rules = parseDictation(n, dictWords(), { attachPrefix });
+  if (!llmEnabled() || rules.prefix) return rules;
+  const { llmParse } = await import('./lib/llm');
+  const llm = await llmParse(applied, n, dictWords());
+  if (!llm || llm.items.length < rules.items.length) return rules;
+  // Keep the rule parser's segment text so the next speech chunk can still continue the last item.
+  return llm.items.length === rules.items.length ? { ...llm, segments: rules.segments } : { ...llm, segments: llm.items.map(() => '') };
+}
+
+async function dictation(n: string, applied: string, confidence: number): Promise<boolean> {
+  const s = store.get().session;
+  const parsed = await parseChunk(n, applied, !s.lastSegment?.text);
+  let next = [...s.items];
+  let lastSegment = s.lastSegment;
+  let touched: string | undefined;
+
+  // A chunk that starts mid-item ("…once at night 30 days") continues the previous item.
+  if (parsed.prefix && lastSegment?.text) {
+    const prev = next.find((i) => i.id === lastSegment!.itemId);
+    const joined = `${lastSegment.text} ${parsed.prefix}`;
+    const merged = prev ? reparseSegment(prev, joined, dictWords()) : undefined;
+    if (prev && merged) {
+      const keepName = prev.nameState !== 'ok' || prev.typed ? { name: prev.name, nameState: prev.nameState, candidates: prev.candidates, typed: prev.typed, heardAs: prev.heardAs } : {};
+      next = next.map((i) => (i.id === prev.id ? applyConfidence(syncItem({ ...merged, ...keepName }), Math.min(confidence || 1, prev.confidence)) : i));
+      lastSegment = { itemId: prev.id, text: joined };
+      touched = prev.id;
+    }
+  }
+
+  const fresh = parsed.items.map((it, idx) => {
+    let out = it;
+    for (const u of parsed.uncertain.filter((x) => x.itemIndex === idx)) {
+      if (u.field === 'name') {
+        const partner = riskyPartner(out.name);
+        out = { ...out, nameState: 'ambiguous', candidates: partner ? [out.name, partner] : [out.name] };
+      } else if (['dose', 'times', 'duration'].includes(u.field) && !out.uncertain.includes(u.field)) {
+        out = { ...out, uncertain: [...out.uncertain, u.field] };
+      }
+    }
+    return applyConfidence(out, confidence);
+  });
+  // Dictating a medicine that is already on the list replaces it ("metformin 1000, not 500").
+  const replaced: string[] = [];
+  for (const it of fresh) {
+    const dup = it.type === 'medicine' && it.nameState === 'ok' ? next.findIndex((x) => x.type === 'medicine' && x.nameState === 'ok' && x.name === it.name) : -1;
+    if (dup >= 0) {
+      it.id = next[dup].id;
+      next[dup] = it;
+      replaced.push(it.name);
+    } else next.push(it);
+  }
+  if (fresh.length) {
+    const last = fresh[fresh.length - 1];
+    lastSegment = { itemId: last.id, text: parsed.segments[parsed.segments.length - 1] ?? '' };
+    touched = last.id;
+  }
+  if (!touched) return false;
+  patchSession({
+    items: next,
+    lastSegment,
+    lastItemId: touched,
+    transcript: (s.transcript ? s.transcript + ' ' : '') + applied,
+    flash: { itemId: touched, n: (s.flash?.n ?? 0) + 1 },
+  });
+  for (const name of replaced) await say(`Updated ${name}.`);
+  if (s.phase === 'readback') for (const it of fresh) if (!replaced.includes(it.name)) await say(`Added ${itemSentence(it)}`);
+  return true;
+}
+
+async function finishDictation() {
+  const s = store.get().session;
+  if (!inProgress()) {
+    await say('Say "new patient" first.');
+    return;
+  }
+  if (!s.items.length) {
+    await say("I haven't heard any medicines yet. Go ahead with the prescription.");
+    return;
+  }
+  patchSession({ doneRequested: true });
+  await afterChange();
+}
+
+// ---------- answering a pending question ----------
+
+async function answerPending(pending: Pending, p: string, n: string, applied: string, confidence = 1): Promise<boolean> {
+  const patient = sessionPatient();
+  if (!patient) return false;
+  switch (pending.kind) {
+    case 'patient_phone': {
+      const phone = extractPhone(applied);
+      if (!phone) return false;
+      const existing = store.get().patients.find((x) => x.phone === phone && x.id !== patient.id);
+      if (existing) {
+        const keepLang = patient.language ?? existing.language;
+        if (store.get().session.createdPatientId === patient.id) store.set((s) => ({ patients: s.patients.filter((x) => x.id !== patient.id) }));
+        patchSession({ patientId: existing.id, createdPatientId: undefined, pending: null, draft: keepLang && keepLang !== existing.language ? { language: keepLang } : undefined });
+      } else editSessionPatient({ phone });
+      const q = nextQuestion();
+      if (q && (q.pending.kind === 'patient_language')) {
+        patchSession({ pending: q.pending });
+        await say(q.text);
+      } else {
+        patchSession({ pending: null });
+        await greetPatient(sessionPatient()!, !!existing);
+        if (store.get().session.doneRequested || items().length) await afterChange();
+      }
+      return true;
+    }
+    case 'patient_language': {
+      const lang = detectLang(applied);
+      if (!lang) return false;
+      editSessionPatient({ language: lang });
+      patchSession({ pending: null });
+      await greetPatient(sessionPatient()!);
+      if (items().length) await afterChange();
+      return true;
+    }
+    case 'partner_phone': {
+      const phone = extractPhone(applied);
+      if (!phone || !patient.companion) return false;
+      editSessionPatient({ companion: { ...patient.companion, phone } });
+      patchSession({ pending: null });
+      await say(`${patient.companion.name}'s number saved.`);
+      await maybeSendPartnerIntro();
+      if (items().length && store.get().session.phase !== 'sent') await afterChange();
+      return true;
+    }
+    case 'confirm_name': {
+      if (/^(same patient|same|yes|same person)$/.test(p)) {
+        patchSession({ pending: null, confirmName: true });
+        await confirm();
+        return true;
+      }
+      patchSession({ pending: null });
+      return false;
+    }
+    case 'confirm_discard': {
+      if (YES_RE.test(p) && !/\bsend\b/.test(p)) {
+        const created = store.get().session.createdPatientId;
+        store.set((x) => ({
+          session: emptySession(),
+          patients: created && !x.visits.some((v) => v.patientId === created) ? x.patients.filter((pt) => pt.id !== created) : x.patients,
+        }));
+        await newPatient(pending.text);
+        return true;
+      }
+      patchSession({ pending: null });
+      if (NO_RE.test(p) || /^(cancel|keep|continue)/.test(p)) {
+        await say('OK, continuing with the current prescription.');
+        return true;
+      }
+      return false;
+    }
+    case 'confirm_partner': {
+      if (/^(confirm|confirmed|yes|yes confirm|okay send|ok send|theek hai|thik hai)$/.test(p)) {
+        patchSession({ pending: null });
+        if (patient.companion) {
+          const intro = partnerIntro(patient);
+          if (intro) pushMessages([intro]);
+          await say(`Message sent to ${patient.companion.name}.`);
+        }
+        return true;
+      }
+      if (/^(cancel|no|nahi|don't send|do not send)$/.test(p)) {
+        patchSession({ pending: null });
+        editSessionPatient({ companionOn: false });
+        await say('Not sent. Companion mode off.');
+        return true;
+      }
+      return false;
+    }
+    case 'disambiguate': {
+      const it = getItem(pending.itemId);
+      if (!it) return false;
+      const ord = /\b(first|1st|pehla)\b/.test(p) ? 0 : /\b(second|2nd|doosra|dusra)\b/.test(p) ? 1 : -1;
+      const pick = ord >= 0 ? pending.options[ord] : pending.options.find((o) => p.includes(key(o)) || similarity(p, o) > 0.8);
+      if (pick) {
+        await chooseOption(it.id, pick);
+        return true;
+      }
+      if (/\b(neither|none|no|nahi)\b/.test(p)) {
+        updateItem(it.id, (x) => ({ ...x, nameState: 'unknown', candidates: [] }));
+        await afterChange();
+        return true;
+      }
+      if (pending.options.length === 1 && YES_RE.test(p)) {
+        await chooseOption(it.id, pending.options[0]);
+        return true;
+      }
+      return false;
+    }
+    case 'unknown': {
+      const it = getItem(pending.itemId);
+      if (!it) return false;
+      // By voice, only accept spelled letters or a name already in the list, so that
+      // something like "30 days" can never end up in the personal dictionary.
+      const letters = p.split(' ');
+      const spelled = letters.length > 2 && letters.every((l) => /^\p{L}$/u.test(l)) ? letters.join('') : null;
+      const known = !/\d/.test(p) && exactMatch(p, dictWords()).kind === 'exact' ? p : null;
+      const word = spelled ?? known;
+      if (!word) {
+        await say(`Please spell ${it.heardAs ?? 'the name'} letter by letter, or type it on the red card.`);
+        return true;
+      }
+      await setTypedName(it.id, word);
+      return true;
+    }
+    case 'field': {
+      const it = getItem(pending.itemId);
+      if (!it) return false;
+      if (pending.field === 'dose') {
+        const m = n.match(/(\d+(?:\.\d+)?)\s*(mg|mcg|g|iu|units?|ml)?/);
+        if (!m) {
+          await say(`Sorry, I didn't catch that. What is the dose of ${it.name}?`);
+          return true;
+        }
+        updateItem(it.id, (x) => ({ ...dropUncertain(x, 'dose'), dose: Number(m[1]), unit: m[2] ? (m[2].startsWith('unit') ? 'units' : m[2] === 'iu' ? 'IU' : m[2]) : x.unit ?? 'mg' }));
+        await say(`${it.name} dose: ${doseSpoken(getItem(it.id)!)}.`);
+      } else if (pending.field === 'duration') {
+        const d = parseDuration(n) ?? (it.type !== 'followup' && /^\d+$/.test(n.trim()) ? { value: Number(n.trim()), unit: 'day' as const, match: '' } : undefined);
+        if (!d) {
+          await say(it.type === 'followup' ? `Sorry. In how many days or weeks should ${firstName(patient)} come back?` : `Sorry. For how many days should ${firstName(patient)} take ${it.name}?`);
+          return true;
+        }
+        updateItem(it.id, (x) => ({ ...dropUncertain(x, 'duration'), durationValue: d.value, durationUnit: d.unit }));
+        await say(`${it.name}: ${durationText(d.value, d.unit)}.`);
+      } else if (pending.field === 'times') {
+        if (it.unsupported) {
+          await say(`Rem can't send "${it.unsupported}" reminders. Please tell ${firstName(patient)} directly, and say remove ${it.name}.`);
+          return true;
+        }
+        const food = /\bafter food\b/.test(n) ? 'after' : /\bbefore food\b|\bempty stomach\b/.test(n) ? 'before' : it.food;
+        const { entries } = parseEntries(n.replace(/\b(after|before) food\b/g, ' '), food, it.quantity, true);
+        if (!entries.length) {
+          await say(`Sorry. At what time should ${firstName(patient)} take ${it.name}? For example: morning and night, or 9 PM.`);
+          return true;
+        }
+        updateItem(it.id, (x) => ({ ...dropUncertain(x, 'times'), schedule: entries, freq: undefined, proposal: undefined }));
+        await say(`${it.name}: ${entries.map(slotPhraseEn).join(' and ')}.`);
+      }
+      // A shaky answer keeps the field yellow: the doctor repeats it, types it, or taps "keep" on the card.
+      if (confidence > 0 && confidence < 0.7) {
+        updateItem(it.id, (x) => ({ ...x, uncertain: [...new Set([...x.uncertain, pending.field])] }), false);
+      }
+      await afterChange();
+      return true;
+    }
+    case 'freq_fix': {
+      const it = getItem(pending.itemId);
+      if (!it) return false;
+      if (YES_RE.test(p) && !/\bsend\b/.test(p)) {
+        updateItem(it.id, (x) => ({ ...x, schedule: pending.proposal, freq: pending.proposal.length, proposal: undefined }));
+        await say(`${it.name}: ${pending.proposal.map(slotPhraseEn).join(' and ')}.`);
+        await afterChange();
+        return true;
+      }
+      const { entries } = parseEntries(n, it.food, it.quantity, true);
+      if (entries.length) {
+        updateItem(it.id, (x) => ({ ...x, schedule: entries, freq: undefined, proposal: undefined }));
+        await say(`${it.name}: ${entries.map(slotPhraseEn).join(' and ')}.`);
+        await afterChange();
+        return true;
+      }
+      if (NO_RE.test(p)) {
+        updateItem(it.id, (x) => ({ ...x, schedule: [], freq: undefined, proposal: undefined }));
+        await afterChange();
+        return true;
+      }
+      return false;
+    }
+    case 'time_target': {
+      const it = getItem(pending.itemId);
+      const slot = n.match(/\b(morning|afternoon|evening|night|bedtime)\b/)?.[1] as Slot | undefined;
+      if (!it || !slot) return false;
+      patchSession({ pending: null });
+      await applyTime(it, slot, pending.time);
+      return true;
+    }
+  }
+}
+
+// ---------- actions the UI can call directly ----------
+
+export async function chooseOption(itemId: string, option: string) {
+  const it = getItem(itemId);
+  if (!it) return;
+  updateItem(itemId, (x) => ({ ...dropUncertain(x, 'name'), name: option, nameState: 'ok', candidates: [] }));
+  log('doctor', option);
+  await say(`${option}.`);
+  await afterChange();
+}
+
+export async function markUnknown(itemId: string) {
+  updateItem(itemId, (x) => ({ ...x, nameState: 'unknown', candidates: [] }));
+  await afterChange();
+}
+
+/** Doctor typed (or spelled) the name of a medicine not in the list. Saved to the personal dictionary. */
+export async function setTypedName(itemId: string, typed: string) {
+  const it = getItem(itemId);
+  if (!it || !typed.trim()) return;
+  const m = exactMatch(typed, dictWords());
+  const fuzzy = m.kind === 'exact' ? m : matchMedicine(typed, dictWords());
+  const name = fuzzy.kind === 'exact' ? fuzzy.generic : titleCase(typed.trim().toLowerCase());
+  const heard = it.heardAs ?? it.name;
+  if (key(heard) !== key(name)) teachWord(heard, name);
+  updateItem(itemId, (x) => ({ ...x, name, nameState: 'ok', candidates: [], typed: fuzzy.kind !== 'exact', brand: fuzzy.kind === 'exact' ? fuzzy.brand : undefined }));
+  await say(`${name} saved.`);
+  await afterChange();
+}
+
+export { teachableWord };
+
+export function teachWord(heard: string, correct: string): boolean {
+  const h = heard.trim().toLowerCase();
+  const c = correct.trim();
+  if (!h || !c || !teachableWord(h) || /\d/.test(c)) return false;
+  store.set((s) => ({
+    doctor: { ...s.doctor, personalDictionary: [...s.doctor.personalDictionary.filter((d) => d.heard !== h), { heard: h, correct: c }] },
+  }));
+  return true;
+}
+
+export function forgetWord(heard: string) {
+  store.set((s) => ({ doctor: { ...s.doctor, personalDictionary: s.doctor.personalDictionary.filter((d) => d.heard !== heard) } }));
+}
+
+/** "Repeat" mic icon on a yellow field: listen only for that field. */
+export async function askField(itemId: string, field: 'dose' | 'times' | 'duration' | 'name') {
+  const it = getItem(itemId);
+  if (!it) return;
+  const p = sessionPatient();
+  if (field === 'name' && it.candidates.length) {
+    patchSession({ pending: { kind: 'disambiguate', itemId, options: it.candidates } });
+    await say(it.candidates.length > 1 ? `Did you mean ${it.candidates[0]} or ${it.candidates[1]}?` : `Did you mean ${it.candidates[0]}?`);
+    return;
+  }
+  patchSession({ pending: field === 'name' ? { kind: 'unknown', itemId } : { kind: 'field', itemId, field } });
+  const q = {
+    dose: `Please repeat the dose for ${it.name}.`,
+    times: `Please repeat the time for ${it.name}.`,
+    duration: it.type === 'followup' ? `When should ${firstName(p)} come back?` : `For how many days should ${firstName(p)} take ${it.name}?`,
+    name: 'Please spell or type the medicine name.',
+  }[field];
+  await say(q);
+}
+
+/** Doctor confirms a value Rem marked unclear ("Yes, keep"). */
+export async function acceptField(itemId: string, field: 'dose' | 'times' | 'duration') {
+  const it = getItem(itemId);
+  if (!it) return;
+  updateItem(itemId, (x) => dropUncertain(x, field));
+  log('doctor', `Keep ${field} for ${it.name}`);
+  const s = store.get().session;
+  if (s.pending && 'itemId' in s.pending && s.pending.itemId === itemId) patchSession({ pending: null });
+  await afterChange();
+}
+
+export function removeItem(itemId: string) {
+  const it = getItem(itemId);
+  setItems(items().filter((i) => i.id !== itemId));
+  const s = store.get().session;
+  if (s.pending && 'itemId' in s.pending && s.pending.itemId === itemId) patchSession({ pending: null });
+  if (it) log('app', `Removed ${it.name}.`);
+}
+
+// ---------- corrections ----------
+
+function findTarget(text: string): Item | undefined {
+  const t = key(text.replace(/^(the)\s+/, ''));
+  const list = items();
+  if (['it', 'that', 'this', 'the dose'].includes(t)) return list.find((i) => i.id === store.get().session.lastItemId) ?? list[list.length - 1];
+  const ord = t.match(/^(first|1st|second|2nd|third|3rd|fourth|4th|fifth|5th|last)( one| 1| item| medicine)?$/);
+  if (ord) {
+    const idx = { first: 0, '1st': 0, second: 1, '2nd': 1, third: 2, '3rd': 2, fourth: 3, '4th': 3, fifth: 4, '5th': 4, last: list.length - 1 }[ord[1]]!;
+    return list[idx];
+  }
+  const direct = list.find((i) => [i.name, i.heardAs, i.brand].some((x) => x && (key(x) === t || key(x).startsWith(t + ' ') || (t.length >= 4 && key(x).startsWith(t)))));
+  if (direct) return direct;
+  const scored = list.map((i) => ({ i, s: similarity(t, i.name) })).sort((a, b) => b.s - a.s);
+  return scored[0] && scored[0].s >= 0.7 ? scored[0].i : undefined;
+}
+
+async function notFound(text: string) {
+  await say(`I couldn't find ${text} in this prescription.`);
+}
+
+async function requireProgress(): Promise<boolean> {
+  if (inProgress()) return true;
+  await say('There is no prescription in progress.');
+  return false;
+}
+
+async function removeCmd(target: string) {
+  if (!(await requireProgress())) return;
+  const it = findTarget(target);
+  if (!it) return notFound(target);
+  setItems(items().filter((i) => i.id !== it.id));
+  patchSession({ pending: null });
+  await say(`Removed ${it.name}.`);
+  await afterChange();
+}
+
+async function addCmd(n: string, applied: string, confidence: number) {
+  if (!(await requireProgress())) return;
+  const before = items().length;
+  patchSession({ lastSegment: undefined });
+  await dictation(n, applied, confidence);
+  const added = items().slice(before);
+  if (!added.length) {
+    await say(`Sorry, I didn't understand what to add.`);
+    return;
+  }
+  if (store.get().session.phase !== 'readback') for (const it of added) await say(`Added ${itemSentence(it)}`);
+  await afterChange();
+}
+
+async function changeCmd(target: string, value: string) {
+  if (!(await requireProgress())) return;
+  const it = findTarget(target);
+  if (!it) return notFound(target);
+  // One correction can change several things: "to 20 for 60 days", "to 10 mg at 9 PM".
+  const dur = parseDuration(value);
+  let rest = dur ? value.replace(dur.match, ' ') : value;
+  const clock = parseClock(rest);
+  if (clock) rest = rest.replace(/(?:at\s+)?\b\d{1,2}(?::\d{2})?\s*(?:am|pm)\b|(?:at\s+)?\b\d{1,2}:\d{2}\b/, ' ');
+  const m = rest.match(/^\s*(\d+(?:\.\d+)?)\s*(mg|mcg|g|iu|units?|ml)?\b/);
+  const said: string[] = [];
+  if (dur) {
+    const days = dur.value * (dur.unit === 'month' ? 30 : dur.unit === 'week' ? 7 : 1);
+    updateItem(it.id, (x) => ({ ...dropUncertain(x, 'duration'), durationValue: dur.value, durationUnit: dur.unit, uncertain: days > 365 ? [...dropUncertain(x, 'duration').uncertain, 'duration'] : dropUncertain(x, 'duration').uncertain }));
+    said.push(`duration changed to ${durationText(dur.value, dur.unit)}`);
+  }
+  if (m) {
+    updateItem(it.id, (x) => ({ ...dropUncertain(x, 'dose'), dose: Number(m[1]), unit: m[2] ? (m[2].startsWith('unit') ? 'units' : m[2] === 'iu' ? 'IU' : m[2]) : x.unit ?? 'mg' }));
+    said.push(`changed to ${doseSpoken(getItem(it.id)!)}`);
+  }
+  if (clock && (dur || m)) {
+    const cur = getItem(it.id)!;
+    if (cur.schedule.length === 1) {
+      updateItem(it.id, (x) => ({ ...dropUncertain(x, 'times'), schedule: x.schedule.map((e) => ({ ...e, time: clock })) }));
+      said.push(`time changed to ${fmt12Short(clock)}`);
+    } else {
+      said.push(`(say which dose to move to ${fmt12Short(clock)})`);
+    }
+  }
+  if (said.length) {
+    await say(`${it.name} ${said.join(', ')}.`);
+    return afterChange();
+  }
+  if (clock) return makeTimeCmd(target, undefined, value);
+  const freq = parseFreq(value);
+  if (freq) {
+    const proposal = proposalFor(freq.n, it.food, it.quantity);
+    updateItem(it.id, (x) => ({ ...x, schedule: [], freq: freq.n, proposal }));
+    return afterChange();
+  }
+  const { entries } = parseEntries(value, it.food, it.quantity, true);
+  if (entries.length) {
+    updateItem(it.id, (x) => ({ ...dropUncertain(x, 'times'), schedule: entries, freq: undefined, proposal: undefined }));
+    await say(`${it.name} changed to ${entries.map(slotPhraseEn).join(' and ')}.`);
+    return afterChange();
+  }
+  await say(`Sorry, I didn't understand the change for ${it.name}.`);
+}
+
+async function makeTimeCmd(target: string, slot: Slot | undefined, timeText: string) {
+  if (!(await requireProgress())) return;
+  const it = findTarget(target);
+  if (!it) return notFound(target);
+  const time = parseClock(timeText);
+  if (!time) {
+    await say(`Sorry, what time for ${it.name}?`);
+    return;
+  }
+  if (!slot && it.schedule.length > 1) {
+    patchSession({ pending: { kind: 'time_target', itemId: it.id, time } });
+    await say(`Which ${it.name} dose: ${slotList(it.schedule)}?`);
+    return;
+  }
+  await applyTime(it, slot, time);
+}
+
+async function applyTime(it: Item, slot: Slot | undefined, time: string) {
+  const idx = slot ? it.schedule.findIndex((e) => e.slot === slot) : 0;
+  if (idx < 0) {
+    await say(`${it.name} has no ${slot} dose.`);
+    return;
+  }
+  if (!it.schedule.length) {
+    updateItem(it.id, (x) => ({ ...dropUncertain(x, 'times'), schedule: [{ time, slot: 'custom', food: x.food, qty: x.quantity }] }));
+  } else {
+    updateItem(it.id, (x) => ({ ...dropUncertain(x, 'times'), schedule: x.schedule.map((e, i) => (i === idx ? { ...e, time } : e)) }));
+  }
+  const label = slot ? `${slot} dose` : it.schedule.length ? 'dose' : 'time';
+  await say(`${it.name} ${label} changed to ${fmt12Short(time)}.`);
+  await afterChange();
+}
+
+// ---------- read-back, confirm, cancel ----------
+
+async function repeat() {
+  const s = store.get().session;
+  const q = s.pending ? nextQuestion() : null;
+  if (q) return say(q.text);
+  if (s.items.length && inProgress()) return say(readbackText(s.items, recipientsText()));
+  return say('Nothing to repeat yet.');
+}
+
+export function confirmBlockers(): string[] {
+  const s = store.get().session;
+  const p = sessionPatient();
+  const out: string[] = [];
+  if (!p) out.push('No patient.');
+  else {
+    if (!p.phone) out.push('Patient phone missing.');
+    if (!p.language) out.push('Reminder language missing.');
+    if (p.companionOn && p.companion && !p.companion.phone) out.push('Partner phone missing.');
+  }
+  if (!s.items.length) out.push('No items.');
+  if (s.items.some((i) => itemStatus(i) !== 'green')) out.push('Some cards still need attention.');
+  if (s.phase !== 'readback') out.push('Read-back not done yet.');
+  return out;
+}
+
+export async function confirm() {
+  const s = store.get().session;
+  if (s.phase === 'sent') return say('This plan was already sent.');
+  if (!inProgress()) return say('There is no prescription to confirm.');
+  if (s.pending) return afterChange();
+  if (s.phase === 'dictating') return say('Say "done" first so I can read the prescription back to you.');
+  const blockers = confirmBlockers();
+  if (blockers.length) {
+    await say(`I can't send yet. ${blockers.join(' ')}`);
+    return afterChange();
+  }
+  const p = sessionPatient()!;
+  if (s.draft) updatePatient(p.id, s.draft);
+  const st = store.get();
+  const at = st.clockMs;
+  const visit = { id: uid(), patientId: p.id, doctorId: st.doctor.id, date: at, transcript: s.transcript, items: s.items, confirmedAt: at };
+  if (io.live) {
+    const comp = p.companionOn && p.companion?.phone ? { name: p.companion.name, phone: p.companion.phone, language: p.companion.language } : undefined;
+    const r = await io.live.sendVisit({ patient: { name: p.name, phone: p.phone!, language: p.language!, companion: comp }, items: s.items, transcript: s.transcript, confirmName: s.confirmName });
+    if (!r.ok) {
+      if (r.needsConfirm) {
+        patchSession({ pending: { kind: 'confirm_name', existingName: r.existingName ?? '' } });
+        await say(`This number already belongs to ${r.existingName}. Say "same patient" to use it, or cancel and check the number.`);
+      } else await say(r.message);
+      return;
+    }
+    if (s.draft) updatePatient(p.id, s.draft);
+    patchSession({ phase: 'sent', pending: null, doneRequested: false, draft: undefined, createdPatientId: undefined, confirmName: undefined });
+    await say(r.planSent
+      ? `Plan sent to ${p.name} on WhatsApp in ${LANG_NAME[p.language ?? 'en']}.`
+      : r.consent === 'declined'
+        ? `${p.name} has declined messages from Rem, so nothing was sent.`
+        : `${p.name} must tap "I agree" on WhatsApp first. The plan is held and will be sent as soon as they agree.`);
+    return;
+  }
+  // A new visit replaces the pending doses of the same medicines from earlier visits.
+  const names = new Set(s.items.filter((i) => i.type === 'medicine').map((i) => i.name));
+  store.set((x) => {
+    const old = new Map(x.visits.flatMap((v) => v.items.map((i) => [`${v.id}:${i.id}`, i] as const)));
+    const keep = x.doseEvents.filter((e) => !(e.patientId === p.id && e.status === 'pending' && e.tracked && names.has(old.get(`${e.visitId}:${e.itemId}`)?.name ?? '')));
+    return { visits: [...x.visits, visit], doseEvents: [...keep, ...buildEvents(visit, p.id, at)] };
+  });
+  pushMessages(planMessages(p, visit), at);
+  patchSession({ phase: 'sent', sentVisitId: visit.id, pending: null, doneRequested: false, draft: undefined, createdPatientId: undefined });
+  flushNow();
+  await say(`Plan sent to ${p.name} on WhatsApp in ${LANG_NAME[p.language ?? 'en']}.${p.companionOn && p.companion ? ` ${p.companion.name} has been told about their role.` : ''}`);
+  tick();
+}
+
+export async function cancel() {
+  const s = store.get().session;
+  if (s.phase === 'idle' || s.phase === 'sent') {
+    store.set({ session: emptySession() });
+    return say('Cleared.');
+  }
+  const created = s.createdPatientId;
+  store.set((x) => ({
+    session: emptySession(),
+    patients: created && !x.visits.some((v) => v.patientId === created) ? x.patients.filter((p) => p.id !== created) : x.patients,
+  }));
+  await say('Cancelled. Nothing was sent.');
+}
+
+/** Direct button: same rules as saying "done" / "confirm". */
+export function readBack() {
+  return handleDoctorText('done');
+}
+export function confirmButton() {
+  return handleDoctorText('confirm');
+}
+
+export { newItem };

@@ -1,0 +1,162 @@
+// Rem — Phase 2 data model. SQLite now; switch provider to "postgresql" for production.
+// Phone numbers and transcripts are stored encrypted (AES-256-GCM); *Hash columns are
+// keyed HMACs used only for lookup.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Doctor {
+  id                 String         @id @default(cuid())
+  name               String
+  clinic             String         @default("")
+  languageProfile    String         @default("en-IN")
+  phoneHash          String         @unique
+  phoneEnc           String
+  personalDictionary Json           @default("[]")
+  createdAt          DateTime       @default(now())
+  sessions           AuthSession[]
+  visits             Visit[]
+  sharing            SharingGrant[]
+  flags              Flag[]
+}
+
+model OtpCode {
+  id        String   @id @default(cuid())
+  phoneHash String
+  codeHash  String
+  expiresAt DateTime
+  attempts  Int      @default(0)
+  consumed  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([phoneHash])
+}
+
+model AuthSession {
+  id        String   @id // SHA-256 of the session token
+  doctorId  String
+  doctor    Doctor   @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model Patient {
+  id                 String         @id @default(cuid())
+  name               String
+  phoneHash          String         @unique
+  phoneEnc           String
+  language           String
+  /// pending | given | declined
+  consent            String         @default("pending")
+  consentAt          DateTime?
+  companionOn        Boolean        @default(false)
+  companionName      String?
+  companionPhoneHash String?
+  companionPhoneEnc  String?
+  companionLanguage  String?
+  /// Last inbound message time per side, for WhatsApp's 24-hour window.
+  lastInboundAt      DateTime?
+  partnerInboundAt   DateTime?
+  createdAt          DateTime       @default(now())
+  visits             Visit[]
+  sharing            SharingGrant[]
+  doseEvents         DoseEvent[]
+  messages           Message[]
+  flags              Flag[]
+
+  @@index([companionPhoneHash])
+}
+
+/// The patient decides who can see their history (rule 4).
+model SharingGrant {
+  patientId String
+  doctorId  String
+  patient   Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  doctor    Doctor   @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([patientId, doctorId])
+}
+
+model Visit {
+  id            String      @id @default(cuid())
+  patientId     String
+  doctorId      String
+  patient       Patient     @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  doctor        Doctor      @relation(fields: [doctorId], references: [id])
+  date          DateTime    @default(now())
+  transcriptEnc String
+  items         Json
+  confirmedAt   DateTime    @default(now())
+  /// Plan is held until the patient consents on first contact.
+  planSent      Boolean     @default(false)
+  doseEvents    DoseEvent[]
+}
+
+model DoseEvent {
+  id             String    @id @default(cuid())
+  itemId         String
+  visitId        String
+  patientId      String
+  visit          Visit     @relation(fields: [visitId], references: [id], onDelete: Cascade)
+  patient        Patient   @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  scheduledTime  DateTime
+  /// pending | taken | missed
+  status         String    @default("pending")
+  /// patient | partner
+  confirmedBy    String?
+  remindersSent  Int       @default(0)
+  nextAt         DateTime?
+  partnerNextAt  DateTime?
+  entry          Json
+  tracked        Boolean   @default(true)
+
+  @@index([status, scheduledTime])
+  @@index([patientId, status])
+}
+
+model Message {
+  id            String   @id @default(cuid())
+  patientId     String
+  patient       Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  /// patient | partner
+  to            String
+  /// out = from Rem, in = reply from the patient/partner
+  direction     String
+  language      String
+  /// Encrypted for inbound messages (may contain symptoms).
+  text          String
+  textEncrypted Boolean  @default(false)
+  audio         Boolean  @default(false)
+  buttons       Json?
+  buttonActions Json?
+  doseEventId   String?
+  /// queued | sent | delivered | read | failed | mock
+  status        String   @default("queued")
+  waMessageId   String?  @unique
+  error         String?
+  sentAt        DateTime @default(now())
+
+  @@index([patientId, sentAt])
+}
+
+model Flag {
+  id        String   @id @default(cuid())
+  /// missed | question | emergency
+  kind      String
+  patientId String
+  doctorId  String?
+  patient   Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  doctor    Doctor?  @relation(fields: [doctorId], references: [id])
+  text      String
+  at        DateTime @default(now())
+  resolved  Boolean  @default(false)
+
+  @@index([doctorId, resolved])
+}

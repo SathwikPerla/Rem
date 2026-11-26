@@ -1,0 +1,174 @@
+REM PROJECT LOG
+================
+Purpose: running record of everything the user said, what was decided, what was built, and what must change in future sessions.
+For a NEW chat: read this file first, then docs/SPEC.md (full product spec), docs/PLAN.md (task plan) and README.md.
+Rule from the user: LOG EVERYTHING from now on. Append a dated entry to this file after every turn (user request, decision, change, result, open items).
+
+--------------------------------------------------------------------
+1. PROJECT IN ONE PARAGRAPH
+--------------------------------------------------------------------
+Rem ("remember") is a voice-first web app for doctors in India. The doctor dictates a prescription once. The app reads it back.
+Only after the doctor confirms does the patient get a plan and reminders in the patient's language (WhatsApp-style).
+Phase 1 = browser prototype (no backend). Phase 2 = real app (Node + Express + TypeScript, SQLite via Prisma, Postgres-ready,
+doctor phone-OTP login, WhatsApp Business Cloud API, scheduler, voice notes, privacy/consent + encryption, dashboard, "send my records" PDF).
+Folder: /Users/sathwikperla/Desktop/rem   (git repo on main with an "Initial commit", seen 2026-11-26; do not commit unless the user asks)
+
+--------------------------------------------------------------------
+2. USER RULES (never break)
+--------------------------------------------------------------------
+Product rules:
+ 1. Only record what the doctor says. Never add or suggest medical advice, doses or medicines.
+ 2. Nothing reaches the patient until the doctor confirms the read-back.
+ 3. Never guess an unclear value. Ask, or mark it.
+ 4. The patient decides who can see their history.
+ 5. Every message to patient/partner is in the language set for them.
+Commit rule: "Do not add any AI co-author or 'Generated with' lines to git commits or PRs. Commits must show only my name."
+Do NOT build "Later ideas" (refill reminders, photo uploads, IVR, clinic accounts) unless asked.
+Working rules (from the user):
+ - Use Claude Sonnet 5.5 at high effort for execution. Opus only for planning/test-case design, and only if the user asks.
+ - Follow docs/PLAN.md task by task. Keep turns concise. Do not spawn agents unless the user asks.
+ - Do not run `npm audit fix --force` (it downgrades prisma; the 3 high warnings are a dev-only prisma CLI advisory).
+
+--------------------------------------------------------------------
+3. EVERYTHING THE USER HAS SAID (in order, verbatim; typos kept)
+--------------------------------------------------------------------
+[1] (Attached file rem-build-prompt.md = the full Rem build prompt: product rules, users, Phase 1 spec incl. layout, voice flow,
+     error table, data model, word map, Simulate menu, 50-medicine list, "done when" list, Phase 2 spec, later ideas,
+     the no-co-author commit rule, and "Stop here and let me test before Phase 2". Saved as docs/SPEC.md.)
+
+[2] "is the work done of the last promnpt what i have given"
+
+[3] "show me the live server of hwat hasbeen done wtill now and use mulrtiple agenst to evaqluate the output nd make phase 1 Even better, if needed, and also after checking phase 1 completely, after all the security checks and the features pass, then only go to phase 2, start phase 2, and complete it. Go now."
+
+[4] "I never saw my session fibre limit climb up so fast to 42%. From now, what we do is: just for planning and seeing all the test cases and all the edge cases that the project or the problem has to be passing, only then would I be using Opus medium or high. After that, I would be simply using Sonnet medium or high, depending upon the usage, to just get the tasks done."
+
+[5] "From now, use only Claude Sonnet 5.5 high because you only have to follow the tasks that are already prewritten with all the guardrails and existing rules."
+
+[6] (Ran /model commands directly: set model to claude-opus-5-5 earlier, then claude-sonnet-5-5. Ran /compact.)
+
+[7] "show me how far is everything done by opeing the application"
+
+[8] "what all thinsg you need from us to complete this app successfully list all of them in a well formatted message"
+
+[9] "Just log everything that he has spoken and any changes that have to be made in the future sessions. From now, log everything. Also include whatever we have chatted till now in a log.txt file, so that I can create new chats and still have the context. Do it."
+
+--------------------------------------------------------------------
+4. CHAT HISTORY SO FAR (what happened, in order)
+--------------------------------------------------------------------
+Session 1
+ - Built Phase 1 from the spec: React 19 + Vite + TypeScript + Tailwind; rule-based parser (Hindi/Telugu/Tamil/Kannada/English words,
+   spoken numbers and times, "1-0-1" dosing, fuzzy medicine matching, risky look-alike pairs always asked); read-back; pending-question
+   state machine; reminder engine with simulated clock; 5-language fixed templates; patient/partner bot replies with emergency
+   detection; Simulate menu with 15 scenarios; localStorage persistence.
+ - Asked "is the work done": confirmed Phase 1 built, then user asked to show it live and evaluate with multiple agents.
+Session 2 (agents + Phase 2)
+ - Ran 4 review agents (spec conformance, security, adversarial dictation, translations/UX). Fixed or tested all blocker/major findings:
+   "not taken" recorded as Yes; "khana kha liya" marked taken; self-harm/overdose/chest-pain handling; wrong numbers on green cards;
+   weekly/SOS schedules turned daily; unanswered question swallowed next medicine; Cancel left confirmed plan changed; unconfirmed
+   partner messaged; read-back now shows last 4 digits of recipients; translations rewritten (Telugu/Kannada/Tamil grammar, local
+   times, units); Tamil "Remind later" button was 21 chars (limit 20) -> 19.
+ - User noticed usage at 42% of session limit -> switched to Opus for planning only, then Sonnet 5.5 high. Memory file saved:
+   /Users/sathwikperla/.claude/projects/-Users-sathwikperla-Desktop-rem/memory/model-usage-split.md
+ - Built Phase 2: Express 5 + helmet + rate limit + node-cron; Prisma 7 + SQLite (better-sqlite3 adapter); AES-256-GCM encryption +
+   HMAC lookup hashes; phone-OTP login (5-min code, 5 tries, sha256 session tokens, httpOnly SameSite=Lax cookie); WhatsApp Cloud API
+   client (24-hour window: free-form/buttons inside, approved templates outside) with MOCK mode; webhook with X-Hub-Signature-256
+   check, duplicate-message dedupe, button events tied to the sender; scheduler (15-min repeat, partner check independent of snooze,
+   missed at 2h, idempotent via conditional updates); consent-first plan sending; sharing grants (rule 4: "stop sharing",
+   "share with Dr X", "send my records" -> PDF in patient's language, Noto fonts); doctor dashboard (missed doses, flagged messages,
+   adherence); optional Google TTS voice notes; server rejects any prescription containing an unclear (non-green) card.
+ - Verified end to end in headless Chrome against the live server: login -> Ramesh flow -> consent -> plan in Telugu -> patient
+   question flagged on dashboard -> login survives reload.
+ - Final state then: 209 tests pass, both typechecks clean, `npm run build` OK, 15 Simulate scenarios zero errors.
+Session 3 (this one)
+ - Servers had stopped; restarted vite (http://127.0.0.1:5173) and API (`REMINDER_SPEED=60 npx tsx server/index.ts`, port 8787,
+   WhatsApp mock). Opened the app in the browser. Re-ran tests: 209 pass; typecheck OK.
+ - Gave the user a status table and a full list of what is needed from them (section 6 below).
+ - Created this log.txt and CLAUDE.md; saved a memory so every future turn is logged.
+
+--------------------------------------------------------------------
+5. CURRENT STATE OF THE APP
+--------------------------------------------------------------------
+Run it:
+  npm install
+  npm run dev                                   -> http://127.0.0.1:5173  (Demo mode needs no server)
+  REMINDER_SPEED=60 npx tsx server/index.ts     -> API on 8787, mock WhatsApp (Live mode: login code printed in the server log)
+  npm test | npm run typecheck | npm run build
+  npm run templates                             -> regenerates docs/WHATSAPP_TEMPLATES.md
+Server logs this session: /private/tmp/claude-501/-Users-sathwikperla-Desktop-rem/db85f269-fd55-4395-a7de-104299e4f001/scratchpad/{vite.log,api.log}
+  (scratchpad may be cleared by a reboot; the servers stop when the session ends and must be restarted.)
+Status: Phase 1 done + reviewed. Phase 2 built + tested with mock WhatsApp. Nothing has been sent to a real phone.
+Key files: docs/SPEC.md, docs/PLAN.md, docs/WHATSAPP_TEMPLATES.md, README.md, .env.example, src/ (engine, parser, i18n, bot, reminders),
+  server/ (app, routes, auth, webhook, messaging, plan, scheduler, inbound, records, crypto, whatsapp, tts, strings), prisma/schema.prisma.
+
+--------------------------------------------------------------------
+6. WHAT WE NEED FROM THE USER (open, blocking real use)
+--------------------------------------------------------------------
+Real WhatsApp:
+  - Verified Meta Business account + WhatsApp Business number
+  - WHATSAPP_TOKEN (permanent), WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_APP_SECRET, WHATSAPP_VERIFY_TOKEN (random string they choose)
+  - Meta approval of all templates in docs/WHATSAPP_TEMPLATES.md in all 5 languages (can take days)
+  - Public HTTPS address for /webhook
+Safe launch:
+  - DATA_KEY and HASH_KEY generated by the user (commands in .env.example); BACK UP DATA_KEY (loss = all data unreadable); never paste in chat
+  - DOCTOR_PHONES (10-digit numbers allowed to log in); OTP_CHANNEL=whatsapp needs the rem_otp template approved
+  - Hosting choice; move SQLite -> Postgres for real use
+  - Privacy policy + consent wording reviewed by a qualified person (DPDP Act)
+Voice:
+  - Optional GOOGLE_TTS_API_KEY
+  - Test mic dictation in Chrome on Android (only typed input has been tested)
+  - List of medicines/brands the real doctors prescribe (parser has 50)
+Decisions needed:
+  - Build native-script speech (Hindi/Telugu/Tamil/Kannada) next?
+  - Move LLM parsing to the server (browser key is exposed if VITE_LLM_API_KEY is set)? Recommended before real use.
+  - Build loud-noise detection and patient voice replies? (optional)
+  - (Closed 2026-11-26: a git repo now exists. GitHub: https://github.com/SathwikPerla/Rem, private.)
+Testing help: dictate 5-10 real prescriptions and report errors; native speakers check translations; send a real test to the user's own WhatsApp.
+Success (added 2026-11-27): 1-2 pilot doctors + a few consenting patients; a named person watching flagged messages (with response
+  time + emergency plan); database backups with DATA_KEY stored separately; budget for hosting/WhatsApp/voice/LLM.
+Order (currentTask.md "Start here"): Meta verification -> translation + consent wording review (BEFORE submitting templates) ->
+  medicine list / Android mic test / test dictations / decisions -> templates + WhatsApp values -> hosting then HTTPS ->
+  production keys -> own-number test and pilot.
+
+--------------------------------------------------------------------
+7. CHANGES / WORK TO DO IN FUTURE SESSIONS (backlog)
+--------------------------------------------------------------------
+ A. Native-script speech support (docs/PLAN.md A5 #5): transliteration table for the 50 medicines + native-script command words, so
+    Hindi/Telugu/Tamil/Kannada speech profiles work for "done", medicine names, etc. (Today these must be typed; onboarding warns.)
+ B. Loud-noise detection and use of the LLM `commands` output (A5 #12).
+ C. Server-side LLM parsing (B9) so no API key is in the browser.
+ D. Patient voice replies (today the bot asks the patient to tap/type).
+ E. Owner-run checks (B10): real Meta account, approved templates, HTTPS webhook, voice test in Chrome/Android.
+ F. Postgres migration for production (schema is Postgres-ready).
+ G. Add real medicines/brands from the doctors' list into src/data/medicines.ts (+ risky look-alike pairs).
+ H. Native-speaker review of the 5-language strings (src/lib/i18n.ts, server/strings.ts).
+ I. Do NOT build the "Later ideas" unless asked.
+
+--------------------------------------------------------------------
+8. KNOWN ISSUES / GOTCHAS
+--------------------------------------------------------------------
+ - Only console error in live run: benign pre-login /api/me 401.
+ - npm audit: 3 high, dev-only (prisma CLI -> effect ReDoS). Do not force-fix.
+ - Prisma config reads .env via process.loadEnvFile in try/catch (missing .env is fine).
+ - Tests use a fresh SQLite from the real migrations (vitest globalSetup); fileParallelism is off.
+ - Dev-only routes /api/dev/inbound and /api/dev/tick exist for testing; must stay disabled in production.
+ - Tamil/other WhatsApp button titles must be <= 20 code points (test enforces it).
+
+--------------------------------------------------------------------
+9. SESSION LOG (append new entries below this line, newest last)
+--------------------------------------------------------------------
+[2026-11-23] User: asked to see how far everything is done by opening the app. Did: restarted vite + API, opened browser,
+  209 tests pass, typecheck OK. Reported status; open items = real WhatsApp checks + backlog A-D.
+[2026-11-23] User: asked what is needed from them to complete the app. Did: listed items in section 6.
+[2026-11-25] User: asked to log everything said and all future changes in log.txt, including the chat so far, for use in new chats,
+  and to keep logging from now on. Did: wrote this log.txt, added CLAUDE.md (tells any new chat to read log.txt first and keep appending),
+  saved a memory (log-every-turn). From now on: append an entry here after every turn.
+[2026-11-26] User: "what is the file that has all the instructions about what claude needs that to be done from our side".
+  Did: pointed to currentTask.md (the "what I need from you" list; same items summarised in section 6). Noticed a git repo now
+  exists (commit "Initial commit"), so updated sections 1 and 6. currentTask.md item 19 still says there is no repo (not edited).
+[2026-11-27] User: "update item 19 in currentTask.md and tell me what to do first i would like you to say me what all the things
+  that you wnat from us to do from our side to make this project a success  and also i would like to push this on github dont keep
+  the file the md file which has the requriemnets of what ehave to do in the gitignore it has to be commited"; then, mid-turn:
+  "https://github.com/SathwikPerla/Rem this is the repo".
+  Did: closed item 19; added "Start here" order and section 6 (items 20-23) to currentTask.md; confirmed it is not ignored
+  (.gitignore unchanged); secret scan of own source/docs found nothing. Committing CLAUDE.md, currentTask.md, log.txt on branch
+  docs/tasks-and-log and pushing that branch (not main). Open: user to merge it into main, or ask for a direct push.

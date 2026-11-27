@@ -3,11 +3,10 @@
 #   docker compose up -d db              -> only Postgres, for `npm run dev` / `npm test` on the host
 #   DATABASE_URL=postgresql://rem:rem@localhost:5432/rem_dev
 #   TEST_DATABASE_URL=postgresql://rem:rem@localhost:5432/rem_test   (created automatically by `npm test`)
-# Set REM_PG_PORT / REM_API_PORT if a port is taken. The keys below are for local use only: never use them anywhere real.
+# Set REM_PG_PORT / REM_API_PORT if a port is taken. The values below are local-only placeholders: never use them anywhere real.
+# DATA_KEY / HASH_KEY are left unset on purpose: outside production the app uses its built-in development key (with a warning).
 x-app-env: &app-env
   DATABASE_URL: postgresql://rem:rem@db:5432/rem_dev
-  DATA_KEY: cmVtLWxvY2FsLW9ubHktZGF0YS1rZXktMDEyMzQ1Njc=
-  HASH_KEY: local-only-hash-key-not-for-real-use-0123456789abcdef
   WHATSAPP_APP_SECRET: local-only-app-secret
   WHATSAPP_VERIFY_TOKEN: local-only-verify-token
   OPS_METRICS_TOKEN: local-only-ops-metrics-token-0123

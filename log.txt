@@ -288,3 +288,7 @@ Order (currentTask.md "Start here"): Meta verification -> translation + consent 
   committed on feat/mvp-build as the user's git identity with no AI co-author or "Generated with" lines (2 commits: plan docs,
   MVP build), pushed feat/mvp-build and opened a PR into main. The PR also carries the docs/tasks-and-log commit (CLAUDE.md,
   currentTask.md, log.txt) because this branch was cut from it.
+[2026-11-28] User sent a screenshot: CI gitleaks failed on PR #1 (DATA_KEY placeholder in docker-compose.yml line 9).
+  Did: removed the local-only DATA_KEY/HASH_KEY placeholders from docker-compose.yml (app uses its built-in dev key outside
+  production); added .gitleaksignore for that one historical finding (commit 45810f6) instead of rewriting pushed history;
+  committed and pushed to feat/mvp-build. The placeholder value is burned: never use it anywhere.

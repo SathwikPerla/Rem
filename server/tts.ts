@@ -1,8 +1,12 @@
 import { env } from './config';
-import { LANG_BCP } from '../src/lib/i18n';
-import type { Lang } from '../src/types';
+import { LANG_BCP } from '@rem/core';
+import type { Lang } from '@rem/core';
 
-/** Voice note in the patient's language via Google Cloud Text-to-Speech. Returns null when not configured or on failure. */
+/** Is text-to-speech set up? Without it there are no voice notes and no "Listen" button. */
+export const ttsConfigured = () => !!env.GOOGLE_TTS_API_KEY;
+
+/**
+ * Voice note in the patient's language via Google Cloud Text-to-Speech. Returns null when not configured or on failure. */
 export async function synthesize(text: string, lang: Lang): Promise<Buffer | null> {
   if (!env.GOOGLE_TTS_API_KEY) return null;
   try {

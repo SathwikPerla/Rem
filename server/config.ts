@@ -1,24 +1,28 @@
+import { LANGS, type Lang } from '@rem/core';
 import { z } from 'zod';
 
-try {
-  process.loadEnvFile('.env');
-} catch {
-  /* no .env file: rely on the environment */
-}
+import { DEV_DATABASE_URL, loadDotEnv } from './dbDefaults';
 
-// Dose times are clinic-local (India) regardless of where the server runs.
-process.env.TZ = process.env.TZ || 'Asia/Kolkata';
+loadDotEnv();
 
 const Env = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   PORT: z.coerce.number().default(8787),
-  DATABASE_URL: z.string().default('file:./server/data/rem.db'),
+  /** PostgreSQL connection string. */
+  DATABASE_URL: z.string().default(DEV_DATABASE_URL),
   /** 32 bytes, base64. Encrypts phone numbers and transcripts. */
   DATA_KEY: z.string().optional(),
   /** Any long random string. Keyed hash for phone lookups. */
   HASH_KEY: z.string().optional(),
-  /** Comma-separated 10-digit numbers allowed to log in as doctors. Empty = anyone (development only). */
-  DOCTOR_PHONES: z.string().default(''),
+  /**
+   * Development only: this 10-digit number may log in without an invite and gets its own clinic (as OWNER) on first login.
+   * Real accounts come from invites. Refused in production.
+   */
+  BOOTSTRAP_OWNER_PHONE: z.string().optional(),
+  /** Mounts /api/dev/* (act as a patient, run the scheduler). Never in production. */
+  ENABLE_DEV_ROUTES: z.enum(['true', 'false']).default('false'),
+  /** Address the server binds to. 0.0.0.0 so it is reachable inside a container. */
+  HOST: z.string().default('0.0.0.0'),
   /** Origin of the web app, for CORS and cookies (e.g. https://rem.example.com). */
   APP_ORIGIN: z.string().default('http://127.0.0.1:5173'),
   /** console = print the OTP to the server log (development); whatsapp = send via an authentication template. */
@@ -32,20 +36,74 @@ const Env = z.object({
   /** Prefix of the approved message templates (see docs/WHATSAPP_TEMPLATES.md). */
   WHATSAPP_TEMPLATE_PREFIX: z.string().default('rem_'),
 
+  /** Languages whose templates are generated for Meta submission and may be sent outside the 24-hour window (e.g. en,hi). A language not listed here gets session messages only. */
+  PILOT_LANGUAGES: z.string().default('en,hi'),
+  /** Fixed privacy-notice link inside the consent text. Changing it changes the template text, which needs a new Meta review. */
+  PRIVACY_URL: z.preprocess((v) => (v === '' ? undefined : v), z.string().url().optional()),
+  /** Who to write to with a privacy complaint (shown in "Help & privacy"). */
+  GRIEVANCE_CONTACT: z.string().default('grievance@rem.health'),
+  /** The WhatsApp number patients scan to connect (digits with country code, no +): the QR opens wa.me/<number>?text=JOIN <code>. */
+  WHATSAPP_DISPLAY_NUMBER: z.string().optional(),
+  /** At least this long between two messages to the same person (WhatsApp pair rate limit). Emergency replies ignore it. */
+  OUTBOX_SPACING_MS: z.coerce.number().min(0).default(6000),
+  /** Per-sender sending rate. Emergency replies ignore it. */
+  WHATSAPP_MAX_PER_SECOND: z.coerce.number().min(1).default(80),
+
+  /** Web push for the doctor app (`npx web-push generate-vapid-keys`). Without them, push is simply off. The subject is a mailto: or https: contact for the push services. */
+  VAPID_PUBLIC_KEY: z.string().optional(),
+  VAPID_PRIVATE_KEY: z.string().optional(),
+  VAPID_SUBJECT: z.string().default('mailto:support@rem.health'),
+
+  /** The Rem on-call number (10 digits) that gets a `doctor_alert` when a P0 is not acknowledged within 30 minutes of clinic hours. */
+  OPS_ALERT_PHONE: z.string().optional(),
+  /** Bearer token for /metrics and /ops/alerts (ops only). Without it both answer 404. */
+  OPS_METRICS_TOKEN: z.string().min(24).optional(),
+
+  /** Doctor dictation: `browser` = Chrome's built-in speech (default), `wispr` = Wispr Flow through POST /api/transcribe. The key never reaches the browser. */
+  STT_PROVIDER: z.enum(['browser', 'wispr']).default('browser'),
+  WISPR_API_KEY: z.string().optional(),
+  /** Wispr Flow API base URL (the official one by default). */
+  WISPR_API_URL: z.string().default('https://platform-api.wisprflow.ai/api/v1/dash'),
+
   /** Optional: Google Cloud Text-to-Speech API key for voice notes in Indian languages. */
   GOOGLE_TTS_API_KEY: z.string().optional(),
 
   /** Speeds up reminder timing for live testing: 60 = repeat every 15 s, missed after 2 min. */
   REMINDER_SPEED: z.coerce.number().min(1).max(600).default(1),
+  /** The plan is held on the server this long after the doctor confirms, so "undo" works (PRODUCT_PLAN decision 9). */
+  UNDO_HOLD_MS: z.coerce.number().min(0).default(10_000),
+
+  /** Server-side dictation parsing (PRODUCT_PLAN F10). The key never reaches the browser. With no key the rule parser alone is used. */
+  LLM_PROVIDER: z.enum(['none', 'anthropic', 'openai']).default('none'),
+  LLM_API_KEY: z.string().optional(),
+  LLM_MODEL: z.string().default('claude-sonnet-5-5'),
+  /** Only for an OpenAI-compatible provider. */
+  LLM_BASE_URL: z.string().optional(),
 });
 
 export const env = Env.parse(process.env);
-export const isProd = env.NODE_ENV === 'production';
+
+const LOCAL_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(\/|$)/;
+
+/**
+ * Fail safe: the server counts as production when NODE_ENV says so, when it runs on Cloud Run (K_SERVICE), or when NODE_ENV was
+ * left unset while the app is served from a real address. A container that forgets NODE_ENV=production therefore still refuses to
+ * boot with the development key, a bootstrap owner or dev routes, instead of silently running in development mode.
+ */
+export const isProduction = (e: { NODE_ENV: string; APP_ORIGIN?: string }, raw: { NODE_ENV?: string; K_SERVICE?: string } = process.env): boolean =>
+  e.NODE_ENV === 'production' || !!raw.K_SERVICE || (!raw.NODE_ENV && !!e.APP_ORIGIN && !LOCAL_ORIGIN.test(e.APP_ORIGIN));
+
+export const isProd = isProduction(env);
+
+/** Dev routes exist only when asked for explicitly, and never in production. */
+export const devRoutesEnabled = (e: { NODE_ENV: string; APP_ORIGIN?: string; ENABLE_DEV_ROUTES: string } = env): boolean => !isProduction(e) && e.ENABLE_DEV_ROUTES === 'true';
+export const pilotLanguages = (e: { PILOT_LANGUAGES: string } = env): Lang[] =>
+  e.PILOT_LANGUAGES.split(',').map((x) => x.trim()).filter((x): x is Lang => (LANGS as string[]).includes(x));
 export const whatsappLive = !!(env.WHATSAPP_TOKEN && env.WHATSAPP_PHONE_NUMBER_ID);
 
 if (isProd) {
-  const missing = ['DATA_KEY', 'HASH_KEY', 'DOCTOR_PHONES', 'WHATSAPP_APP_SECRET', 'WHATSAPP_VERIFY_TOKEN'].filter(
-    (k) => !process.env[k],
-  );
+  const missing = ['DATA_KEY', 'HASH_KEY', 'WHATSAPP_APP_SECRET', 'WHATSAPP_VERIFY_TOKEN', 'PRIVACY_URL'].filter((k) => !process.env[k]);
   if (missing.length) throw new Error(`Missing required settings for production: ${missing.join(', ')}`);
+  const devOnly = ['BOOTSTRAP_OWNER_PHONE', 'ENABLE_DEV_ROUTES'].filter((k) => process.env[k] && process.env[k] !== 'false');
+  if (devOnly.length) throw new Error(`Development-only settings must not be set in production: ${devOnly.join(', ')}`);
 }

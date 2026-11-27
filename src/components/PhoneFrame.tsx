@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { LANG_BCP, LANG_NAME, T } from '../lib/i18n';
 import { Listener, recognitionSupported, speak, stopSpeaking } from '../lib/speech';
+import { blobToWavBase64, recorderSupported } from '../lib/wispr';
 import { partnerReply, patientReply } from '../reminders';
 import { partnerLang } from '../core';
 import { useStore } from '../state';
@@ -52,6 +53,13 @@ export default function PhoneFrame() {
     void devInbound(from, text, payload).then(() => (livePid ? loadMessages(livePid) : undefined));
   };
 
+  /** Live mode, mock WhatsApp: the patient's phone sends a voice note (the server transcribes it when Wispr Flow is on, else the "please call" path). */
+  const sendVoiceNote = (audio: string) => {
+    const from = patient?.phone;
+    if (!from || liveState().whatsapp === 'live') return;
+    void devInbound(from, '', undefined, audio).then(() => (livePid ? loadMessages(livePid) : undefined));
+  };
+
   const send = (text: string, action?: ButtonAction, doseEventId?: string) => {
     if (!pid) return;
     if (live) return sendLive(text);
@@ -92,7 +100,7 @@ export default function PhoneFrame() {
 
           <Thread messages={list} events={threadEvents} onButton={(m, i) => (live ? sendLive(m.buttons![i], m.buttonActions?.[i]) : send(m.buttons![i], m.buttonActions?.[i], m.doseEventId))} empty={tab === 'partner' && !patient?.companionOn ? 'Companion mode is off for this patient.' : 'Messages appear here after the doctor confirms.'} />
 
-          <Composer disabled={!pid || (tab === 'partner' && !patient?.companion) || (live && wa === 'live')} lang={lang ?? 'en'} onSend={(t) => send(t)} />
+          <Composer disabled={!pid || (tab === 'partner' && !patient?.companion) || (live && wa === 'live')} lang={lang ?? 'en'} onSend={(t) => send(t)} onVoiceNote={live && tab === 'patient' ? sendVoiceNote : undefined} />
         </div>
       </div>
     </aside>
@@ -181,8 +189,26 @@ function VoiceNote({ m }: { m: Message }) {
   );
 }
 
-function Composer({ disabled, lang, onSend }: { disabled: boolean; lang: keyof typeof LANG_BCP; onSend: (t: string) => void }) {
+function Composer({ disabled, lang, onSend, onVoiceNote }: { disabled: boolean; lang: keyof typeof LANG_BCP; onSend: (t: string) => void; onVoiceNote?: (audioBase64: string) => void }) {
   const [text, setText] = useState('');
+  const [recording, setRecording] = useState<MediaRecorder | null>(null);
+
+  /** Records a voice note from the mic; tap again to send. */
+  const recordNote = async () => {
+    if (recording) return recording.stop();
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true }).catch(() => null);
+    if (!stream) return;
+    const chunks: Blob[] = [];
+    const r = new MediaRecorder(stream);
+    r.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+    r.onstop = () => {
+      stream.getTracks().forEach((t) => t.stop());
+      setRecording(null);
+      void blobToWavBase64(new Blob(chunks, { type: r.mimeType })).then((b64) => b64 && onVoiceNote?.(b64));
+    };
+    r.start();
+    setRecording(r);
+  };
   const [listening, setListening] = useState(false);
   const listener = useRef<Listener | null>(null);
 
@@ -219,6 +245,11 @@ function Composer({ disabled, lang, onSend }: { disabled: boolean; lang: keyof t
         value={text}
         onChange={(e) => setText(e.target.value)}
       />
+      {onVoiceNote && recorderSupported() && !text.trim() && (
+        <button type="button" disabled={disabled} onClick={() => void recordNote()} aria-pressed={!!recording} className={`flex h-10 shrink-0 items-center rounded-full px-3 text-xs font-medium text-white disabled:opacity-40 ${recording ? 'mic-live bg-rose-500' : 'bg-slate-600'}`}>
+          {recording ? 'Send voice note' : 'Record voice note'}
+        </button>
+      )}
       {text.trim() ? (
         <button type="submit" className="flex h-10 w-10 items-center justify-center rounded-full bg-[#00a884] text-white" aria-label="Send">➤</button>
       ) : (

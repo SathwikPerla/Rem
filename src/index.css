@@ -1,7 +1,60 @@
 @import "tailwindcss";
 
+/*
+ * Design tokens (PRODUCT_PLAN 10, 02-design 8). Light only in the MVP. Names are roles, so a dark theme later is a token swap.
+ * Contrast (WCAG 2.2 AA): ink on bg 16:1, muted 7.6:1, subtle 4.8:1 (never slate-400 for text), primary on white 5.5:1.
+ */
+@theme {
+  --color-bg: #f1f5f9;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f8fafc;
+  --color-line: #e2e8f0;
+  --color-ink: #0f172a;
+  --color-muted: #475569;
+  --color-subtle: #64748b;
+  --color-primary: #047857;
+  --color-primary-hover: #065f46;
+  --color-primary-soft: #ecfdf5;
+  --color-info: #4338ca;
+  --color-info-soft: #eef2ff;
+  --color-offline: #334155;
+  --color-urgent: #be123c;
+  --color-urgent-strong: #9f1239;
+  --color-urgent-soft: #fff1f2;
+  --color-warn: #92400e;
+  --color-warn-soft: #fffbeb;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", "Noto Sans Telugu", "Noto Sans Tamil", "Noto Sans Kannada", sans-serif;
+  --radius-card: 0.75rem;
+  --spacing-nav: 4.5rem;
+}
+
 @keyframes flash { 0% { box-shadow: 0 0 0 0 rgba(37,99,235,.7); background: #dbeafe; } 100% { box-shadow: 0 0 0 12px rgba(37,99,235,0); } }
 .flash { animation: flash 1.2s ease-out; }
 @keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(239,68,68,.6); } 100% { box-shadow: 0 0 0 22px rgba(239,68,68,0); } }
 .mic-live { animation: pulse-ring 1.2s infinite; }
-body { background: #f1f5f9; }
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+.skeleton {
+  background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 37%, #e2e8f0 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease infinite;
+  border-radius: 0.5rem;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+body { background: var(--color-bg); color: var(--color-ink); font-family: var(--font-sans); }
+
+/* Visible focus everywhere (WCAG 2.4.7 / 2.4.11): 2 px primary outline, 2 px offset. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.on-urgent :where(a, button):focus-visible { outline-color: #ffffff; }
+
+/* Tabular figures for phone numbers, times, doses and counts. */
+.num { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton, .mic-live { animation: none; }
+  .flash { animation: none; outline: 2px solid #2563eb; }
+  * { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+}

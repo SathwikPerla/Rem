@@ -1,4 +1,5 @@
 import type { VisitPayload, VisitResult } from './live';
+import type { ParseOutput } from './lib/parser';
 import { uid } from './lib/item';
 import { store } from './state';
 import type { DoctorFlag, Lang, Message, Patient, Session } from './types';
@@ -6,7 +7,9 @@ import type { DoctorFlag, Lang, Message, Patient, Session } from './types';
 /** Output hooks. The UI plugs in real speech synthesis; tests leave the default. */
 export const io = {
   /** Live mode: confirmed prescriptions go to the server instead of the in-browser demo. */
-  live: null as null | { sendVisit: (p: VisitPayload) => Promise<VisitResult> },
+  live: null as null | { sendVisit: (p: VisitPayload) => Promise<VisitResult>; undo?: (visitId: string) => Promise<'ok' | 'too_late' | 'failed'> },
+  /** Server-side LLM parse (F10); null result = keep the rule parser's answer. */
+  parse: null as null | ((segment: string, normalized: string, custom: string[]) => Promise<ParseOutput | null>),
   speak: async (_text: string, _lang: Lang): Promise<boolean> => true,
   /** Stop the app talking (the doctor started a new input). */
   interrupt: () => {},

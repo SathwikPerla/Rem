@@ -1,6 +1,7 @@
 import { io } from './core';
 import { handleDoctorText } from './engine';
 import { Listener, recognitionSupported, speak, stopSpeaking } from './lib/speech';
+import { WisprListener, speechCfg, speechPath, WISPR_CONFIDENCE } from './lib/wispr';
 import { setUi, store } from './state';
 
 export const NOISY_BANNER = 'Too noisy, move closer to the mic or type below.';
@@ -26,9 +27,45 @@ function ensure(): Listener {
   return doctorMic;
 }
 
+export const WISPR_DOWN_BANNER = 'Wispr Flow could not be reached. Using browser speech: please say that again.';
+export const NO_SPEECH_BANNER = 'Wispr Flow could not be reached and this browser has no speech input. Type below.';
+
+let wisprMic: WisprListener | null = null;
+
+/** Wispr Flow dictation: each utterance is sent to the server and its text enters the same pipeline as browser speech. */
+function ensureWispr(): WisprListener {
+  wisprMic ??= new WisprListener({
+    onInterim: (t) => setUi({ interim: t }),
+    onFinal: (t) => {
+      setUi({ interim: '', banner: null });
+      void handleDoctorText(t, WISPR_CONFIDENCE);
+    },
+    onState: (listening) => setUi({ listening }),
+    onTranscribing: (transcribing) => setUi({ transcribing }),
+    onSilence: () => setUi({ banner: NOISY_BANNER }),
+    onBlocked: () => setUi({ micBlocked: true, listening: false }),
+    onFailure: () => {
+      // Wispr is out for this session: Chrome speech if there is any, else typing.
+      speechCfg.wisprFailed = true;
+      setUi({ transcribing: false, interim: '' });
+      if (!recognitionSupported()) return void setUi({ banner: NO_SPEECH_BANNER, speechSupported: false, listening: false });
+      setUi({ banner: WISPR_DOWN_BANNER });
+      ensure().start();
+    },
+  });
+  return wisprMic;
+}
+
 export function toggleDoctorMic() {
-  if (!recognitionSupported()) {
+  const path = speechPath();
+  if (path === 'type') {
     setUi({ speechSupported: false });
+    return;
+  }
+  if (path === 'wispr') {
+    const w = ensureWispr();
+    if (w.listening) w.stop();
+    else void w.start();
     return;
   }
   const m = ensure();

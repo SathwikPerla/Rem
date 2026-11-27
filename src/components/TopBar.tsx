@@ -5,14 +5,14 @@ import { initialState, setUi, store, useStore } from '../state';
 import { Button, simDate, simTime } from './ui';
 import { devTick, setMode, useLive } from '../live';
 
-export default function TopBar() {
+export default function TopBar({ practice = false }: { practice?: boolean }) {
   const clock = useStore((s) => s.clockMs);
   const demo = useStore((s) => s.demoMode);
   useStore((s) => s.doseEvents);
   const next = nextDoseTime();
   const mode = useLive((s) => s.mode);
   const wa = useLive((s) => s.whatsapp);
-  const live = mode === 'live';
+  const live = !practice && mode === 'live';
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -36,6 +36,7 @@ export default function TopBar() {
           <span className="hidden text-xs text-slate-500 sm:inline">voice prescriptions → WhatsApp reminders</span>
         </div>
 
+        {!practice && (
         <div className="flex rounded-lg border border-slate-300 p-0.5 text-sm" role="group" aria-label="Mode">
           {(['demo', 'live'] as const).map((m) => (
             <button key={m} className={`min-h-9 rounded-md px-3 ${mode === m ? 'bg-emerald-600 font-semibold text-white' : 'text-slate-700 hover:bg-slate-100'}`} aria-pressed={mode === m} onClick={() => void setMode(m)}>
@@ -43,6 +44,7 @@ export default function TopBar() {
             </button>
           ))}
         </div>
+        )}
 
         {live ? (
           <div className="flex items-center gap-2 text-sm">

@@ -1,0 +1,68 @@
+# Local full stack: Postgres, a one-off migration job, the API (with the built web app) and the worker. WhatsApp is in mock mode.
+#   docker compose up --build            -> http://localhost:8080  (login codes are printed in the api log)
+#   docker compose up -d db              -> only Postgres, for `npm run dev` / `npm test` on the host
+#   DATABASE_URL=postgresql://rem:rem@localhost:5432/rem_dev
+#   TEST_DATABASE_URL=postgresql://rem:rem@localhost:5432/rem_test   (created automatically by `npm test`)
+# Set REM_PG_PORT / REM_API_PORT if a port is taken. The keys below are for local use only: never use them anywhere real.
+x-app-env: &app-env
+  DATABASE_URL: postgresql://rem:rem@db:5432/rem_dev
+  DATA_KEY: cmVtLWxvY2FsLW9ubHktZGF0YS1rZXktMDEyMzQ1Njc=
+  HASH_KEY: local-only-hash-key-not-for-real-use-0123456789abcdef
+  WHATSAPP_APP_SECRET: local-only-app-secret
+  WHATSAPP_VERIFY_TOKEN: local-only-verify-token
+  OPS_METRICS_TOKEN: local-only-ops-metrics-token-0123
+  APP_ORIGIN: http://localhost:${REM_API_PORT:-8080}
+  OTP_CHANNEL: console
+  PRIVACY_URL: http://localhost/privacy
+  # No WHATSAPP_TOKEN / WHATSAPP_PHONE_NUMBER_ID: mock mode (messages are stored as sent, nothing leaves the machine).
+  # K_SERVICE is unset and NODE_ENV=development so the local keys and dev routes are allowed here; real deployments use NODE_ENV=production.
+  NODE_ENV: development
+  ENABLE_DEV_ROUTES: 'true'
+  BOOTSTRAP_OWNER_PHONE: '9000000001'
+
+x-app: &app
+  build: { context: ., target: runtime }
+  restart: unless-stopped
+  environment: *app-env
+  depends_on:
+    migrate: { condition: service_completed_successfully }
+
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: rem
+      POSTGRES_PASSWORD: rem
+      POSTGRES_DB: rem_dev
+    ports:
+      - '${REM_PG_PORT:-5432}:5432'
+    volumes:
+      - rem-pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U rem -d rem_dev']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  migrate:
+    build: { context: ., target: migrate }
+    environment:
+      DATABASE_URL: postgresql://rem:rem@db:5432/rem_dev
+    depends_on:
+      db: { condition: service_healthy }
+    restart: 'no'
+
+  api:
+    <<: *app
+    environment: { <<: *app-env, PORT: '8080' }
+    ports:
+      - '${REM_API_PORT:-8080}:8080'
+
+  worker:
+    <<: *app
+    command: ['node_modules/.bin/tsx', 'server/worker.ts']
+    environment: { <<: *app-env, PORT: '8080' }
+
+volumes:
+  rem-pgdata:

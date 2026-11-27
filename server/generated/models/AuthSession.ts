@@ -26,22 +26,37 @@ export type AggregateAuthSession = {
 
 export type AuthSessionMinAggregateOutputType = {
   id: string | null
-  doctorId: string | null
+  userId: string | null
+  clinicId: string | null
+  kind: $Enums.SessionKind | null
+  deviceId: string | null
   expiresAt: Date | null
+  lastSeenAt: Date | null
+  revokedAt: Date | null
   createdAt: Date | null
 }
 
 export type AuthSessionMaxAggregateOutputType = {
   id: string | null
-  doctorId: string | null
+  userId: string | null
+  clinicId: string | null
+  kind: $Enums.SessionKind | null
+  deviceId: string | null
   expiresAt: Date | null
+  lastSeenAt: Date | null
+  revokedAt: Date | null
   createdAt: Date | null
 }
 
 export type AuthSessionCountAggregateOutputType = {
   id: number
-  doctorId: number
+  userId: number
+  clinicId: number
+  kind: number
+  deviceId: number
   expiresAt: number
+  lastSeenAt: number
+  revokedAt: number
   createdAt: number
   _all: number
 }
@@ -49,22 +64,37 @@ export type AuthSessionCountAggregateOutputType = {
 
 export type AuthSessionMinAggregateInputType = {
   id?: true
-  doctorId?: true
+  userId?: true
+  clinicId?: true
+  kind?: true
+  deviceId?: true
   expiresAt?: true
+  lastSeenAt?: true
+  revokedAt?: true
   createdAt?: true
 }
 
 export type AuthSessionMaxAggregateInputType = {
   id?: true
-  doctorId?: true
+  userId?: true
+  clinicId?: true
+  kind?: true
+  deviceId?: true
   expiresAt?: true
+  lastSeenAt?: true
+  revokedAt?: true
   createdAt?: true
 }
 
 export type AuthSessionCountAggregateInputType = {
   id?: true
-  doctorId?: true
+  userId?: true
+  clinicId?: true
+  kind?: true
+  deviceId?: true
   expiresAt?: true
+  lastSeenAt?: true
+  revokedAt?: true
   createdAt?: true
   _all?: true
 }
@@ -143,8 +173,13 @@ export type AuthSessionGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inte
 
 export type AuthSessionGroupByOutputType = {
   id: string
-  doctorId: string
+  userId: string
+  clinicId: string | null
+  kind: $Enums.SessionKind
+  deviceId: string | null
   expiresAt: Date
+  lastSeenAt: Date
+  revokedAt: Date | null
   createdAt: Date
   _count: AuthSessionCountAggregateOutputType | null
   _min: AuthSessionMinAggregateOutputType | null
@@ -171,18 +206,32 @@ export type AuthSessionWhereInput = {
   OR?: Prisma.AuthSessionWhereInput[]
   NOT?: Prisma.AuthSessionWhereInput | Prisma.AuthSessionWhereInput[]
   id?: Prisma.StringFilter<"AuthSession"> | string
-  doctorId?: Prisma.StringFilter<"AuthSession"> | string
+  userId?: Prisma.StringFilter<"AuthSession"> | string
+  clinicId?: Prisma.StringNullableFilter<"AuthSession"> | string | null
+  kind?: Prisma.EnumSessionKindFilter<"AuthSession"> | $Enums.SessionKind
+  deviceId?: Prisma.StringNullableFilter<"AuthSession"> | string | null
   expiresAt?: Prisma.DateTimeFilter<"AuthSession"> | Date | string
+  lastSeenAt?: Prisma.DateTimeFilter<"AuthSession"> | Date | string
+  revokedAt?: Prisma.DateTimeNullableFilter<"AuthSession"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"AuthSession"> | Date | string
-  doctor?: Prisma.XOR<Prisma.DoctorScalarRelationFilter, Prisma.DoctorWhereInput>
+  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  clinic?: Prisma.XOR<Prisma.ClinicNullableScalarRelationFilter, Prisma.ClinicWhereInput> | null
+  devices?: Prisma.DeviceTokenListRelationFilter
 }
 
 export type AuthSessionOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  doctorId?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
+  clinicId?: Prisma.SortOrderInput | Prisma.SortOrder
+  kind?: Prisma.SortOrder
+  deviceId?: Prisma.SortOrderInput | Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
+  lastSeenAt?: Prisma.SortOrder
+  revokedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
-  doctor?: Prisma.DoctorOrderByWithRelationInput
+  user?: Prisma.UserOrderByWithRelationInput
+  clinic?: Prisma.ClinicOrderByWithRelationInput
+  devices?: Prisma.DeviceTokenOrderByRelationAggregateInput
 }
 
 export type AuthSessionWhereUniqueInput = Prisma.AtLeast<{
@@ -190,16 +239,28 @@ export type AuthSessionWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.AuthSessionWhereInput | Prisma.AuthSessionWhereInput[]
   OR?: Prisma.AuthSessionWhereInput[]
   NOT?: Prisma.AuthSessionWhereInput | Prisma.AuthSessionWhereInput[]
-  doctorId?: Prisma.StringFilter<"AuthSession"> | string
+  userId?: Prisma.StringFilter<"AuthSession"> | string
+  clinicId?: Prisma.StringNullableFilter<"AuthSession"> | string | null
+  kind?: Prisma.EnumSessionKindFilter<"AuthSession"> | $Enums.SessionKind
+  deviceId?: Prisma.StringNullableFilter<"AuthSession"> | string | null
   expiresAt?: Prisma.DateTimeFilter<"AuthSession"> | Date | string
+  lastSeenAt?: Prisma.DateTimeFilter<"AuthSession"> | Date | string
+  revokedAt?: Prisma.DateTimeNullableFilter<"AuthSession"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"AuthSession"> | Date | string
-  doctor?: Prisma.XOR<Prisma.DoctorScalarRelationFilter, Prisma.DoctorWhereInput>
+  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  clinic?: Prisma.XOR<Prisma.ClinicNullableScalarRelationFilter, Prisma.ClinicWhereInput> | null
+  devices?: Prisma.DeviceTokenListRelationFilter
 }, "id">
 
 export type AuthSessionOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  doctorId?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
+  clinicId?: Prisma.SortOrderInput | Prisma.SortOrder
+  kind?: Prisma.SortOrder
+  deviceId?: Prisma.SortOrderInput | Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
+  lastSeenAt?: Prisma.SortOrder
+  revokedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.AuthSessionCountOrderByAggregateInput
   _max?: Prisma.AuthSessionMaxOrderByAggregateInput
@@ -211,56 +272,99 @@ export type AuthSessionScalarWhereWithAggregatesInput = {
   OR?: Prisma.AuthSessionScalarWhereWithAggregatesInput[]
   NOT?: Prisma.AuthSessionScalarWhereWithAggregatesInput | Prisma.AuthSessionScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"AuthSession"> | string
-  doctorId?: Prisma.StringWithAggregatesFilter<"AuthSession"> | string
+  userId?: Prisma.StringWithAggregatesFilter<"AuthSession"> | string
+  clinicId?: Prisma.StringNullableWithAggregatesFilter<"AuthSession"> | string | null
+  kind?: Prisma.EnumSessionKindWithAggregatesFilter<"AuthSession"> | $Enums.SessionKind
+  deviceId?: Prisma.StringNullableWithAggregatesFilter<"AuthSession"> | string | null
   expiresAt?: Prisma.DateTimeWithAggregatesFilter<"AuthSession"> | Date | string
+  lastSeenAt?: Prisma.DateTimeWithAggregatesFilter<"AuthSession"> | Date | string
+  revokedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AuthSession"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"AuthSession"> | Date | string
 }
 
 export type AuthSessionCreateInput = {
   id: string
+  kind?: $Enums.SessionKind
+  deviceId?: string | null
   expiresAt: Date | string
+  lastSeenAt?: Date | string
+  revokedAt?: Date | string | null
   createdAt?: Date | string
-  doctor: Prisma.DoctorCreateNestedOneWithoutSessionsInput
+  user: Prisma.UserCreateNestedOneWithoutSessionsInput
+  clinic?: Prisma.ClinicCreateNestedOneWithoutSessionsInput
+  devices?: Prisma.DeviceTokenCreateNestedManyWithoutSessionInput
 }
 
 export type AuthSessionUncheckedCreateInput = {
   id: string
-  doctorId: string
+  userId: string
+  clinicId?: string | null
+  kind?: $Enums.SessionKind
+  deviceId?: string | null
   expiresAt: Date | string
+  lastSeenAt?: Date | string
+  revokedAt?: Date | string | null
   createdAt?: Date | string
+  devices?: Prisma.DeviceTokenUncheckedCreateNestedManyWithoutSessionInput
 }
 
 export type AuthSessionUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumSessionKindFieldUpdateOperationsInput | $Enums.SessionKind
+  deviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  doctor?: Prisma.DoctorUpdateOneRequiredWithoutSessionsNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutSessionsNestedInput
+  clinic?: Prisma.ClinicUpdateOneWithoutSessionsNestedInput
+  devices?: Prisma.DeviceTokenUpdateManyWithoutSessionNestedInput
 }
 
 export type AuthSessionUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  doctorId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  clinicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.EnumSessionKindFieldUpdateOperationsInput | $Enums.SessionKind
+  deviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  devices?: Prisma.DeviceTokenUncheckedUpdateManyWithoutSessionNestedInput
 }
 
 export type AuthSessionCreateManyInput = {
   id: string
-  doctorId: string
+  userId: string
+  clinicId?: string | null
+  kind?: $Enums.SessionKind
+  deviceId?: string | null
   expiresAt: Date | string
+  lastSeenAt?: Date | string
+  revokedAt?: Date | string | null
   createdAt?: Date | string
 }
 
 export type AuthSessionUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumSessionKindFieldUpdateOperationsInput | $Enums.SessionKind
+  deviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type AuthSessionUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  doctorId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  clinicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.EnumSessionKindFieldUpdateOperationsInput | $Enums.SessionKind
+  deviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -276,102 +380,195 @@ export type AuthSessionOrderByRelationAggregateInput = {
 
 export type AuthSessionCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  doctorId?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
+  clinicId?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
+  deviceId?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
+  lastSeenAt?: Prisma.SortOrder
+  revokedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
 export type AuthSessionMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  doctorId?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
+  clinicId?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
+  deviceId?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
+  lastSeenAt?: Prisma.SortOrder
+  revokedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
 export type AuthSessionMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  doctorId?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
+  clinicId?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
+  deviceId?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
+  lastSeenAt?: Prisma.SortOrder
+  revokedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
-export type AuthSessionCreateNestedManyWithoutDoctorInput = {
-  create?: Prisma.XOR<Prisma.AuthSessionCreateWithoutDoctorInput, Prisma.AuthSessionUncheckedCreateWithoutDoctorInput> | Prisma.AuthSessionCreateWithoutDoctorInput[] | Prisma.AuthSessionUncheckedCreateWithoutDoctorInput[]
-  connectOrCreate?: Prisma.AuthSessionCreateOrConnectWithoutDoctorInput | Prisma.AuthSessionCreateOrConnectWithoutDoctorInput[]
-  createMany?: Prisma.AuthSessionCreateManyDoctorInputEnvelope
+export type AuthSessionScalarRelationFilter = {
+  is?: Prisma.AuthSessionWhereInput
+  isNot?: Prisma.AuthSessionWhereInput
+}
+
+export type AuthSessionCreateNestedManyWithoutClinicInput = {
+  create?: Prisma.XOR<Prisma.AuthSessionCreateWithoutClinicInput, Prisma.AuthSessionUncheckedCreateWithoutClinicInput> | Prisma.AuthSessionCreateWithoutClinicInput[] | Prisma.AuthSessionUncheckedCreateWithoutClinicInput[]
+  connectOrCreate?: Prisma.AuthSessionCreateOrConnectWithoutClinicInput | Prisma.AuthSessionCreateOrConnectWithoutClinicInput[]
+  createMany?: Prisma.AuthSessionCreateManyClinicInputEnvelope
   connect?: Prisma.AuthSessionWhereUniqueInput | Prisma.AuthSessionWhereUniqueInput[]
 }
 
-export type AuthSessionUncheckedCreateNestedManyWithoutDoctorInput = {
-  create?: Prisma.XOR<Prisma.AuthSessionCreateWithoutDoctorInput, Prisma.AuthSessionUncheckedCreateWithoutDoctorInput> | Prisma.AuthSessionCreateWithoutDoctorInput[] | Prisma.AuthSessionUncheckedCreateWithoutDoctorInput[]
-  connectOrCreate?: Prisma.AuthSessionCreateOrConnectWithoutDoctorInput | Prisma.AuthSessionCreateOrConnectWithoutDoctorInput[]
-  createMany?: Prisma.AuthSessionCreateManyDoctorInputEnvelope
+export type AuthSessionUncheckedCreateNestedManyWithoutClinicInput = {
+  create?: Prisma.XOR<Prisma.AuthSessionCreateWithoutClinicInput, Prisma.AuthSessionUncheckedCreateWithoutClinicInput> | Prisma.AuthSessionCreateWithoutClinicInput[] | Prisma.AuthSessionUncheckedCreateWithoutClinicInput[]
+  connectOrCreate?: Prisma.AuthSessionCreateOrConnectWithoutClinicInput | Prisma.AuthSessionCreateOrConnectWithoutClinicInput[]
+  createMany?: Prisma.AuthSessionCreateManyClinicInputEnvelope
   connect?: Prisma.AuthSessionWhereUniqueInput | Prisma.AuthSessionWhereUniqueInput[]
 }
 
-export type AuthSessionUpdateManyWithoutDoctorNestedInput = {
-  create?: Prisma.XOR<Prisma.AuthSessionCreateWithoutDoctorInput, Prisma.AuthSessionUncheckedCreateWithoutDoctorInput> | Prisma.AuthSessionCreateWithoutDoctorInput[] | Prisma.AuthSessionUncheckedCreateWithoutDoctorInput[]
-  connectOrCreate?: Prisma.AuthSessionCreateOrConnectWithoutDoctorInput | Prisma.AuthSessionCreateOrConnectWithoutDoctorInput[]
-  upsert?: Prisma.AuthSessionUpsertWithWhereUniqueWithoutDoctorInput | Prisma.AuthSessionUpsertWithWhereUniqueWithoutDoctorInput[]
-  createMany?: Prisma.AuthSessionCreateManyDoctorInputEnvelope
+export type AuthSessionUpdateManyWithoutClinicNestedInput = {
+  create?: Prisma.XOR<Prisma.AuthSessionCreateWithoutClinicInput, Prisma.AuthSessionUncheckedCreateWithoutClinicInput> | Prisma.AuthSessionCreateWithoutClinicInput[] | Prisma.AuthSessionUncheckedCreateWithoutClinicInput[]
+  connectOrCreate?: Prisma.AuthSessionCreateOrConnectWithoutClinicInput | Prisma.AuthSessionCreateOrConnectWithoutClinicInput[]
+  upsert?: Prisma.AuthSessionUpsertWithWhereUniqueWithoutClinicInput | Prisma.AuthSessionUpsertWithWhereUniqueWithoutClinicInput[]
+  createMany?: Prisma.AuthSessionCreateManyClinicInputEnvelope
   set?: Prisma.AuthSessionWhereUniqueInput | Prisma.AuthSessionWhereUniqueInput[]
   disconnect?: Prisma.AuthSessionWhereUniqueInput | Prisma.AuthSessionWhereUniqueInput[]
   delete?: Prisma.AuthSessionWhereUniqueInput | Prisma.AuthSessionWhereUniqueInput[]
   connect?: Prisma.AuthSessionWhereUniqueInput | Prisma.AuthSessionWhereUniqueInput[]
-  update?: Prisma.AuthSessionUpdateWithWhereUniqueWithoutDoctorInput | Prisma.AuthSessionUpdateWithWhereUniqueWithoutDoctorInput[]
-  updateMany?: Prisma.AuthSessionUpdateManyWithWhereWithoutDoctorInput | Prisma.AuthSessionUpdateManyWithWhereWithoutDoctorInput[]
+  update?: Prisma.AuthSessionUpdateWithWhereUniqueWithoutClinicInput | Prisma.AuthSessionUpdateWithWhereUniqueWithoutClinicInput[]
+  updateMany?: Prisma.AuthSessionUpdateManyWithWhereWithoutClinicInput | Prisma.AuthSessionUpdateManyWithWhereWithoutClinicInput[]
   deleteMany?: Prisma.AuthSessionScalarWhereInput | Prisma.AuthSessionScalarWhereInput[]
 }
 
-export type AuthSessionUncheckedUpdateManyWithoutDoctorNestedInput = {
-  create?: Prisma.XOR<Prisma.AuthSessionCreateWithoutDoctorInput, Prisma.AuthSessionUncheckedCreateWithoutDoctorInput> | Prisma.AuthSessionCreateWithoutDoctorInput[] | Prisma.AuthSessionUncheckedCreateWithoutDoctorInput[]
-  connectOrCreate?: Prisma.AuthSessionCreateOrConnectWithoutDoctorInput | Prisma.AuthSessionCreateOrConnectWithoutDoctorInput[]
-  upsert?: Prisma.AuthSessionUpsertWithWhereUniqueWithoutDoctorInput | Prisma.AuthSessionUpsertWithWhereUniqueWithoutDoctorInput[]
-  createMany?: Prisma.AuthSessionCreateManyDoctorInputEnvelope
+export type AuthSessionUncheckedUpdateManyWithoutClinicNestedInput = {
+  create?: Prisma.XOR<Prisma.AuthSessionCreateWithoutClinicInput, Prisma.AuthSessionUncheckedCreateWithoutClinicInput> | Prisma.AuthSessionCreateWithoutClinicInput[] | Prisma.AuthSessionUncheckedCreateWithoutClinicInput[]
+  connectOrCreate?: Prisma.AuthSessionCreateOrConnectWithoutClinicInput | Prisma.AuthSessionCreateOrConnectWithoutClinicInput[]
+  upsert?: Prisma.AuthSessionUpsertWithWhereUniqueWithoutClinicInput | Prisma.AuthSessionUpsertWithWhereUniqueWithoutClinicInput[]
+  createMany?: Prisma.AuthSessionCreateManyClinicInputEnvelope
   set?: Prisma.AuthSessionWhereUniqueInput | Prisma.AuthSessionWhereUniqueInput[]
   disconnect?: Prisma.AuthSessionWhereUniqueInput | Prisma.AuthSessionWhereUniqueInput[]
   delete?: Prisma.AuthSessionWhereUniqueInput | Prisma.AuthSessionWhereUniqueInput[]
   connect?: Prisma.AuthSessionWhereUniqueInput | Prisma.AuthSessionWhereUniqueInput[]
-  update?: Prisma.AuthSessionUpdateWithWhereUniqueWithoutDoctorInput | Prisma.AuthSessionUpdateWithWhereUniqueWithoutDoctorInput[]
-  updateMany?: Prisma.AuthSessionUpdateManyWithWhereWithoutDoctorInput | Prisma.AuthSessionUpdateManyWithWhereWithoutDoctorInput[]
+  update?: Prisma.AuthSessionUpdateWithWhereUniqueWithoutClinicInput | Prisma.AuthSessionUpdateWithWhereUniqueWithoutClinicInput[]
+  updateMany?: Prisma.AuthSessionUpdateManyWithWhereWithoutClinicInput | Prisma.AuthSessionUpdateManyWithWhereWithoutClinicInput[]
   deleteMany?: Prisma.AuthSessionScalarWhereInput | Prisma.AuthSessionScalarWhereInput[]
 }
 
-export type AuthSessionCreateWithoutDoctorInput = {
+export type AuthSessionCreateNestedManyWithoutUserInput = {
+  create?: Prisma.XOR<Prisma.AuthSessionCreateWithoutUserInput, Prisma.AuthSessionUncheckedCreateWithoutUserInput> | Prisma.AuthSessionCreateWithoutUserInput[] | Prisma.AuthSessionUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.AuthSessionCreateOrConnectWithoutUserInput | Prisma.AuthSessionCreateOrConnectWithoutUserInput[]
+  createMany?: Prisma.AuthSessionCreateManyUserInputEnvelope
+  connect?: Prisma.AuthSessionWhereUniqueInput | Prisma.AuthSessionWhereUniqueInput[]
+}
+
+export type AuthSessionUncheckedCreateNestedManyWithoutUserInput = {
+  create?: Prisma.XOR<Prisma.AuthSessionCreateWithoutUserInput, Prisma.AuthSessionUncheckedCreateWithoutUserInput> | Prisma.AuthSessionCreateWithoutUserInput[] | Prisma.AuthSessionUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.AuthSessionCreateOrConnectWithoutUserInput | Prisma.AuthSessionCreateOrConnectWithoutUserInput[]
+  createMany?: Prisma.AuthSessionCreateManyUserInputEnvelope
+  connect?: Prisma.AuthSessionWhereUniqueInput | Prisma.AuthSessionWhereUniqueInput[]
+}
+
+export type AuthSessionUpdateManyWithoutUserNestedInput = {
+  create?: Prisma.XOR<Prisma.AuthSessionCreateWithoutUserInput, Prisma.AuthSessionUncheckedCreateWithoutUserInput> | Prisma.AuthSessionCreateWithoutUserInput[] | Prisma.AuthSessionUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.AuthSessionCreateOrConnectWithoutUserInput | Prisma.AuthSessionCreateOrConnectWithoutUserInput[]
+  upsert?: Prisma.AuthSessionUpsertWithWhereUniqueWithoutUserInput | Prisma.AuthSessionUpsertWithWhereUniqueWithoutUserInput[]
+  createMany?: Prisma.AuthSessionCreateManyUserInputEnvelope
+  set?: Prisma.AuthSessionWhereUniqueInput | Prisma.AuthSessionWhereUniqueInput[]
+  disconnect?: Prisma.AuthSessionWhereUniqueInput | Prisma.AuthSessionWhereUniqueInput[]
+  delete?: Prisma.AuthSessionWhereUniqueInput | Prisma.AuthSessionWhereUniqueInput[]
+  connect?: Prisma.AuthSessionWhereUniqueInput | Prisma.AuthSessionWhereUniqueInput[]
+  update?: Prisma.AuthSessionUpdateWithWhereUniqueWithoutUserInput | Prisma.AuthSessionUpdateWithWhereUniqueWithoutUserInput[]
+  updateMany?: Prisma.AuthSessionUpdateManyWithWhereWithoutUserInput | Prisma.AuthSessionUpdateManyWithWhereWithoutUserInput[]
+  deleteMany?: Prisma.AuthSessionScalarWhereInput | Prisma.AuthSessionScalarWhereInput[]
+}
+
+export type AuthSessionUncheckedUpdateManyWithoutUserNestedInput = {
+  create?: Prisma.XOR<Prisma.AuthSessionCreateWithoutUserInput, Prisma.AuthSessionUncheckedCreateWithoutUserInput> | Prisma.AuthSessionCreateWithoutUserInput[] | Prisma.AuthSessionUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.AuthSessionCreateOrConnectWithoutUserInput | Prisma.AuthSessionCreateOrConnectWithoutUserInput[]
+  upsert?: Prisma.AuthSessionUpsertWithWhereUniqueWithoutUserInput | Prisma.AuthSessionUpsertWithWhereUniqueWithoutUserInput[]
+  createMany?: Prisma.AuthSessionCreateManyUserInputEnvelope
+  set?: Prisma.AuthSessionWhereUniqueInput | Prisma.AuthSessionWhereUniqueInput[]
+  disconnect?: Prisma.AuthSessionWhereUniqueInput | Prisma.AuthSessionWhereUniqueInput[]
+  delete?: Prisma.AuthSessionWhereUniqueInput | Prisma.AuthSessionWhereUniqueInput[]
+  connect?: Prisma.AuthSessionWhereUniqueInput | Prisma.AuthSessionWhereUniqueInput[]
+  update?: Prisma.AuthSessionUpdateWithWhereUniqueWithoutUserInput | Prisma.AuthSessionUpdateWithWhereUniqueWithoutUserInput[]
+  updateMany?: Prisma.AuthSessionUpdateManyWithWhereWithoutUserInput | Prisma.AuthSessionUpdateManyWithWhereWithoutUserInput[]
+  deleteMany?: Prisma.AuthSessionScalarWhereInput | Prisma.AuthSessionScalarWhereInput[]
+}
+
+export type EnumSessionKindFieldUpdateOperationsInput = {
+  set?: $Enums.SessionKind
+}
+
+export type AuthSessionCreateNestedOneWithoutDevicesInput = {
+  create?: Prisma.XOR<Prisma.AuthSessionCreateWithoutDevicesInput, Prisma.AuthSessionUncheckedCreateWithoutDevicesInput>
+  connectOrCreate?: Prisma.AuthSessionCreateOrConnectWithoutDevicesInput
+  connect?: Prisma.AuthSessionWhereUniqueInput
+}
+
+export type AuthSessionUpdateOneRequiredWithoutDevicesNestedInput = {
+  create?: Prisma.XOR<Prisma.AuthSessionCreateWithoutDevicesInput, Prisma.AuthSessionUncheckedCreateWithoutDevicesInput>
+  connectOrCreate?: Prisma.AuthSessionCreateOrConnectWithoutDevicesInput
+  upsert?: Prisma.AuthSessionUpsertWithoutDevicesInput
+  connect?: Prisma.AuthSessionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AuthSessionUpdateToOneWithWhereWithoutDevicesInput, Prisma.AuthSessionUpdateWithoutDevicesInput>, Prisma.AuthSessionUncheckedUpdateWithoutDevicesInput>
+}
+
+export type AuthSessionCreateWithoutClinicInput = {
   id: string
+  kind?: $Enums.SessionKind
+  deviceId?: string | null
   expiresAt: Date | string
+  lastSeenAt?: Date | string
+  revokedAt?: Date | string | null
   createdAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutSessionsInput
+  devices?: Prisma.DeviceTokenCreateNestedManyWithoutSessionInput
 }
 
-export type AuthSessionUncheckedCreateWithoutDoctorInput = {
+export type AuthSessionUncheckedCreateWithoutClinicInput = {
   id: string
+  userId: string
+  kind?: $Enums.SessionKind
+  deviceId?: string | null
   expiresAt: Date | string
+  lastSeenAt?: Date | string
+  revokedAt?: Date | string | null
   createdAt?: Date | string
+  devices?: Prisma.DeviceTokenUncheckedCreateNestedManyWithoutSessionInput
 }
 
-export type AuthSessionCreateOrConnectWithoutDoctorInput = {
+export type AuthSessionCreateOrConnectWithoutClinicInput = {
   where: Prisma.AuthSessionWhereUniqueInput
-  create: Prisma.XOR<Prisma.AuthSessionCreateWithoutDoctorInput, Prisma.AuthSessionUncheckedCreateWithoutDoctorInput>
+  create: Prisma.XOR<Prisma.AuthSessionCreateWithoutClinicInput, Prisma.AuthSessionUncheckedCreateWithoutClinicInput>
 }
 
-export type AuthSessionCreateManyDoctorInputEnvelope = {
-  data: Prisma.AuthSessionCreateManyDoctorInput | Prisma.AuthSessionCreateManyDoctorInput[]
+export type AuthSessionCreateManyClinicInputEnvelope = {
+  data: Prisma.AuthSessionCreateManyClinicInput | Prisma.AuthSessionCreateManyClinicInput[]
+  skipDuplicates?: boolean
 }
 
-export type AuthSessionUpsertWithWhereUniqueWithoutDoctorInput = {
+export type AuthSessionUpsertWithWhereUniqueWithoutClinicInput = {
   where: Prisma.AuthSessionWhereUniqueInput
-  update: Prisma.XOR<Prisma.AuthSessionUpdateWithoutDoctorInput, Prisma.AuthSessionUncheckedUpdateWithoutDoctorInput>
-  create: Prisma.XOR<Prisma.AuthSessionCreateWithoutDoctorInput, Prisma.AuthSessionUncheckedCreateWithoutDoctorInput>
+  update: Prisma.XOR<Prisma.AuthSessionUpdateWithoutClinicInput, Prisma.AuthSessionUncheckedUpdateWithoutClinicInput>
+  create: Prisma.XOR<Prisma.AuthSessionCreateWithoutClinicInput, Prisma.AuthSessionUncheckedCreateWithoutClinicInput>
 }
 
-export type AuthSessionUpdateWithWhereUniqueWithoutDoctorInput = {
+export type AuthSessionUpdateWithWhereUniqueWithoutClinicInput = {
   where: Prisma.AuthSessionWhereUniqueInput
-  data: Prisma.XOR<Prisma.AuthSessionUpdateWithoutDoctorInput, Prisma.AuthSessionUncheckedUpdateWithoutDoctorInput>
+  data: Prisma.XOR<Prisma.AuthSessionUpdateWithoutClinicInput, Prisma.AuthSessionUncheckedUpdateWithoutClinicInput>
 }
 
-export type AuthSessionUpdateManyWithWhereWithoutDoctorInput = {
+export type AuthSessionUpdateManyWithWhereWithoutClinicInput = {
   where: Prisma.AuthSessionScalarWhereInput
-  data: Prisma.XOR<Prisma.AuthSessionUpdateManyMutationInput, Prisma.AuthSessionUncheckedUpdateManyWithoutDoctorInput>
+  data: Prisma.XOR<Prisma.AuthSessionUpdateManyMutationInput, Prisma.AuthSessionUncheckedUpdateManyWithoutClinicInput>
 }
 
 export type AuthSessionScalarWhereInput = {
@@ -379,88 +576,347 @@ export type AuthSessionScalarWhereInput = {
   OR?: Prisma.AuthSessionScalarWhereInput[]
   NOT?: Prisma.AuthSessionScalarWhereInput | Prisma.AuthSessionScalarWhereInput[]
   id?: Prisma.StringFilter<"AuthSession"> | string
-  doctorId?: Prisma.StringFilter<"AuthSession"> | string
+  userId?: Prisma.StringFilter<"AuthSession"> | string
+  clinicId?: Prisma.StringNullableFilter<"AuthSession"> | string | null
+  kind?: Prisma.EnumSessionKindFilter<"AuthSession"> | $Enums.SessionKind
+  deviceId?: Prisma.StringNullableFilter<"AuthSession"> | string | null
   expiresAt?: Prisma.DateTimeFilter<"AuthSession"> | Date | string
+  lastSeenAt?: Prisma.DateTimeFilter<"AuthSession"> | Date | string
+  revokedAt?: Prisma.DateTimeNullableFilter<"AuthSession"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"AuthSession"> | Date | string
 }
 
-export type AuthSessionCreateManyDoctorInput = {
+export type AuthSessionCreateWithoutUserInput = {
   id: string
+  kind?: $Enums.SessionKind
+  deviceId?: string | null
   expiresAt: Date | string
+  lastSeenAt?: Date | string
+  revokedAt?: Date | string | null
+  createdAt?: Date | string
+  clinic?: Prisma.ClinicCreateNestedOneWithoutSessionsInput
+  devices?: Prisma.DeviceTokenCreateNestedManyWithoutSessionInput
+}
+
+export type AuthSessionUncheckedCreateWithoutUserInput = {
+  id: string
+  clinicId?: string | null
+  kind?: $Enums.SessionKind
+  deviceId?: string | null
+  expiresAt: Date | string
+  lastSeenAt?: Date | string
+  revokedAt?: Date | string | null
+  createdAt?: Date | string
+  devices?: Prisma.DeviceTokenUncheckedCreateNestedManyWithoutSessionInput
+}
+
+export type AuthSessionCreateOrConnectWithoutUserInput = {
+  where: Prisma.AuthSessionWhereUniqueInput
+  create: Prisma.XOR<Prisma.AuthSessionCreateWithoutUserInput, Prisma.AuthSessionUncheckedCreateWithoutUserInput>
+}
+
+export type AuthSessionCreateManyUserInputEnvelope = {
+  data: Prisma.AuthSessionCreateManyUserInput | Prisma.AuthSessionCreateManyUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type AuthSessionUpsertWithWhereUniqueWithoutUserInput = {
+  where: Prisma.AuthSessionWhereUniqueInput
+  update: Prisma.XOR<Prisma.AuthSessionUpdateWithoutUserInput, Prisma.AuthSessionUncheckedUpdateWithoutUserInput>
+  create: Prisma.XOR<Prisma.AuthSessionCreateWithoutUserInput, Prisma.AuthSessionUncheckedCreateWithoutUserInput>
+}
+
+export type AuthSessionUpdateWithWhereUniqueWithoutUserInput = {
+  where: Prisma.AuthSessionWhereUniqueInput
+  data: Prisma.XOR<Prisma.AuthSessionUpdateWithoutUserInput, Prisma.AuthSessionUncheckedUpdateWithoutUserInput>
+}
+
+export type AuthSessionUpdateManyWithWhereWithoutUserInput = {
+  where: Prisma.AuthSessionScalarWhereInput
+  data: Prisma.XOR<Prisma.AuthSessionUpdateManyMutationInput, Prisma.AuthSessionUncheckedUpdateManyWithoutUserInput>
+}
+
+export type AuthSessionCreateWithoutDevicesInput = {
+  id: string
+  kind?: $Enums.SessionKind
+  deviceId?: string | null
+  expiresAt: Date | string
+  lastSeenAt?: Date | string
+  revokedAt?: Date | string | null
+  createdAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutSessionsInput
+  clinic?: Prisma.ClinicCreateNestedOneWithoutSessionsInput
+}
+
+export type AuthSessionUncheckedCreateWithoutDevicesInput = {
+  id: string
+  userId: string
+  clinicId?: string | null
+  kind?: $Enums.SessionKind
+  deviceId?: string | null
+  expiresAt: Date | string
+  lastSeenAt?: Date | string
+  revokedAt?: Date | string | null
   createdAt?: Date | string
 }
 
-export type AuthSessionUpdateWithoutDoctorInput = {
+export type AuthSessionCreateOrConnectWithoutDevicesInput = {
+  where: Prisma.AuthSessionWhereUniqueInput
+  create: Prisma.XOR<Prisma.AuthSessionCreateWithoutDevicesInput, Prisma.AuthSessionUncheckedCreateWithoutDevicesInput>
+}
+
+export type AuthSessionUpsertWithoutDevicesInput = {
+  update: Prisma.XOR<Prisma.AuthSessionUpdateWithoutDevicesInput, Prisma.AuthSessionUncheckedUpdateWithoutDevicesInput>
+  create: Prisma.XOR<Prisma.AuthSessionCreateWithoutDevicesInput, Prisma.AuthSessionUncheckedCreateWithoutDevicesInput>
+  where?: Prisma.AuthSessionWhereInput
+}
+
+export type AuthSessionUpdateToOneWithWhereWithoutDevicesInput = {
+  where?: Prisma.AuthSessionWhereInput
+  data: Prisma.XOR<Prisma.AuthSessionUpdateWithoutDevicesInput, Prisma.AuthSessionUncheckedUpdateWithoutDevicesInput>
+}
+
+export type AuthSessionUpdateWithoutDevicesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumSessionKindFieldUpdateOperationsInput | $Enums.SessionKind
+  deviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutSessionsNestedInput
+  clinic?: Prisma.ClinicUpdateOneWithoutSessionsNestedInput
+}
+
+export type AuthSessionUncheckedUpdateWithoutDevicesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  clinicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.EnumSessionKindFieldUpdateOperationsInput | $Enums.SessionKind
+  deviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
-export type AuthSessionUncheckedUpdateWithoutDoctorInput = {
+export type AuthSessionCreateManyClinicInput = {
+  id: string
+  userId: string
+  kind?: $Enums.SessionKind
+  deviceId?: string | null
+  expiresAt: Date | string
+  lastSeenAt?: Date | string
+  revokedAt?: Date | string | null
+  createdAt?: Date | string
+}
+
+export type AuthSessionUpdateWithoutClinicInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumSessionKindFieldUpdateOperationsInput | $Enums.SessionKind
+  deviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutSessionsNestedInput
+  devices?: Prisma.DeviceTokenUpdateManyWithoutSessionNestedInput
+}
+
+export type AuthSessionUncheckedUpdateWithoutClinicInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumSessionKindFieldUpdateOperationsInput | $Enums.SessionKind
+  deviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  devices?: Prisma.DeviceTokenUncheckedUpdateManyWithoutSessionNestedInput
+}
+
+export type AuthSessionUncheckedUpdateManyWithoutClinicInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumSessionKindFieldUpdateOperationsInput | $Enums.SessionKind
+  deviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
-export type AuthSessionUncheckedUpdateManyWithoutDoctorInput = {
+export type AuthSessionCreateManyUserInput = {
+  id: string
+  clinicId?: string | null
+  kind?: $Enums.SessionKind
+  deviceId?: string | null
+  expiresAt: Date | string
+  lastSeenAt?: Date | string
+  revokedAt?: Date | string | null
+  createdAt?: Date | string
+}
+
+export type AuthSessionUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumSessionKindFieldUpdateOperationsInput | $Enums.SessionKind
+  deviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  clinic?: Prisma.ClinicUpdateOneWithoutSessionsNestedInput
+  devices?: Prisma.DeviceTokenUpdateManyWithoutSessionNestedInput
+}
+
+export type AuthSessionUncheckedUpdateWithoutUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clinicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.EnumSessionKindFieldUpdateOperationsInput | $Enums.SessionKind
+  deviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  devices?: Prisma.DeviceTokenUncheckedUpdateManyWithoutSessionNestedInput
+}
+
+export type AuthSessionUncheckedUpdateManyWithoutUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clinicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.EnumSessionKindFieldUpdateOperationsInput | $Enums.SessionKind
+  deviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+
+/**
+ * Count Type AuthSessionCountOutputType
+ */
+
+export type AuthSessionCountOutputType = {
+  devices: number
+}
+
+export type AuthSessionCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  devices?: boolean | AuthSessionCountOutputTypeCountDevicesArgs
+}
+
+/**
+ * AuthSessionCountOutputType without action
+ */
+export type AuthSessionCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AuthSessionCountOutputType
+   */
+  select?: Prisma.AuthSessionCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * AuthSessionCountOutputType without action
+ */
+export type AuthSessionCountOutputTypeCountDevicesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DeviceTokenWhereInput
+}
 
 
 export type AuthSessionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  doctorId?: boolean
+  userId?: boolean
+  clinicId?: boolean
+  kind?: boolean
+  deviceId?: boolean
   expiresAt?: boolean
+  lastSeenAt?: boolean
+  revokedAt?: boolean
   createdAt?: boolean
-  doctor?: boolean | Prisma.DoctorDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  clinic?: boolean | Prisma.AuthSession$clinicArgs<ExtArgs>
+  devices?: boolean | Prisma.AuthSession$devicesArgs<ExtArgs>
+  _count?: boolean | Prisma.AuthSessionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["authSession"]>
 
 export type AuthSessionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  doctorId?: boolean
+  userId?: boolean
+  clinicId?: boolean
+  kind?: boolean
+  deviceId?: boolean
   expiresAt?: boolean
+  lastSeenAt?: boolean
+  revokedAt?: boolean
   createdAt?: boolean
-  doctor?: boolean | Prisma.DoctorDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  clinic?: boolean | Prisma.AuthSession$clinicArgs<ExtArgs>
 }, ExtArgs["result"]["authSession"]>
 
 export type AuthSessionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  doctorId?: boolean
+  userId?: boolean
+  clinicId?: boolean
+  kind?: boolean
+  deviceId?: boolean
   expiresAt?: boolean
+  lastSeenAt?: boolean
+  revokedAt?: boolean
   createdAt?: boolean
-  doctor?: boolean | Prisma.DoctorDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  clinic?: boolean | Prisma.AuthSession$clinicArgs<ExtArgs>
 }, ExtArgs["result"]["authSession"]>
 
 export type AuthSessionSelectScalar = {
   id?: boolean
-  doctorId?: boolean
+  userId?: boolean
+  clinicId?: boolean
+  kind?: boolean
+  deviceId?: boolean
   expiresAt?: boolean
+  lastSeenAt?: boolean
+  revokedAt?: boolean
   createdAt?: boolean
 }
 
-export type AuthSessionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "doctorId" | "expiresAt" | "createdAt", ExtArgs["result"]["authSession"]>
+export type AuthSessionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "clinicId" | "kind" | "deviceId" | "expiresAt" | "lastSeenAt" | "revokedAt" | "createdAt", ExtArgs["result"]["authSession"]>
 export type AuthSessionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  doctor?: boolean | Prisma.DoctorDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  clinic?: boolean | Prisma.AuthSession$clinicArgs<ExtArgs>
+  devices?: boolean | Prisma.AuthSession$devicesArgs<ExtArgs>
+  _count?: boolean | Prisma.AuthSessionCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type AuthSessionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  doctor?: boolean | Prisma.DoctorDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  clinic?: boolean | Prisma.AuthSession$clinicArgs<ExtArgs>
 }
 export type AuthSessionIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  doctor?: boolean | Prisma.DoctorDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  clinic?: boolean | Prisma.AuthSession$clinicArgs<ExtArgs>
 }
 
 export type $AuthSessionPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "AuthSession"
   objects: {
-    doctor: Prisma.$DoctorPayload<ExtArgs>
+    user: Prisma.$UserPayload<ExtArgs>
+    clinic: Prisma.$ClinicPayload<ExtArgs> | null
+    devices: Prisma.$DeviceTokenPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
+    /**
+     * SHA-256 of the session token.
+     */
     id: string
-    doctorId: string
+    userId: string
+    /**
+     * Active clinic for this session.
+     */
+    clinicId: string | null
+    kind: $Enums.SessionKind
+    deviceId: string | null
     expiresAt: Date
+    lastSeenAt: Date
+    revokedAt: Date | null
     createdAt: Date
   }, ExtArgs["result"]["authSession"]>
   composites: {}
@@ -856,7 +1312,9 @@ readonly fields: AuthSessionFieldRefs;
  */
 export interface Prisma__AuthSessionClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  doctor<T extends Prisma.DoctorDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DoctorDefaultArgs<ExtArgs>>): Prisma.Prisma__DoctorClient<runtime.Types.Result.GetResult<Prisma.$DoctorPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  clinic<T extends Prisma.AuthSession$clinicArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AuthSession$clinicArgs<ExtArgs>>): Prisma.Prisma__ClinicClient<runtime.Types.Result.GetResult<Prisma.$ClinicPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  devices<T extends Prisma.AuthSession$devicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AuthSession$devicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DeviceTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -887,8 +1345,13 @@ export interface Prisma__AuthSessionClient<T, Null = never, ExtArgs extends runt
  */
 export interface AuthSessionFieldRefs {
   readonly id: Prisma.FieldRef<"AuthSession", 'String'>
-  readonly doctorId: Prisma.FieldRef<"AuthSession", 'String'>
+  readonly userId: Prisma.FieldRef<"AuthSession", 'String'>
+  readonly clinicId: Prisma.FieldRef<"AuthSession", 'String'>
+  readonly kind: Prisma.FieldRef<"AuthSession", 'SessionKind'>
+  readonly deviceId: Prisma.FieldRef<"AuthSession", 'String'>
   readonly expiresAt: Prisma.FieldRef<"AuthSession", 'DateTime'>
+  readonly lastSeenAt: Prisma.FieldRef<"AuthSession", 'DateTime'>
+  readonly revokedAt: Prisma.FieldRef<"AuthSession", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"AuthSession", 'DateTime'>
 }
     
@@ -1124,6 +1587,7 @@ export type AuthSessionCreateManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * The data used to create many AuthSessions.
    */
   data: Prisma.AuthSessionCreateManyInput | Prisma.AuthSessionCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -1142,6 +1606,7 @@ export type AuthSessionCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Ext
    * The data used to create many AuthSessions.
    */
   data: Prisma.AuthSessionCreateManyInput | Prisma.AuthSessionCreateManyInput[]
+  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */
@@ -1286,6 +1751,49 @@ export type AuthSessionDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * Limit how many AuthSessions to delete.
    */
   limit?: number
+}
+
+/**
+ * AuthSession.clinic
+ */
+export type AuthSession$clinicArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Clinic
+   */
+  select?: Prisma.ClinicSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Clinic
+   */
+  omit?: Prisma.ClinicOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ClinicInclude<ExtArgs> | null
+  where?: Prisma.ClinicWhereInput
+}
+
+/**
+ * AuthSession.devices
+ */
+export type AuthSession$devicesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DeviceToken
+   */
+  select?: Prisma.DeviceTokenSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DeviceToken
+   */
+  omit?: Prisma.DeviceTokenOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DeviceTokenInclude<ExtArgs> | null
+  where?: Prisma.DeviceTokenWhereInput
+  orderBy?: Prisma.DeviceTokenOrderByWithRelationInput | Prisma.DeviceTokenOrderByWithRelationInput[]
+  cursor?: Prisma.DeviceTokenWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DeviceTokenScalarFieldEnum | Prisma.DeviceTokenScalarFieldEnum[]
 }
 
 /**

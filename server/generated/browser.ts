@@ -18,47 +18,176 @@ export { Prisma }
 export * as $Enums from './enums'
 export * from './enums';
 /**
- * Model Doctor
- * 
+ * Model Clinic
+ * The tenant. A solo doctor owns a one-doctor clinic.
  */
-export type Doctor = Prisma.DoctorModel
+export type Clinic = Prisma.ClinicModel
 /**
- * Model OtpCode
+ * Model User
+ * The login identity (replaces Doctor). Doctors, owners and front desk are all Users with a Membership.
+ */
+export type User = Prisma.UserModel
+/**
+ * Model Membership
  * 
  */
-export type OtpCode = Prisma.OtpCodeModel
+export type Membership = Prisma.MembershipModel
+/**
+ * Model Invite
+ * Replaces DOCTOR_PHONES. An owner invites front desk by phone; the super admin invites an owner (clinicId null = "create your clinic").
+ * The token is shown once; only its hash is stored. Accepting needs the invitee's own phone OTP.
+ */
+export type Invite = Prisma.InviteModel
+/**
+ * Model AdminUser
+ * Rem staff. A separate table: it cannot be used to log into the doctor app, and no patient data hangs off it.
+ */
+export type AdminUser = Prisma.AdminUserModel
 /**
  * Model AuthSession
  * 
  */
 export type AuthSession = Prisma.AuthSessionModel
 /**
- * Model Patient
+ * Model OtpCode
  * 
  */
-export type Patient = Prisma.PatientModel
+export type OtpCode = Prisma.OtpCodeModel
+/**
+ * Model DeviceToken
+ * 
+ */
+export type DeviceToken = Prisma.DeviceTokenModel
+/**
+ * Model Contact
+ * One phone number (patient's or partner's). Holds what is true per phone: STOP, the 24-hour WhatsApp window, erasure.
+ */
+export type Contact = Prisma.ContactModel
+/**
+ * Model Profile
+ * The person: at most 3 per Contact (a shared family phone). Name and language belong to the person (rule 5), not the phone.
+ */
+export type Profile = Prisma.ProfileModel
+/**
+ * Model ClinicPatient
+ * The patient as one clinic knows them (Clinic x Profile). All clinical data carries clinicId.
+ */
+export type ClinicPatient = Prisma.ClinicPatientModel
+/**
+ * Model ConnectCode
+ * "Scan to connect": the code in the QR the doctor shows the patient (wa.me/<number>?text=JOIN <code>). Single use, short lived.
+ */
+export type ConnectCode = Prisma.ConnectCodeModel
+/**
+ * Model ConsentText
+ * Versioned legal text. A ConsentRecord points at the exact text the person saw.
+ */
+export type ConsentText = Prisma.ConsentTextModel
+/**
+ * Model ConsentRecord
+ * Append-only (database trigger). One row per decision: Profile x Clinic x purpose. The latest row is the current state.
+ */
+export type ConsentRecord = Prisma.ConsentRecordModel
 /**
  * Model SharingGrant
- * The patient decides who can see their history (rule 4).
+ * Rule 4: the patient decides who sees their history. Per clinic, scoped to one Profile. revokedAt keeps the row for audit.
  */
 export type SharingGrant = Prisma.SharingGrantModel
 /**
  * Model Visit
- * 
+ * A confirmed prescription. A change is a new Visit that supersedes the old one (supersedesId), never an edit.
  */
 export type Visit = Prisma.VisitModel
+/**
+ * Model ReminderGroup
+ * One message cycle per clinic, patient and time slot (PRODUCT_PLAN 5.3). All times derive from scheduledAt (T): first reminder at T, one repeat
+ * at T+30, partner check at T+45, silently missed at T+120. The worker reads nextActionAt, nothing else.
+ */
+export type ReminderGroup = Prisma.ReminderGroupModel
 /**
  * Model DoseEvent
  * 
  */
 export type DoseEvent = Prisma.DoseEventModel
 /**
- * Model Message
+ * Model ItemSupersede
+ * "This item of the new plan replaces that item of an earlier plan of the same clinic" (PRODUCT_PLAN F14). Ids only, no patient data, so it can be
+ * queried and audited without decrypting. Written when the doctor confirms (after seeing the "Replaces: ..." line); applied when the plan is released
+ * after the 10-second undo window (the old pending doses become superseded).
+ */
+export type ItemSupersede = Prisma.ItemSupersedeModel
+/**
+ * Model PlanAction
+ * A doctor's stop, pause or "deceased" on a plan or on single medicines (PRODUCT_PLAN 4.2). The reason is never shown to the patient.
+ */
+export type PlanAction = Prisma.PlanActionModel
+/**
+ * Model OpsEscalation
+ * A P0 nobody acknowledged within 30 minutes of clinic hours (PRODUCT_PLAN 9). The row the P4 safety board reads; it holds no patient data.
+ */
+export type OpsEscalation = Prisma.OpsEscalationModel
+/**
+ * Model Flag
+ * Something a human at the clinic must see. P0 emergencies must be acknowledged, then resolved with an outcome.
+ */
+export type Flag = Prisma.FlagModel
+/**
+ * Model WhatsAppSender
  * 
+ */
+export type WhatsAppSender = Prisma.WhatsAppSenderModel
+/**
+ * Model MessageTemplate
+ * Registry mirrored from code, plus Meta's approval status.
+ */
+export type MessageTemplate = Prisma.MessageTemplateModel
+/**
+ * Model Message
+ * Outbox and log. A row is written before sending; the worker sends and updates status.
  */
 export type Message = Prisma.MessageModel
 /**
- * Model Flag
+ * Model WebhookEvent
+ * Inbox: every webhook call is stored before the 200 is returned, then processed by the worker.
+ */
+export type WebhookEvent = Prisma.WebhookEventModel
+/**
+ * Model UsageRecord
  * 
  */
-export type Flag = Prisma.FlagModel
+export type UsageRecord = Prisma.UsageRecordModel
+/**
+ * Model AuditLog
+ * Append-only (database trigger). Ids and counters only: never patient names, phones or message text.
+ */
+export type AuditLog = Prisma.AuditLogModel
+/**
+ * Model DataRequest
+ * DPDP requests (access, correction, erasure...). Handled manually by the DPO in the MVP.
+ */
+export type DataRequest = Prisma.DataRequestModel
+/**
+ * Model ErasureTombstone
+ * Replayed after any backup restore so erased people stay erased.
+ */
+export type ErasureTombstone = Prisma.ErasureTombstoneModel
+/**
+ * Model FeatureFlag
+ * clinicId null = global default. A partial unique index (baseline migration) keeps one global row per key.
+ */
+export type FeatureFlag = Prisma.FeatureFlagModel
+/**
+ * Model ClinicVerification
+ * A human check of a doctor's medical registration against the public council register (PRODUCT_PLAN 7). Append-only history per clinic.
+ */
+export type ClinicVerification = Prisma.ClinicVerificationModel
+/**
+ * Model OpsAction
+ * The on-call log for an unacknowledged P0: who called the clinic, and how it went. Never any patient detail.
+ */
+export type OpsAction = Prisma.OpsActionModel
+/**
+ * Model SystemHeartbeat
+ * One row per worker process name; the worker updates it every few seconds so the console can tell when it stopped.
+ */
+export type SystemHeartbeat = Prisma.SystemHeartbeatModel

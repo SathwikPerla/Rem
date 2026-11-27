@@ -1,16 +1,10 @@
-import Database from 'better-sqlite3';
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
-import { join } from 'node:path';
+import { TEST_DATABASE_URL, loadDotEnv } from '../dbDefaults';
+import { ensureDatabase, resetAndMigrate } from '../scripts/pgAdmin';
 
-/** Fresh database for the server tests, built from the real migrations. */
-export default function setup() {
-  mkdirSync('server/data', { recursive: true });
-  for (const f of ['server/data/test.db', 'server/data/test.db-journal']) if (existsSync(f)) rmSync(f);
-  const db = new Database('server/data/test.db');
-  const dir = 'server/prisma/migrations';
-  for (const m of readdirSync(dir).filter((x) => !x.endsWith('.toml')).sort()) {
-    const file = join(dir, m, 'migration.sql');
-    if (existsSync(file)) db.exec(readFileSync(file, 'utf8'));
-  }
-  db.close();
+/** Fresh Postgres database for the server tests, built from the real migrations. Set TEST_DATABASE_URL to use another one. */
+export default async function setup() {
+  loadDotEnv();
+  const url = process.env.TEST_DATABASE_URL ?? TEST_DATABASE_URL;
+  await ensureDatabase(url);
+  await resetAndMigrate(url);
 }

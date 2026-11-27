@@ -27,6 +27,14 @@ Everything you can say, you can also type in the box under the transcript (same 
 
 Use the **English, Indian accent (en-IN)** speech profile for Phase 1. It handles Hinglish best, and the commands ("done", "confirm", "new patient") and drug names are matched in Latin script. With a Hindi/Telugu/Tamil/Kannada profile, Chrome returns native script, so those commands won't be recognised.
 
+### Speech engines
+
+By default the mic uses Chrome's built-in speech (above). To dictate with **Wispr Flow** instead, set in `.env`: `STT_PROVIDER=wispr` and `WISPR_API_KEY=...` (optional `WISPR_API_URL`), then restart the API. The server tells the app which engine is on (`/api/me`); the key never reaches the browser.
+
+- Live Rx records each utterance with `MediaRecorder`, ends it on a pause (or when you tap the mic), converts it to a 16 kHz WAV in the browser and posts it to `POST /api/transcribe` (owner only; front desk gets 403; no key gives 503 `stt_not_configured`). The text goes through the same pipeline as Chrome speech, so read-back, cards, "confirm" / "confirm and send" and undo are unchanged. A "Transcribing…" state shows while it works, a small "Speech by Wispr Flow" label is shown, and on an error the app falls back to Chrome speech (or typing) with a short message. The mic test works in both modes.
+- Patients' WhatsApp voice notes (known patients only) are transcribed too: an emergency still gets the 108 reply first and a P0 flag, anything else a fixed "sent to your doctor" reply and a P1 flag labelled "Voice note · transcribed by Wispr Flow · may contain errors". A voice note is never a command. Any failure keeps the old "I can't listen to voice messages yet… 108" reply and a "please call" flag. In dev, the simulated phone (live mode, mock WhatsApp) has a **Record voice note** button.
+- Smoke test with a real key: `say -o /tmp/clip.aiff "Metformin 500 milligram after breakfast for 30 days"; afconvert -f WAVE -d LEI16@16000 -c 1 /tmp/clip.aiff /tmp/clip.wav`, then post `{ "audio": "<base64 of clip.wav>" }` to `/api/transcribe` with an owner session.
+
 Chrome often reports speech confidence below 0.7 for accented speech. When it does, Rem marks the dose yellow and, for sound-alike pairs, asks "Metformin or Metoprolol?". That is the spec's noise rule working, not a bug.
 
 ## Test on an Android phone
@@ -46,13 +54,13 @@ One click runs a scripted case. It covers the 9 from the spec plus the remaining
 | File | What it does |
 |---|---|
 | `src/engine.ts` | Doctor side: one entry point for mic/typed/simulated text → commands, answers to questions, dictation, read-back, confirm |
-| `src/lib/parser.ts` | Rule-based parser (no API key needed) |
-| `src/lib/fuzzy.ts` | Medicine matching: edit distance + phonetic, risky sound-alike pairs |
-| `src/lib/normalize.ts`, `src/data/wordmap.ts` | Hindi/Telugu/Tamil/Kannada word map, number words |
+| `packages/core/src/lib/parser.ts` | Rule-based parser (no API key needed). Pure TypeScript shared by the app and the server (`@rem/core`); the old `src/lib/*` and `src/data/*` paths re-export it |
+| `packages/core/src/lib/fuzzy.ts` | Medicine matching: edit distance + phonetic, risky sound-alike pairs |
+| `packages/core/src/lib/normalize.ts`, `packages/core/src/data/wordmap.ts` | Hindi/Telugu/Tamil/Kannada word map, number words |
 | `src/lib/llm.ts` | Optional LLM parser, validated with Zod and re-checked against the transcript |
 | `src/reminders.ts` | Dose schedule, simulated clock, repeats, partner check, missed doses, patient/partner replies |
-| `src/lib/i18n.ts` | Every patient/partner message, in 5 languages (fixed templates, no machine translation) |
-| `src/lib/bot.ts` | Classifies patient replies (taken / later / question / emergency) |
+| `packages/core/src/lib/i18n.ts` | Every patient/partner message, in 5 languages (fixed templates, no machine translation) |
+| `packages/core/src/lib/bot.ts` | Classifies patient replies (taken / later / question / emergency) |
 
 ## Known limits (Phase 1)
 
@@ -82,23 +90,31 @@ Same screen, with a **Demo (browser)** / **Live (server)** switch in the top bar
 
 ```bash
 npm install
-npx prisma migrate deploy          # creates server/data/rem.db
-npm run server                     # API on http://127.0.0.1:8787  (set REMINDER_SPEED=60 for fast reminders)
+# PostgreSQL 18 is needed. The defaults match docker-compose.yml (user rem, password rem):
+docker compose up -d db            # or use your own Postgres and set DATABASE_URL and TEST_DATABASE_URL in .env (see .env.example)
+cp .env.example .env               # then set BOOTSTRAP_OWNER_PHONE (below)
+npm run db:create                  # creates the rem_dev database if it is missing
+npm run db:deploy                  # applies the migrations
+npm run db:seed                    # optional: a demo clinic, an owner (9000000001), a front-desk user and two synthetic patients
+npm run server                     # API on http://0.0.0.0:8787  (set REMINDER_SPEED=60 for fast reminders, ENABLE_DEV_ROUTES=true for the Simulate helpers)
+npm run worker                     # the worker: sends the outbox, processes the webhook inbox, reminders, consent follow-ups, erasure, retention. The API never sends a message itself, so run both
 npm run dev                        # web app on http://127.0.0.1:5173 (proxies /api and /webhook)
 ```
+
+**Who can log in.** Nobody is allowed by a phone list any more. A login needs an account: a member of a clinic (owner or front desk), or someone holding an **invite**. An owner invites a front-desk login from the app (`POST /api/clinic/invites`); the invitee proves their own phone with a login code and accepts with the invite token. The Rem team invites a doctor to create a clinic through the admin console (P4; the server function is `inviteOwner`). For development, either run `npm run db:seed` and log in as 9000000001 (owner) or 9000000002 (front desk), or set `BOOTSTRAP_OWNER_PHONE` to your number: it may log in without an invite and gets its own clinic. The server refuses to start in production with `BOOTSTRAP_OWNER_PHONE` or `ENABLE_DEV_ROUTES` set.
 
 1. Open the app, click **Live (server)**, enter a mobile number, **Send code**. In development the 6-digit code is printed in the server log.
 2. Do the Ramesh flow. **Confirm & send** now goes to the server.
 3. The patient gets a **consent request** first (nothing else is sent). In the phone on the right, tap the Telugu "I agree" button: the plan arrives. In mock mode the phone acts as the patient's and partner's WhatsApp.
 4. **Run scheduler now** fires due reminders. Replies, button taps, partner checks, missed doses and flagged messages all show on the **Dashboard**.
-5. Tests for everything server-side: `npm test` (209 tests: parser, flows, API, security).
+5. Tests for everything: `npm test` (parser, flows, API, security, the authorization matrix). `npm run lint` and `npm run typecheck` must be clean too.
 
 ## Going live with real WhatsApp
 
 1. Meta for Developers → create an app with WhatsApp → add a phone number. Put `WHATSAPP_TOKEN` (permanent system-user token), `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_APP_SECRET`, and a `WHATSAPP_VERIFY_TOKEN` of your choice in `.env`.
 2. Make the server reachable over HTTPS (for example `cloudflared tunnel --url http://127.0.0.1:8787`). In the WhatsApp app settings set the webhook to `https://<host>/webhook/whatsapp`, with your verify token, and subscribe to **messages**.
-3. Submit the templates in [docs/WHATSAPP_TEMPLATES.md](docs/WHATSAPP_TEMPLATES.md) (regenerate with `npm run templates`). Templates are needed for the consent request and for reminders outside the 24-hour window. Until they are approved, only patients who just messaged you can be reached.
-4. Set `DATA_KEY`, `HASH_KEY`, `DOCTOR_PHONES`, `OTP_CHANNEL=whatsapp`, `NODE_ENV=production`. The server refuses to start in production without the keys, the doctor allow-list, the app secret and verify token.
+3. Submit the templates in [docs/WHATSAPP_TEMPLATES.md](docs/WHATSAPP_TEMPLATES.md) (regenerate with `npm run templates`; `PILOT_LANGUAGES`, default `en,hi`, chooses the languages). Templates are needed for the consent request and for reminders outside the 24-hour window. Until they are approved, only patients who just messaged you can be reached.
+4. Set `DATA_KEY`, `HASH_KEY`, `OTP_CHANNEL=whatsapp`, `NODE_ENV=production`. The server refuses to start in production without the keys, the app secret and the verify token. Create the first owner by an invite from the admin console (P4), or for the very first pilot clinic by running the invite function from a one-off script.
 5. Optional: `GOOGLE_TTS_API_KEY` for voice notes in the patient's language.
 
 **Phase 2 is done when** a real phone receives the consent request, then the plan and reminders on WhatsApp, a button tap updates the dose, and the dashboard shows it. Steps 1–4 need your Meta account, so that final check is yours to run.
@@ -107,13 +123,25 @@ npm run dev                        # web app on http://127.0.0.1:5173 (proxies /
 
 | File | Job |
 |---|---|
-| `server/routes.ts` | Doctor API. `POST /api/visits` rebuilds every card on the server and refuses anything not green (rules 2 and 3 are enforced twice) |
+| `server/http/*.ts` | The API. Route files never import the raw `db` (an ESLint rule): each route names its action with `guard('action')` and reads data through `repo(ctx)`. `POST /api/visits` rebuilds every card on the server and refuses anything not green (rules 2 and 3 are enforced twice) |
+| `server/policy.ts` | `can(ctx, action, resource)`: the one place that decides who may do what (owner, front desk, other clinic, patient sharing) |
+| `server/tenant.ts` | `repo(ctx)`: a Prisma client extension that injects `clinicId` into every query on tenant models |
+| `server/audit.ts` | Append-only AuditLog writes (ids only, no patient data) |
+| `server/log.ts` | The only logger. Redacts phone numbers, names and message text |
+| `server/retention.ts` | The one controlled way to delete from the append-only tables, plus the retention and erasure helpers |
 | `server/plan.ts` | Consent request, then greeting + numbered plan (never cut off: long plans are split), voice note, partner intro |
-| `server/scheduler.ts` | Reminders, 15-minute repeats, partner check, missed after 2 hours. Safe to run twice or after a restart |
-| `server/inbound.ts`, `server/webhook.ts` | WhatsApp replies. Signature checked, duplicates ignored, every button tied to the sender's own number |
+| `server/worker.ts` | The worker process (`npm run worker`): node-cron jobs with an overlap guard; queues claimed with `FOR UPDATE SKIP LOCKED` |
+| `server/outbox.ts`, `server/inbox.ts` | Every outbound message is a row before it is sent (idempotency key, backoff on 429/5xx, 6 s spacing per person, per-sender rate limit, never for emergency replies); the webhook stores each event, answers 200, and the worker processes it |
+| `server/scheduler.ts` | Reminders, 15-minute repeats, partner check, missed after 2 hours. Safe to run twice or after a restart (it queues; the outbox sends) |
+| `packages/core/src/templates.ts` | The WhatsApp templates in code, per language, with the validator that fails the build instead of clipping. `npm run templates` writes the Meta submission sheet |
+| `packages/core/src/lib/safety.ts` | The emergency / overdose / self-harm classifier and its labelled corpus (`safety.corpus.ts`, scored in the tests) |
+| `server/bot/`, `server/inbound.ts` | The patient bot: safety first for every sender, JOIN codes, consent, who-is-this-for, menu, intents, delete my data |
+| `server/inbound.ts`, `server/http/webhook.ts` | WhatsApp replies. Signature checked, duplicates ignored, every button tied to the sender's own number |
 | `server/records.ts` | "send my records": the patient's own history as a PDF in their language |
-| `server/auth.ts` | Phone + one-time code login, 5 tries, 5-minute codes, httpOnly session cookie |
-| `server/crypto.ts` | AES-256-GCM for phone numbers, transcripts, patient messages and flags; keyed hashes for lookup |
+| `server/session.ts`, `server/accounts.ts` | Phone + one-time code login (5 tries, 5-minute codes, httpOnly session cookie), memberships, invites |
+| `server/crypto.ts` | AES-256-GCM (`v1.` prefix) for patient and partner names, plans, read-backs, transcripts, messages and flags; keyed hashes for phone lookup |
+
+Roles: the clinic **owner** (the doctor) sees everything about their own clinic's patients. A **front-desk** login can add and find patients and run Today's list, and sees only identity (name, last 4 digits, language, consent chips): never medicines, adherence, messages or flags, enforced on the server. No clinic ever sees another clinic's patients, plans or names.
 
 Privacy: a doctor sees a patient's history only after the patient agrees on WhatsApp ("I agree"); the patient can reply **stop sharing**, **share with Dr X**, **STOP**, or **send my records** at any time. Patient replies are readable by a doctor only with that consent. Partners get nothing but the patient's name and the medicine to confirm.
 
@@ -122,6 +150,6 @@ Privacy: a doctor sees a patient's history only after the patient agrees on What
 - WhatsApp templates must be approved by Meta, and wording may need small edits there.
 - Voice replies from patients are not understood yet; the bot asks them to tap a button or type.
 - The doctor's personal dictionary and the Alerts/History tabs of Demo mode are browser-local; in Live mode the Dashboard replaces them.
-- One server process with SQLite (the single-server option). To scale out, switch the Prisma provider to PostgreSQL and run the scheduler on one instance.
+- One worker process runs the scheduler, outbox and inbox. The database is PostgreSQL; `npm test` creates and resets a separate `rem_test` database (default `postgresql://rem:rem@localhost:5432/rem_test`; set `TEST_DATABASE_URL` in `.env` or the shell to use another; its name must contain "test").
 - The LLM key (browser) is still visible in the page when set. Leave it unset in production; server-side parsing is not built yet.
 - Native-script speech profiles (hi/te/ta/kn-IN): commands and medicine names must be typed (see Phase 1 notes).

@@ -49,7 +49,8 @@ describe('[WRONG-GREEN] stray numbers become tablet quantity', () => {
 });
 
 describe('[WRONG-GREEN] frequency other than daily is dropped', () => {
-  it('alternate days', async () => { const [a] = await run('prednisolone 10 alternate days morning after food for 2 weeks'); expect(itemStatus(a)).not.toBe('green'); });
+  // Decision 11: alternate days is now supported, so the card may be green, but only as "every other day", never as a daily plan.
+  it('alternate days', async () => { const [a] = await run('prednisolone 10 alternate days morning after food for 2 weeks'); safe(a, (i) => i.repeat?.kind === 'alternate' && i.times.join() === '08:00'); });
   it('once a week -> answer morning must not be daily', async () => { const [a] = await run('vitamin d3 60000 once a week for 8 weeks', 'done', 'morning'); expect(itemStatus(a)).not.toBe('green'); });
   it('twice a week is not twice a day', async () => { const [a] = await run('methylcobalamin 1500 mcg twice a week 1 month', 'done', 'yes'); safe(a, (i) => i.times.length !== 2 || i.freq !== 2); expect(itemStatus(a)).not.toBe('green'); });
   it('once in 15 days for 3 months: duration is 3 months', async () => { const [a] = await run('vitamin d3 60000 once in 15 days 3 months', 'done', 'morning'); safe(a, (i) => i.durationValue === 3 && i.durationUnit === 'month'); expect(itemStatus(a)).not.toBe('green'); });

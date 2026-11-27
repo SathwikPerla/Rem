@@ -11,7 +11,8 @@ export const REPEAT_MS = 15 * MIN;
 export const MISSED_MS = 120 * MIN;
 
 export function buildEvents(visit: Visit, patientId: string, at: number): DoseEvent[] {
-  return buildDoseDrafts(visit.items, visit.date, at).map((d) => ({
+  // The browser demo runs on the device's own clock, so its slots use the device's own zone.
+  return buildDoseDrafts(visit.items, visit.date, at, Intl.DateTimeFormat().resolvedOptions().timeZone).map((d) => ({
     id: uid(), itemId: d.itemId, visitId: visit.id, patientId, scheduledTime: d.scheduledTime,
     status: 'pending' as const, remindersSent: 0, entry: d.entry, tracked: d.tracked,
   }));

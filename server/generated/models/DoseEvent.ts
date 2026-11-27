@@ -36,45 +36,54 @@ export type DoseEventSumAggregateOutputType = {
 
 export type DoseEventMinAggregateOutputType = {
   id: string | null
-  itemId: string | null
+  clinicId: string | null
+  clinicPatientId: string | null
   visitId: string | null
-  patientId: string | null
+  groupId: string | null
+  itemId: string | null
   scheduledTime: Date | null
-  status: string | null
-  confirmedBy: string | null
+  status: $Enums.DoseStatus | null
+  confirmedBy: $Enums.Side | null
+  confirmedAt: Date | null
   remindersSent: number | null
-  nextAt: Date | null
-  partnerNextAt: Date | null
+  holdActionId: string | null
   tracked: boolean | null
+  createdAt: Date | null
 }
 
 export type DoseEventMaxAggregateOutputType = {
   id: string | null
-  itemId: string | null
+  clinicId: string | null
+  clinicPatientId: string | null
   visitId: string | null
-  patientId: string | null
+  groupId: string | null
+  itemId: string | null
   scheduledTime: Date | null
-  status: string | null
-  confirmedBy: string | null
+  status: $Enums.DoseStatus | null
+  confirmedBy: $Enums.Side | null
+  confirmedAt: Date | null
   remindersSent: number | null
-  nextAt: Date | null
-  partnerNextAt: Date | null
+  holdActionId: string | null
   tracked: boolean | null
+  createdAt: Date | null
 }
 
 export type DoseEventCountAggregateOutputType = {
   id: number
-  itemId: number
+  clinicId: number
+  clinicPatientId: number
   visitId: number
-  patientId: number
+  groupId: number
+  itemId: number
   scheduledTime: number
   status: number
   confirmedBy: number
+  confirmedAt: number
   remindersSent: number
-  nextAt: number
-  partnerNextAt: number
+  holdActionId: number
   entry: number
   tracked: number
+  createdAt: number
   _all: number
 }
 
@@ -89,45 +98,54 @@ export type DoseEventSumAggregateInputType = {
 
 export type DoseEventMinAggregateInputType = {
   id?: true
-  itemId?: true
+  clinicId?: true
+  clinicPatientId?: true
   visitId?: true
-  patientId?: true
+  groupId?: true
+  itemId?: true
   scheduledTime?: true
   status?: true
   confirmedBy?: true
+  confirmedAt?: true
   remindersSent?: true
-  nextAt?: true
-  partnerNextAt?: true
+  holdActionId?: true
   tracked?: true
+  createdAt?: true
 }
 
 export type DoseEventMaxAggregateInputType = {
   id?: true
-  itemId?: true
+  clinicId?: true
+  clinicPatientId?: true
   visitId?: true
-  patientId?: true
+  groupId?: true
+  itemId?: true
   scheduledTime?: true
   status?: true
   confirmedBy?: true
+  confirmedAt?: true
   remindersSent?: true
-  nextAt?: true
-  partnerNextAt?: true
+  holdActionId?: true
   tracked?: true
+  createdAt?: true
 }
 
 export type DoseEventCountAggregateInputType = {
   id?: true
-  itemId?: true
+  clinicId?: true
+  clinicPatientId?: true
   visitId?: true
-  patientId?: true
+  groupId?: true
+  itemId?: true
   scheduledTime?: true
   status?: true
   confirmedBy?: true
+  confirmedAt?: true
   remindersSent?: true
-  nextAt?: true
-  partnerNextAt?: true
+  holdActionId?: true
   entry?: true
   tracked?: true
+  createdAt?: true
   _all?: true
 }
 
@@ -219,17 +237,20 @@ export type DoseEventGroupByArgs<ExtArgs extends runtime.Types.Extensions.Intern
 
 export type DoseEventGroupByOutputType = {
   id: string
-  itemId: string
+  clinicId: string
+  clinicPatientId: string
   visitId: string
-  patientId: string
+  groupId: string | null
+  itemId: string
   scheduledTime: Date
-  status: string
-  confirmedBy: string | null
+  status: $Enums.DoseStatus
+  confirmedBy: $Enums.Side | null
+  confirmedAt: Date | null
   remindersSent: number
-  nextAt: Date | null
-  partnerNextAt: Date | null
+  holdActionId: string | null
   entry: runtime.JsonValue
   tracked: boolean
+  createdAt: Date
   _count: DoseEventCountAggregateOutputType | null
   _avg: DoseEventAvgAggregateOutputType | null
   _sum: DoseEventSumAggregateOutputType | null
@@ -257,36 +278,46 @@ export type DoseEventWhereInput = {
   OR?: Prisma.DoseEventWhereInput[]
   NOT?: Prisma.DoseEventWhereInput | Prisma.DoseEventWhereInput[]
   id?: Prisma.StringFilter<"DoseEvent"> | string
-  itemId?: Prisma.StringFilter<"DoseEvent"> | string
+  clinicId?: Prisma.StringFilter<"DoseEvent"> | string
+  clinicPatientId?: Prisma.StringFilter<"DoseEvent"> | string
   visitId?: Prisma.StringFilter<"DoseEvent"> | string
-  patientId?: Prisma.StringFilter<"DoseEvent"> | string
+  groupId?: Prisma.StringNullableFilter<"DoseEvent"> | string | null
+  itemId?: Prisma.StringFilter<"DoseEvent"> | string
   scheduledTime?: Prisma.DateTimeFilter<"DoseEvent"> | Date | string
-  status?: Prisma.StringFilter<"DoseEvent"> | string
-  confirmedBy?: Prisma.StringNullableFilter<"DoseEvent"> | string | null
+  status?: Prisma.EnumDoseStatusFilter<"DoseEvent"> | $Enums.DoseStatus
+  confirmedBy?: Prisma.EnumSideNullableFilter<"DoseEvent"> | $Enums.Side | null
+  confirmedAt?: Prisma.DateTimeNullableFilter<"DoseEvent"> | Date | string | null
   remindersSent?: Prisma.IntFilter<"DoseEvent"> | number
-  nextAt?: Prisma.DateTimeNullableFilter<"DoseEvent"> | Date | string | null
-  partnerNextAt?: Prisma.DateTimeNullableFilter<"DoseEvent"> | Date | string | null
+  holdActionId?: Prisma.StringNullableFilter<"DoseEvent"> | string | null
   entry?: Prisma.JsonFilter<"DoseEvent">
   tracked?: Prisma.BoolFilter<"DoseEvent"> | boolean
+  createdAt?: Prisma.DateTimeFilter<"DoseEvent"> | Date | string
+  clinic?: Prisma.XOR<Prisma.ClinicScalarRelationFilter, Prisma.ClinicWhereInput>
+  clinicPatient?: Prisma.XOR<Prisma.ClinicPatientScalarRelationFilter, Prisma.ClinicPatientWhereInput>
   visit?: Prisma.XOR<Prisma.VisitScalarRelationFilter, Prisma.VisitWhereInput>
-  patient?: Prisma.XOR<Prisma.PatientScalarRelationFilter, Prisma.PatientWhereInput>
+  group?: Prisma.XOR<Prisma.ReminderGroupNullableScalarRelationFilter, Prisma.ReminderGroupWhereInput> | null
 }
 
 export type DoseEventOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  itemId?: Prisma.SortOrder
+  clinicId?: Prisma.SortOrder
+  clinicPatientId?: Prisma.SortOrder
   visitId?: Prisma.SortOrder
-  patientId?: Prisma.SortOrder
+  groupId?: Prisma.SortOrderInput | Prisma.SortOrder
+  itemId?: Prisma.SortOrder
   scheduledTime?: Prisma.SortOrder
   status?: Prisma.SortOrder
   confirmedBy?: Prisma.SortOrderInput | Prisma.SortOrder
+  confirmedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   remindersSent?: Prisma.SortOrder
-  nextAt?: Prisma.SortOrderInput | Prisma.SortOrder
-  partnerNextAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  holdActionId?: Prisma.SortOrderInput | Prisma.SortOrder
   entry?: Prisma.SortOrder
   tracked?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  clinic?: Prisma.ClinicOrderByWithRelationInput
+  clinicPatient?: Prisma.ClinicPatientOrderByWithRelationInput
   visit?: Prisma.VisitOrderByWithRelationInput
-  patient?: Prisma.PatientOrderByWithRelationInput
+  group?: Prisma.ReminderGroupOrderByWithRelationInput
 }
 
 export type DoseEventWhereUniqueInput = Prisma.AtLeast<{
@@ -294,34 +325,42 @@ export type DoseEventWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.DoseEventWhereInput | Prisma.DoseEventWhereInput[]
   OR?: Prisma.DoseEventWhereInput[]
   NOT?: Prisma.DoseEventWhereInput | Prisma.DoseEventWhereInput[]
-  itemId?: Prisma.StringFilter<"DoseEvent"> | string
+  clinicId?: Prisma.StringFilter<"DoseEvent"> | string
+  clinicPatientId?: Prisma.StringFilter<"DoseEvent"> | string
   visitId?: Prisma.StringFilter<"DoseEvent"> | string
-  patientId?: Prisma.StringFilter<"DoseEvent"> | string
+  groupId?: Prisma.StringNullableFilter<"DoseEvent"> | string | null
+  itemId?: Prisma.StringFilter<"DoseEvent"> | string
   scheduledTime?: Prisma.DateTimeFilter<"DoseEvent"> | Date | string
-  status?: Prisma.StringFilter<"DoseEvent"> | string
-  confirmedBy?: Prisma.StringNullableFilter<"DoseEvent"> | string | null
+  status?: Prisma.EnumDoseStatusFilter<"DoseEvent"> | $Enums.DoseStatus
+  confirmedBy?: Prisma.EnumSideNullableFilter<"DoseEvent"> | $Enums.Side | null
+  confirmedAt?: Prisma.DateTimeNullableFilter<"DoseEvent"> | Date | string | null
   remindersSent?: Prisma.IntFilter<"DoseEvent"> | number
-  nextAt?: Prisma.DateTimeNullableFilter<"DoseEvent"> | Date | string | null
-  partnerNextAt?: Prisma.DateTimeNullableFilter<"DoseEvent"> | Date | string | null
+  holdActionId?: Prisma.StringNullableFilter<"DoseEvent"> | string | null
   entry?: Prisma.JsonFilter<"DoseEvent">
   tracked?: Prisma.BoolFilter<"DoseEvent"> | boolean
+  createdAt?: Prisma.DateTimeFilter<"DoseEvent"> | Date | string
+  clinic?: Prisma.XOR<Prisma.ClinicScalarRelationFilter, Prisma.ClinicWhereInput>
+  clinicPatient?: Prisma.XOR<Prisma.ClinicPatientScalarRelationFilter, Prisma.ClinicPatientWhereInput>
   visit?: Prisma.XOR<Prisma.VisitScalarRelationFilter, Prisma.VisitWhereInput>
-  patient?: Prisma.XOR<Prisma.PatientScalarRelationFilter, Prisma.PatientWhereInput>
+  group?: Prisma.XOR<Prisma.ReminderGroupNullableScalarRelationFilter, Prisma.ReminderGroupWhereInput> | null
 }, "id">
 
 export type DoseEventOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  itemId?: Prisma.SortOrder
+  clinicId?: Prisma.SortOrder
+  clinicPatientId?: Prisma.SortOrder
   visitId?: Prisma.SortOrder
-  patientId?: Prisma.SortOrder
+  groupId?: Prisma.SortOrderInput | Prisma.SortOrder
+  itemId?: Prisma.SortOrder
   scheduledTime?: Prisma.SortOrder
   status?: Prisma.SortOrder
   confirmedBy?: Prisma.SortOrderInput | Prisma.SortOrder
+  confirmedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   remindersSent?: Prisma.SortOrder
-  nextAt?: Prisma.SortOrderInput | Prisma.SortOrder
-  partnerNextAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  holdActionId?: Prisma.SortOrderInput | Prisma.SortOrder
   entry?: Prisma.SortOrder
   tracked?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
   _count?: Prisma.DoseEventCountOrderByAggregateInput
   _avg?: Prisma.DoseEventAvgOrderByAggregateInput
   _max?: Prisma.DoseEventMaxOrderByAggregateInput
@@ -334,120 +373,142 @@ export type DoseEventScalarWhereWithAggregatesInput = {
   OR?: Prisma.DoseEventScalarWhereWithAggregatesInput[]
   NOT?: Prisma.DoseEventScalarWhereWithAggregatesInput | Prisma.DoseEventScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"DoseEvent"> | string
-  itemId?: Prisma.StringWithAggregatesFilter<"DoseEvent"> | string
+  clinicId?: Prisma.StringWithAggregatesFilter<"DoseEvent"> | string
+  clinicPatientId?: Prisma.StringWithAggregatesFilter<"DoseEvent"> | string
   visitId?: Prisma.StringWithAggregatesFilter<"DoseEvent"> | string
-  patientId?: Prisma.StringWithAggregatesFilter<"DoseEvent"> | string
+  groupId?: Prisma.StringNullableWithAggregatesFilter<"DoseEvent"> | string | null
+  itemId?: Prisma.StringWithAggregatesFilter<"DoseEvent"> | string
   scheduledTime?: Prisma.DateTimeWithAggregatesFilter<"DoseEvent"> | Date | string
-  status?: Prisma.StringWithAggregatesFilter<"DoseEvent"> | string
-  confirmedBy?: Prisma.StringNullableWithAggregatesFilter<"DoseEvent"> | string | null
+  status?: Prisma.EnumDoseStatusWithAggregatesFilter<"DoseEvent"> | $Enums.DoseStatus
+  confirmedBy?: Prisma.EnumSideNullableWithAggregatesFilter<"DoseEvent"> | $Enums.Side | null
+  confirmedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"DoseEvent"> | Date | string | null
   remindersSent?: Prisma.IntWithAggregatesFilter<"DoseEvent"> | number
-  nextAt?: Prisma.DateTimeNullableWithAggregatesFilter<"DoseEvent"> | Date | string | null
-  partnerNextAt?: Prisma.DateTimeNullableWithAggregatesFilter<"DoseEvent"> | Date | string | null
+  holdActionId?: Prisma.StringNullableWithAggregatesFilter<"DoseEvent"> | string | null
   entry?: Prisma.JsonWithAggregatesFilter<"DoseEvent">
   tracked?: Prisma.BoolWithAggregatesFilter<"DoseEvent"> | boolean
+  createdAt?: Prisma.DateTimeWithAggregatesFilter<"DoseEvent"> | Date | string
 }
 
 export type DoseEventCreateInput = {
   id?: string
   itemId: string
   scheduledTime: Date | string
-  status?: string
-  confirmedBy?: string | null
+  status?: $Enums.DoseStatus
+  confirmedBy?: $Enums.Side | null
+  confirmedAt?: Date | string | null
   remindersSent?: number
-  nextAt?: Date | string | null
-  partnerNextAt?: Date | string | null
+  holdActionId?: string | null
   entry: Prisma.JsonNullValueInput | runtime.InputJsonValue
   tracked?: boolean
+  createdAt?: Date | string
+  clinic: Prisma.ClinicCreateNestedOneWithoutDoseEventsInput
+  clinicPatient: Prisma.ClinicPatientCreateNestedOneWithoutDoseEventsInput
   visit: Prisma.VisitCreateNestedOneWithoutDoseEventsInput
-  patient: Prisma.PatientCreateNestedOneWithoutDoseEventsInput
+  group?: Prisma.ReminderGroupCreateNestedOneWithoutDoseEventsInput
 }
 
 export type DoseEventUncheckedCreateInput = {
   id?: string
-  itemId: string
+  clinicId: string
+  clinicPatientId: string
   visitId: string
-  patientId: string
+  groupId?: string | null
+  itemId: string
   scheduledTime: Date | string
-  status?: string
-  confirmedBy?: string | null
+  status?: $Enums.DoseStatus
+  confirmedBy?: $Enums.Side | null
+  confirmedAt?: Date | string | null
   remindersSent?: number
-  nextAt?: Date | string | null
-  partnerNextAt?: Date | string | null
+  holdActionId?: string | null
   entry: Prisma.JsonNullValueInput | runtime.InputJsonValue
   tracked?: boolean
+  createdAt?: Date | string
 }
 
 export type DoseEventUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   itemId?: Prisma.StringFieldUpdateOperationsInput | string
   scheduledTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  confirmedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumDoseStatusFieldUpdateOperationsInput | $Enums.DoseStatus
+  confirmedBy?: Prisma.NullableEnumSideFieldUpdateOperationsInput | $Enums.Side | null
+  confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   remindersSent?: Prisma.IntFieldUpdateOperationsInput | number
-  nextAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  partnerNextAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  holdActionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entry?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   tracked?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  clinic?: Prisma.ClinicUpdateOneRequiredWithoutDoseEventsNestedInput
+  clinicPatient?: Prisma.ClinicPatientUpdateOneRequiredWithoutDoseEventsNestedInput
   visit?: Prisma.VisitUpdateOneRequiredWithoutDoseEventsNestedInput
-  patient?: Prisma.PatientUpdateOneRequiredWithoutDoseEventsNestedInput
+  group?: Prisma.ReminderGroupUpdateOneWithoutDoseEventsNestedInput
 }
 
 export type DoseEventUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  itemId?: Prisma.StringFieldUpdateOperationsInput | string
+  clinicId?: Prisma.StringFieldUpdateOperationsInput | string
+  clinicPatientId?: Prisma.StringFieldUpdateOperationsInput | string
   visitId?: Prisma.StringFieldUpdateOperationsInput | string
-  patientId?: Prisma.StringFieldUpdateOperationsInput | string
+  groupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  itemId?: Prisma.StringFieldUpdateOperationsInput | string
   scheduledTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  confirmedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumDoseStatusFieldUpdateOperationsInput | $Enums.DoseStatus
+  confirmedBy?: Prisma.NullableEnumSideFieldUpdateOperationsInput | $Enums.Side | null
+  confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   remindersSent?: Prisma.IntFieldUpdateOperationsInput | number
-  nextAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  partnerNextAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  holdActionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entry?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   tracked?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type DoseEventCreateManyInput = {
   id?: string
-  itemId: string
+  clinicId: string
+  clinicPatientId: string
   visitId: string
-  patientId: string
+  groupId?: string | null
+  itemId: string
   scheduledTime: Date | string
-  status?: string
-  confirmedBy?: string | null
+  status?: $Enums.DoseStatus
+  confirmedBy?: $Enums.Side | null
+  confirmedAt?: Date | string | null
   remindersSent?: number
-  nextAt?: Date | string | null
-  partnerNextAt?: Date | string | null
+  holdActionId?: string | null
   entry: Prisma.JsonNullValueInput | runtime.InputJsonValue
   tracked?: boolean
+  createdAt?: Date | string
 }
 
 export type DoseEventUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   itemId?: Prisma.StringFieldUpdateOperationsInput | string
   scheduledTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  confirmedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumDoseStatusFieldUpdateOperationsInput | $Enums.DoseStatus
+  confirmedBy?: Prisma.NullableEnumSideFieldUpdateOperationsInput | $Enums.Side | null
+  confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   remindersSent?: Prisma.IntFieldUpdateOperationsInput | number
-  nextAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  partnerNextAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  holdActionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entry?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   tracked?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type DoseEventUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  itemId?: Prisma.StringFieldUpdateOperationsInput | string
+  clinicId?: Prisma.StringFieldUpdateOperationsInput | string
+  clinicPatientId?: Prisma.StringFieldUpdateOperationsInput | string
   visitId?: Prisma.StringFieldUpdateOperationsInput | string
-  patientId?: Prisma.StringFieldUpdateOperationsInput | string
+  groupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  itemId?: Prisma.StringFieldUpdateOperationsInput | string
   scheduledTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  confirmedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumDoseStatusFieldUpdateOperationsInput | $Enums.DoseStatus
+  confirmedBy?: Prisma.NullableEnumSideFieldUpdateOperationsInput | $Enums.Side | null
+  confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   remindersSent?: Prisma.IntFieldUpdateOperationsInput | number
-  nextAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  partnerNextAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  holdActionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entry?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   tracked?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type DoseEventListRelationFilter = {
@@ -462,17 +523,20 @@ export type DoseEventOrderByRelationAggregateInput = {
 
 export type DoseEventCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  itemId?: Prisma.SortOrder
+  clinicId?: Prisma.SortOrder
+  clinicPatientId?: Prisma.SortOrder
   visitId?: Prisma.SortOrder
-  patientId?: Prisma.SortOrder
+  groupId?: Prisma.SortOrder
+  itemId?: Prisma.SortOrder
   scheduledTime?: Prisma.SortOrder
   status?: Prisma.SortOrder
   confirmedBy?: Prisma.SortOrder
+  confirmedAt?: Prisma.SortOrder
   remindersSent?: Prisma.SortOrder
-  nextAt?: Prisma.SortOrder
-  partnerNextAt?: Prisma.SortOrder
+  holdActionId?: Prisma.SortOrder
   entry?: Prisma.SortOrder
   tracked?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
 }
 
 export type DoseEventAvgOrderByAggregateInput = {
@@ -481,75 +545,123 @@ export type DoseEventAvgOrderByAggregateInput = {
 
 export type DoseEventMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  itemId?: Prisma.SortOrder
+  clinicId?: Prisma.SortOrder
+  clinicPatientId?: Prisma.SortOrder
   visitId?: Prisma.SortOrder
-  patientId?: Prisma.SortOrder
+  groupId?: Prisma.SortOrder
+  itemId?: Prisma.SortOrder
   scheduledTime?: Prisma.SortOrder
   status?: Prisma.SortOrder
   confirmedBy?: Prisma.SortOrder
+  confirmedAt?: Prisma.SortOrder
   remindersSent?: Prisma.SortOrder
-  nextAt?: Prisma.SortOrder
-  partnerNextAt?: Prisma.SortOrder
+  holdActionId?: Prisma.SortOrder
   tracked?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
 }
 
 export type DoseEventMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  itemId?: Prisma.SortOrder
+  clinicId?: Prisma.SortOrder
+  clinicPatientId?: Prisma.SortOrder
   visitId?: Prisma.SortOrder
-  patientId?: Prisma.SortOrder
+  groupId?: Prisma.SortOrder
+  itemId?: Prisma.SortOrder
   scheduledTime?: Prisma.SortOrder
   status?: Prisma.SortOrder
   confirmedBy?: Prisma.SortOrder
+  confirmedAt?: Prisma.SortOrder
   remindersSent?: Prisma.SortOrder
-  nextAt?: Prisma.SortOrder
-  partnerNextAt?: Prisma.SortOrder
+  holdActionId?: Prisma.SortOrder
   tracked?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
 }
 
 export type DoseEventSumOrderByAggregateInput = {
   remindersSent?: Prisma.SortOrder
 }
 
-export type DoseEventCreateNestedManyWithoutPatientInput = {
-  create?: Prisma.XOR<Prisma.DoseEventCreateWithoutPatientInput, Prisma.DoseEventUncheckedCreateWithoutPatientInput> | Prisma.DoseEventCreateWithoutPatientInput[] | Prisma.DoseEventUncheckedCreateWithoutPatientInput[]
-  connectOrCreate?: Prisma.DoseEventCreateOrConnectWithoutPatientInput | Prisma.DoseEventCreateOrConnectWithoutPatientInput[]
-  createMany?: Prisma.DoseEventCreateManyPatientInputEnvelope
+export type DoseEventCreateNestedManyWithoutClinicInput = {
+  create?: Prisma.XOR<Prisma.DoseEventCreateWithoutClinicInput, Prisma.DoseEventUncheckedCreateWithoutClinicInput> | Prisma.DoseEventCreateWithoutClinicInput[] | Prisma.DoseEventUncheckedCreateWithoutClinicInput[]
+  connectOrCreate?: Prisma.DoseEventCreateOrConnectWithoutClinicInput | Prisma.DoseEventCreateOrConnectWithoutClinicInput[]
+  createMany?: Prisma.DoseEventCreateManyClinicInputEnvelope
   connect?: Prisma.DoseEventWhereUniqueInput | Prisma.DoseEventWhereUniqueInput[]
 }
 
-export type DoseEventUncheckedCreateNestedManyWithoutPatientInput = {
-  create?: Prisma.XOR<Prisma.DoseEventCreateWithoutPatientInput, Prisma.DoseEventUncheckedCreateWithoutPatientInput> | Prisma.DoseEventCreateWithoutPatientInput[] | Prisma.DoseEventUncheckedCreateWithoutPatientInput[]
-  connectOrCreate?: Prisma.DoseEventCreateOrConnectWithoutPatientInput | Prisma.DoseEventCreateOrConnectWithoutPatientInput[]
-  createMany?: Prisma.DoseEventCreateManyPatientInputEnvelope
+export type DoseEventUncheckedCreateNestedManyWithoutClinicInput = {
+  create?: Prisma.XOR<Prisma.DoseEventCreateWithoutClinicInput, Prisma.DoseEventUncheckedCreateWithoutClinicInput> | Prisma.DoseEventCreateWithoutClinicInput[] | Prisma.DoseEventUncheckedCreateWithoutClinicInput[]
+  connectOrCreate?: Prisma.DoseEventCreateOrConnectWithoutClinicInput | Prisma.DoseEventCreateOrConnectWithoutClinicInput[]
+  createMany?: Prisma.DoseEventCreateManyClinicInputEnvelope
   connect?: Prisma.DoseEventWhereUniqueInput | Prisma.DoseEventWhereUniqueInput[]
 }
 
-export type DoseEventUpdateManyWithoutPatientNestedInput = {
-  create?: Prisma.XOR<Prisma.DoseEventCreateWithoutPatientInput, Prisma.DoseEventUncheckedCreateWithoutPatientInput> | Prisma.DoseEventCreateWithoutPatientInput[] | Prisma.DoseEventUncheckedCreateWithoutPatientInput[]
-  connectOrCreate?: Prisma.DoseEventCreateOrConnectWithoutPatientInput | Prisma.DoseEventCreateOrConnectWithoutPatientInput[]
-  upsert?: Prisma.DoseEventUpsertWithWhereUniqueWithoutPatientInput | Prisma.DoseEventUpsertWithWhereUniqueWithoutPatientInput[]
-  createMany?: Prisma.DoseEventCreateManyPatientInputEnvelope
+export type DoseEventUpdateManyWithoutClinicNestedInput = {
+  create?: Prisma.XOR<Prisma.DoseEventCreateWithoutClinicInput, Prisma.DoseEventUncheckedCreateWithoutClinicInput> | Prisma.DoseEventCreateWithoutClinicInput[] | Prisma.DoseEventUncheckedCreateWithoutClinicInput[]
+  connectOrCreate?: Prisma.DoseEventCreateOrConnectWithoutClinicInput | Prisma.DoseEventCreateOrConnectWithoutClinicInput[]
+  upsert?: Prisma.DoseEventUpsertWithWhereUniqueWithoutClinicInput | Prisma.DoseEventUpsertWithWhereUniqueWithoutClinicInput[]
+  createMany?: Prisma.DoseEventCreateManyClinicInputEnvelope
   set?: Prisma.DoseEventWhereUniqueInput | Prisma.DoseEventWhereUniqueInput[]
   disconnect?: Prisma.DoseEventWhereUniqueInput | Prisma.DoseEventWhereUniqueInput[]
   delete?: Prisma.DoseEventWhereUniqueInput | Prisma.DoseEventWhereUniqueInput[]
   connect?: Prisma.DoseEventWhereUniqueInput | Prisma.DoseEventWhereUniqueInput[]
-  update?: Prisma.DoseEventUpdateWithWhereUniqueWithoutPatientInput | Prisma.DoseEventUpdateWithWhereUniqueWithoutPatientInput[]
-  updateMany?: Prisma.DoseEventUpdateManyWithWhereWithoutPatientInput | Prisma.DoseEventUpdateManyWithWhereWithoutPatientInput[]
+  update?: Prisma.DoseEventUpdateWithWhereUniqueWithoutClinicInput | Prisma.DoseEventUpdateWithWhereUniqueWithoutClinicInput[]
+  updateMany?: Prisma.DoseEventUpdateManyWithWhereWithoutClinicInput | Prisma.DoseEventUpdateManyWithWhereWithoutClinicInput[]
   deleteMany?: Prisma.DoseEventScalarWhereInput | Prisma.DoseEventScalarWhereInput[]
 }
 
-export type DoseEventUncheckedUpdateManyWithoutPatientNestedInput = {
-  create?: Prisma.XOR<Prisma.DoseEventCreateWithoutPatientInput, Prisma.DoseEventUncheckedCreateWithoutPatientInput> | Prisma.DoseEventCreateWithoutPatientInput[] | Prisma.DoseEventUncheckedCreateWithoutPatientInput[]
-  connectOrCreate?: Prisma.DoseEventCreateOrConnectWithoutPatientInput | Prisma.DoseEventCreateOrConnectWithoutPatientInput[]
-  upsert?: Prisma.DoseEventUpsertWithWhereUniqueWithoutPatientInput | Prisma.DoseEventUpsertWithWhereUniqueWithoutPatientInput[]
-  createMany?: Prisma.DoseEventCreateManyPatientInputEnvelope
+export type DoseEventUncheckedUpdateManyWithoutClinicNestedInput = {
+  create?: Prisma.XOR<Prisma.DoseEventCreateWithoutClinicInput, Prisma.DoseEventUncheckedCreateWithoutClinicInput> | Prisma.DoseEventCreateWithoutClinicInput[] | Prisma.DoseEventUncheckedCreateWithoutClinicInput[]
+  connectOrCreate?: Prisma.DoseEventCreateOrConnectWithoutClinicInput | Prisma.DoseEventCreateOrConnectWithoutClinicInput[]
+  upsert?: Prisma.DoseEventUpsertWithWhereUniqueWithoutClinicInput | Prisma.DoseEventUpsertWithWhereUniqueWithoutClinicInput[]
+  createMany?: Prisma.DoseEventCreateManyClinicInputEnvelope
   set?: Prisma.DoseEventWhereUniqueInput | Prisma.DoseEventWhereUniqueInput[]
   disconnect?: Prisma.DoseEventWhereUniqueInput | Prisma.DoseEventWhereUniqueInput[]
   delete?: Prisma.DoseEventWhereUniqueInput | Prisma.DoseEventWhereUniqueInput[]
   connect?: Prisma.DoseEventWhereUniqueInput | Prisma.DoseEventWhereUniqueInput[]
-  update?: Prisma.DoseEventUpdateWithWhereUniqueWithoutPatientInput | Prisma.DoseEventUpdateWithWhereUniqueWithoutPatientInput[]
-  updateMany?: Prisma.DoseEventUpdateManyWithWhereWithoutPatientInput | Prisma.DoseEventUpdateManyWithWhereWithoutPatientInput[]
+  update?: Prisma.DoseEventUpdateWithWhereUniqueWithoutClinicInput | Prisma.DoseEventUpdateWithWhereUniqueWithoutClinicInput[]
+  updateMany?: Prisma.DoseEventUpdateManyWithWhereWithoutClinicInput | Prisma.DoseEventUpdateManyWithWhereWithoutClinicInput[]
+  deleteMany?: Prisma.DoseEventScalarWhereInput | Prisma.DoseEventScalarWhereInput[]
+}
+
+export type DoseEventCreateNestedManyWithoutClinicPatientInput = {
+  create?: Prisma.XOR<Prisma.DoseEventCreateWithoutClinicPatientInput, Prisma.DoseEventUncheckedCreateWithoutClinicPatientInput> | Prisma.DoseEventCreateWithoutClinicPatientInput[] | Prisma.DoseEventUncheckedCreateWithoutClinicPatientInput[]
+  connectOrCreate?: Prisma.DoseEventCreateOrConnectWithoutClinicPatientInput | Prisma.DoseEventCreateOrConnectWithoutClinicPatientInput[]
+  createMany?: Prisma.DoseEventCreateManyClinicPatientInputEnvelope
+  connect?: Prisma.DoseEventWhereUniqueInput | Prisma.DoseEventWhereUniqueInput[]
+}
+
+export type DoseEventUncheckedCreateNestedManyWithoutClinicPatientInput = {
+  create?: Prisma.XOR<Prisma.DoseEventCreateWithoutClinicPatientInput, Prisma.DoseEventUncheckedCreateWithoutClinicPatientInput> | Prisma.DoseEventCreateWithoutClinicPatientInput[] | Prisma.DoseEventUncheckedCreateWithoutClinicPatientInput[]
+  connectOrCreate?: Prisma.DoseEventCreateOrConnectWithoutClinicPatientInput | Prisma.DoseEventCreateOrConnectWithoutClinicPatientInput[]
+  createMany?: Prisma.DoseEventCreateManyClinicPatientInputEnvelope
+  connect?: Prisma.DoseEventWhereUniqueInput | Prisma.DoseEventWhereUniqueInput[]
+}
+
+export type DoseEventUpdateManyWithoutClinicPatientNestedInput = {
+  create?: Prisma.XOR<Prisma.DoseEventCreateWithoutClinicPatientInput, Prisma.DoseEventUncheckedCreateWithoutClinicPatientInput> | Prisma.DoseEventCreateWithoutClinicPatientInput[] | Prisma.DoseEventUncheckedCreateWithoutClinicPatientInput[]
+  connectOrCreate?: Prisma.DoseEventCreateOrConnectWithoutClinicPatientInput | Prisma.DoseEventCreateOrConnectWithoutClinicPatientInput[]
+  upsert?: Prisma.DoseEventUpsertWithWhereUniqueWithoutClinicPatientInput | Prisma.DoseEventUpsertWithWhereUniqueWithoutClinicPatientInput[]
+  createMany?: Prisma.DoseEventCreateManyClinicPatientInputEnvelope
+  set?: Prisma.DoseEventWhereUniqueInput | Prisma.DoseEventWhereUniqueInput[]
+  disconnect?: Prisma.DoseEventWhereUniqueInput | Prisma.DoseEventWhereUniqueInput[]
+  delete?: Prisma.DoseEventWhereUniqueInput | Prisma.DoseEventWhereUniqueInput[]
+  connect?: Prisma.DoseEventWhereUniqueInput | Prisma.DoseEventWhereUniqueInput[]
+  update?: Prisma.DoseEventUpdateWithWhereUniqueWithoutClinicPatientInput | Prisma.DoseEventUpdateWithWhereUniqueWithoutClinicPatientInput[]
+  updateMany?: Prisma.DoseEventUpdateManyWithWhereWithoutClinicPatientInput | Prisma.DoseEventUpdateManyWithWhereWithoutClinicPatientInput[]
+  deleteMany?: Prisma.DoseEventScalarWhereInput | Prisma.DoseEventScalarWhereInput[]
+}
+
+export type DoseEventUncheckedUpdateManyWithoutClinicPatientNestedInput = {
+  create?: Prisma.XOR<Prisma.DoseEventCreateWithoutClinicPatientInput, Prisma.DoseEventUncheckedCreateWithoutClinicPatientInput> | Prisma.DoseEventCreateWithoutClinicPatientInput[] | Prisma.DoseEventUncheckedCreateWithoutClinicPatientInput[]
+  connectOrCreate?: Prisma.DoseEventCreateOrConnectWithoutClinicPatientInput | Prisma.DoseEventCreateOrConnectWithoutClinicPatientInput[]
+  upsert?: Prisma.DoseEventUpsertWithWhereUniqueWithoutClinicPatientInput | Prisma.DoseEventUpsertWithWhereUniqueWithoutClinicPatientInput[]
+  createMany?: Prisma.DoseEventCreateManyClinicPatientInputEnvelope
+  set?: Prisma.DoseEventWhereUniqueInput | Prisma.DoseEventWhereUniqueInput[]
+  disconnect?: Prisma.DoseEventWhereUniqueInput | Prisma.DoseEventWhereUniqueInput[]
+  delete?: Prisma.DoseEventWhereUniqueInput | Prisma.DoseEventWhereUniqueInput[]
+  connect?: Prisma.DoseEventWhereUniqueInput | Prisma.DoseEventWhereUniqueInput[]
+  update?: Prisma.DoseEventUpdateWithWhereUniqueWithoutClinicPatientInput | Prisma.DoseEventUpdateWithWhereUniqueWithoutClinicPatientInput[]
+  updateMany?: Prisma.DoseEventUpdateManyWithWhereWithoutClinicPatientInput | Prisma.DoseEventUpdateManyWithWhereWithoutClinicPatientInput[]
   deleteMany?: Prisma.DoseEventScalarWhereInput | Prisma.DoseEventScalarWhereInput[]
 }
 
@@ -595,57 +707,110 @@ export type DoseEventUncheckedUpdateManyWithoutVisitNestedInput = {
   deleteMany?: Prisma.DoseEventScalarWhereInput | Prisma.DoseEventScalarWhereInput[]
 }
 
-export type DoseEventCreateWithoutPatientInput = {
+export type DoseEventCreateNestedManyWithoutGroupInput = {
+  create?: Prisma.XOR<Prisma.DoseEventCreateWithoutGroupInput, Prisma.DoseEventUncheckedCreateWithoutGroupInput> | Prisma.DoseEventCreateWithoutGroupInput[] | Prisma.DoseEventUncheckedCreateWithoutGroupInput[]
+  connectOrCreate?: Prisma.DoseEventCreateOrConnectWithoutGroupInput | Prisma.DoseEventCreateOrConnectWithoutGroupInput[]
+  createMany?: Prisma.DoseEventCreateManyGroupInputEnvelope
+  connect?: Prisma.DoseEventWhereUniqueInput | Prisma.DoseEventWhereUniqueInput[]
+}
+
+export type DoseEventUncheckedCreateNestedManyWithoutGroupInput = {
+  create?: Prisma.XOR<Prisma.DoseEventCreateWithoutGroupInput, Prisma.DoseEventUncheckedCreateWithoutGroupInput> | Prisma.DoseEventCreateWithoutGroupInput[] | Prisma.DoseEventUncheckedCreateWithoutGroupInput[]
+  connectOrCreate?: Prisma.DoseEventCreateOrConnectWithoutGroupInput | Prisma.DoseEventCreateOrConnectWithoutGroupInput[]
+  createMany?: Prisma.DoseEventCreateManyGroupInputEnvelope
+  connect?: Prisma.DoseEventWhereUniqueInput | Prisma.DoseEventWhereUniqueInput[]
+}
+
+export type DoseEventUpdateManyWithoutGroupNestedInput = {
+  create?: Prisma.XOR<Prisma.DoseEventCreateWithoutGroupInput, Prisma.DoseEventUncheckedCreateWithoutGroupInput> | Prisma.DoseEventCreateWithoutGroupInput[] | Prisma.DoseEventUncheckedCreateWithoutGroupInput[]
+  connectOrCreate?: Prisma.DoseEventCreateOrConnectWithoutGroupInput | Prisma.DoseEventCreateOrConnectWithoutGroupInput[]
+  upsert?: Prisma.DoseEventUpsertWithWhereUniqueWithoutGroupInput | Prisma.DoseEventUpsertWithWhereUniqueWithoutGroupInput[]
+  createMany?: Prisma.DoseEventCreateManyGroupInputEnvelope
+  set?: Prisma.DoseEventWhereUniqueInput | Prisma.DoseEventWhereUniqueInput[]
+  disconnect?: Prisma.DoseEventWhereUniqueInput | Prisma.DoseEventWhereUniqueInput[]
+  delete?: Prisma.DoseEventWhereUniqueInput | Prisma.DoseEventWhereUniqueInput[]
+  connect?: Prisma.DoseEventWhereUniqueInput | Prisma.DoseEventWhereUniqueInput[]
+  update?: Prisma.DoseEventUpdateWithWhereUniqueWithoutGroupInput | Prisma.DoseEventUpdateWithWhereUniqueWithoutGroupInput[]
+  updateMany?: Prisma.DoseEventUpdateManyWithWhereWithoutGroupInput | Prisma.DoseEventUpdateManyWithWhereWithoutGroupInput[]
+  deleteMany?: Prisma.DoseEventScalarWhereInput | Prisma.DoseEventScalarWhereInput[]
+}
+
+export type DoseEventUncheckedUpdateManyWithoutGroupNestedInput = {
+  create?: Prisma.XOR<Prisma.DoseEventCreateWithoutGroupInput, Prisma.DoseEventUncheckedCreateWithoutGroupInput> | Prisma.DoseEventCreateWithoutGroupInput[] | Prisma.DoseEventUncheckedCreateWithoutGroupInput[]
+  connectOrCreate?: Prisma.DoseEventCreateOrConnectWithoutGroupInput | Prisma.DoseEventCreateOrConnectWithoutGroupInput[]
+  upsert?: Prisma.DoseEventUpsertWithWhereUniqueWithoutGroupInput | Prisma.DoseEventUpsertWithWhereUniqueWithoutGroupInput[]
+  createMany?: Prisma.DoseEventCreateManyGroupInputEnvelope
+  set?: Prisma.DoseEventWhereUniqueInput | Prisma.DoseEventWhereUniqueInput[]
+  disconnect?: Prisma.DoseEventWhereUniqueInput | Prisma.DoseEventWhereUniqueInput[]
+  delete?: Prisma.DoseEventWhereUniqueInput | Prisma.DoseEventWhereUniqueInput[]
+  connect?: Prisma.DoseEventWhereUniqueInput | Prisma.DoseEventWhereUniqueInput[]
+  update?: Prisma.DoseEventUpdateWithWhereUniqueWithoutGroupInput | Prisma.DoseEventUpdateWithWhereUniqueWithoutGroupInput[]
+  updateMany?: Prisma.DoseEventUpdateManyWithWhereWithoutGroupInput | Prisma.DoseEventUpdateManyWithWhereWithoutGroupInput[]
+  deleteMany?: Prisma.DoseEventScalarWhereInput | Prisma.DoseEventScalarWhereInput[]
+}
+
+export type EnumDoseStatusFieldUpdateOperationsInput = {
+  set?: $Enums.DoseStatus
+}
+
+export type DoseEventCreateWithoutClinicInput = {
   id?: string
   itemId: string
   scheduledTime: Date | string
-  status?: string
-  confirmedBy?: string | null
+  status?: $Enums.DoseStatus
+  confirmedBy?: $Enums.Side | null
+  confirmedAt?: Date | string | null
   remindersSent?: number
-  nextAt?: Date | string | null
-  partnerNextAt?: Date | string | null
+  holdActionId?: string | null
   entry: Prisma.JsonNullValueInput | runtime.InputJsonValue
   tracked?: boolean
+  createdAt?: Date | string
+  clinicPatient: Prisma.ClinicPatientCreateNestedOneWithoutDoseEventsInput
   visit: Prisma.VisitCreateNestedOneWithoutDoseEventsInput
+  group?: Prisma.ReminderGroupCreateNestedOneWithoutDoseEventsInput
 }
 
-export type DoseEventUncheckedCreateWithoutPatientInput = {
+export type DoseEventUncheckedCreateWithoutClinicInput = {
   id?: string
-  itemId: string
+  clinicPatientId: string
   visitId: string
+  groupId?: string | null
+  itemId: string
   scheduledTime: Date | string
-  status?: string
-  confirmedBy?: string | null
+  status?: $Enums.DoseStatus
+  confirmedBy?: $Enums.Side | null
+  confirmedAt?: Date | string | null
   remindersSent?: number
-  nextAt?: Date | string | null
-  partnerNextAt?: Date | string | null
+  holdActionId?: string | null
   entry: Prisma.JsonNullValueInput | runtime.InputJsonValue
   tracked?: boolean
+  createdAt?: Date | string
 }
 
-export type DoseEventCreateOrConnectWithoutPatientInput = {
+export type DoseEventCreateOrConnectWithoutClinicInput = {
   where: Prisma.DoseEventWhereUniqueInput
-  create: Prisma.XOR<Prisma.DoseEventCreateWithoutPatientInput, Prisma.DoseEventUncheckedCreateWithoutPatientInput>
+  create: Prisma.XOR<Prisma.DoseEventCreateWithoutClinicInput, Prisma.DoseEventUncheckedCreateWithoutClinicInput>
 }
 
-export type DoseEventCreateManyPatientInputEnvelope = {
-  data: Prisma.DoseEventCreateManyPatientInput | Prisma.DoseEventCreateManyPatientInput[]
+export type DoseEventCreateManyClinicInputEnvelope = {
+  data: Prisma.DoseEventCreateManyClinicInput | Prisma.DoseEventCreateManyClinicInput[]
+  skipDuplicates?: boolean
 }
 
-export type DoseEventUpsertWithWhereUniqueWithoutPatientInput = {
+export type DoseEventUpsertWithWhereUniqueWithoutClinicInput = {
   where: Prisma.DoseEventWhereUniqueInput
-  update: Prisma.XOR<Prisma.DoseEventUpdateWithoutPatientInput, Prisma.DoseEventUncheckedUpdateWithoutPatientInput>
-  create: Prisma.XOR<Prisma.DoseEventCreateWithoutPatientInput, Prisma.DoseEventUncheckedCreateWithoutPatientInput>
+  update: Prisma.XOR<Prisma.DoseEventUpdateWithoutClinicInput, Prisma.DoseEventUncheckedUpdateWithoutClinicInput>
+  create: Prisma.XOR<Prisma.DoseEventCreateWithoutClinicInput, Prisma.DoseEventUncheckedCreateWithoutClinicInput>
 }
 
-export type DoseEventUpdateWithWhereUniqueWithoutPatientInput = {
+export type DoseEventUpdateWithWhereUniqueWithoutClinicInput = {
   where: Prisma.DoseEventWhereUniqueInput
-  data: Prisma.XOR<Prisma.DoseEventUpdateWithoutPatientInput, Prisma.DoseEventUncheckedUpdateWithoutPatientInput>
+  data: Prisma.XOR<Prisma.DoseEventUpdateWithoutClinicInput, Prisma.DoseEventUncheckedUpdateWithoutClinicInput>
 }
 
-export type DoseEventUpdateManyWithWhereWithoutPatientInput = {
+export type DoseEventUpdateManyWithWhereWithoutClinicInput = {
   where: Prisma.DoseEventScalarWhereInput
-  data: Prisma.XOR<Prisma.DoseEventUpdateManyMutationInput, Prisma.DoseEventUncheckedUpdateManyWithoutPatientInput>
+  data: Prisma.XOR<Prisma.DoseEventUpdateManyMutationInput, Prisma.DoseEventUncheckedUpdateManyWithoutClinicInput>
 }
 
 export type DoseEventScalarWhereInput = {
@@ -653,45 +818,114 @@ export type DoseEventScalarWhereInput = {
   OR?: Prisma.DoseEventScalarWhereInput[]
   NOT?: Prisma.DoseEventScalarWhereInput | Prisma.DoseEventScalarWhereInput[]
   id?: Prisma.StringFilter<"DoseEvent"> | string
-  itemId?: Prisma.StringFilter<"DoseEvent"> | string
+  clinicId?: Prisma.StringFilter<"DoseEvent"> | string
+  clinicPatientId?: Prisma.StringFilter<"DoseEvent"> | string
   visitId?: Prisma.StringFilter<"DoseEvent"> | string
-  patientId?: Prisma.StringFilter<"DoseEvent"> | string
+  groupId?: Prisma.StringNullableFilter<"DoseEvent"> | string | null
+  itemId?: Prisma.StringFilter<"DoseEvent"> | string
   scheduledTime?: Prisma.DateTimeFilter<"DoseEvent"> | Date | string
-  status?: Prisma.StringFilter<"DoseEvent"> | string
-  confirmedBy?: Prisma.StringNullableFilter<"DoseEvent"> | string | null
+  status?: Prisma.EnumDoseStatusFilter<"DoseEvent"> | $Enums.DoseStatus
+  confirmedBy?: Prisma.EnumSideNullableFilter<"DoseEvent"> | $Enums.Side | null
+  confirmedAt?: Prisma.DateTimeNullableFilter<"DoseEvent"> | Date | string | null
   remindersSent?: Prisma.IntFilter<"DoseEvent"> | number
-  nextAt?: Prisma.DateTimeNullableFilter<"DoseEvent"> | Date | string | null
-  partnerNextAt?: Prisma.DateTimeNullableFilter<"DoseEvent"> | Date | string | null
+  holdActionId?: Prisma.StringNullableFilter<"DoseEvent"> | string | null
   entry?: Prisma.JsonFilter<"DoseEvent">
   tracked?: Prisma.BoolFilter<"DoseEvent"> | boolean
+  createdAt?: Prisma.DateTimeFilter<"DoseEvent"> | Date | string
+}
+
+export type DoseEventCreateWithoutClinicPatientInput = {
+  id?: string
+  itemId: string
+  scheduledTime: Date | string
+  status?: $Enums.DoseStatus
+  confirmedBy?: $Enums.Side | null
+  confirmedAt?: Date | string | null
+  remindersSent?: number
+  holdActionId?: string | null
+  entry: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  tracked?: boolean
+  createdAt?: Date | string
+  clinic: Prisma.ClinicCreateNestedOneWithoutDoseEventsInput
+  visit: Prisma.VisitCreateNestedOneWithoutDoseEventsInput
+  group?: Prisma.ReminderGroupCreateNestedOneWithoutDoseEventsInput
+}
+
+export type DoseEventUncheckedCreateWithoutClinicPatientInput = {
+  id?: string
+  clinicId: string
+  visitId: string
+  groupId?: string | null
+  itemId: string
+  scheduledTime: Date | string
+  status?: $Enums.DoseStatus
+  confirmedBy?: $Enums.Side | null
+  confirmedAt?: Date | string | null
+  remindersSent?: number
+  holdActionId?: string | null
+  entry: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  tracked?: boolean
+  createdAt?: Date | string
+}
+
+export type DoseEventCreateOrConnectWithoutClinicPatientInput = {
+  where: Prisma.DoseEventWhereUniqueInput
+  create: Prisma.XOR<Prisma.DoseEventCreateWithoutClinicPatientInput, Prisma.DoseEventUncheckedCreateWithoutClinicPatientInput>
+}
+
+export type DoseEventCreateManyClinicPatientInputEnvelope = {
+  data: Prisma.DoseEventCreateManyClinicPatientInput | Prisma.DoseEventCreateManyClinicPatientInput[]
+  skipDuplicates?: boolean
+}
+
+export type DoseEventUpsertWithWhereUniqueWithoutClinicPatientInput = {
+  where: Prisma.DoseEventWhereUniqueInput
+  update: Prisma.XOR<Prisma.DoseEventUpdateWithoutClinicPatientInput, Prisma.DoseEventUncheckedUpdateWithoutClinicPatientInput>
+  create: Prisma.XOR<Prisma.DoseEventCreateWithoutClinicPatientInput, Prisma.DoseEventUncheckedCreateWithoutClinicPatientInput>
+}
+
+export type DoseEventUpdateWithWhereUniqueWithoutClinicPatientInput = {
+  where: Prisma.DoseEventWhereUniqueInput
+  data: Prisma.XOR<Prisma.DoseEventUpdateWithoutClinicPatientInput, Prisma.DoseEventUncheckedUpdateWithoutClinicPatientInput>
+}
+
+export type DoseEventUpdateManyWithWhereWithoutClinicPatientInput = {
+  where: Prisma.DoseEventScalarWhereInput
+  data: Prisma.XOR<Prisma.DoseEventUpdateManyMutationInput, Prisma.DoseEventUncheckedUpdateManyWithoutClinicPatientInput>
 }
 
 export type DoseEventCreateWithoutVisitInput = {
   id?: string
   itemId: string
   scheduledTime: Date | string
-  status?: string
-  confirmedBy?: string | null
+  status?: $Enums.DoseStatus
+  confirmedBy?: $Enums.Side | null
+  confirmedAt?: Date | string | null
   remindersSent?: number
-  nextAt?: Date | string | null
-  partnerNextAt?: Date | string | null
+  holdActionId?: string | null
   entry: Prisma.JsonNullValueInput | runtime.InputJsonValue
   tracked?: boolean
-  patient: Prisma.PatientCreateNestedOneWithoutDoseEventsInput
+  createdAt?: Date | string
+  clinic: Prisma.ClinicCreateNestedOneWithoutDoseEventsInput
+  clinicPatient: Prisma.ClinicPatientCreateNestedOneWithoutDoseEventsInput
+  group?: Prisma.ReminderGroupCreateNestedOneWithoutDoseEventsInput
 }
 
 export type DoseEventUncheckedCreateWithoutVisitInput = {
   id?: string
+  clinicId: string
+  clinicPatientId: string
+  groupId?: string | null
   itemId: string
-  patientId: string
   scheduledTime: Date | string
-  status?: string
-  confirmedBy?: string | null
+  status?: $Enums.DoseStatus
+  confirmedBy?: $Enums.Side | null
+  confirmedAt?: Date | string | null
   remindersSent?: number
-  nextAt?: Date | string | null
-  partnerNextAt?: Date | string | null
+  holdActionId?: string | null
   entry: Prisma.JsonNullValueInput | runtime.InputJsonValue
   tracked?: boolean
+  createdAt?: Date | string
 }
 
 export type DoseEventCreateOrConnectWithoutVisitInput = {
@@ -701,6 +935,7 @@ export type DoseEventCreateOrConnectWithoutVisitInput = {
 
 export type DoseEventCreateManyVisitInputEnvelope = {
   data: Prisma.DoseEventCreateManyVisitInput | Prisma.DoseEventCreateManyVisitInput[]
+  skipDuplicates?: boolean
 }
 
 export type DoseEventUpsertWithWhereUniqueWithoutVisitInput = {
@@ -719,225 +954,483 @@ export type DoseEventUpdateManyWithWhereWithoutVisitInput = {
   data: Prisma.XOR<Prisma.DoseEventUpdateManyMutationInput, Prisma.DoseEventUncheckedUpdateManyWithoutVisitInput>
 }
 
-export type DoseEventCreateManyPatientInput = {
+export type DoseEventCreateWithoutGroupInput = {
   id?: string
   itemId: string
-  visitId: string
   scheduledTime: Date | string
-  status?: string
-  confirmedBy?: string | null
+  status?: $Enums.DoseStatus
+  confirmedBy?: $Enums.Side | null
+  confirmedAt?: Date | string | null
   remindersSent?: number
-  nextAt?: Date | string | null
-  partnerNextAt?: Date | string | null
+  holdActionId?: string | null
   entry: Prisma.JsonNullValueInput | runtime.InputJsonValue
   tracked?: boolean
+  createdAt?: Date | string
+  clinic: Prisma.ClinicCreateNestedOneWithoutDoseEventsInput
+  clinicPatient: Prisma.ClinicPatientCreateNestedOneWithoutDoseEventsInput
+  visit: Prisma.VisitCreateNestedOneWithoutDoseEventsInput
 }
 
-export type DoseEventUpdateWithoutPatientInput = {
+export type DoseEventUncheckedCreateWithoutGroupInput = {
+  id?: string
+  clinicId: string
+  clinicPatientId: string
+  visitId: string
+  itemId: string
+  scheduledTime: Date | string
+  status?: $Enums.DoseStatus
+  confirmedBy?: $Enums.Side | null
+  confirmedAt?: Date | string | null
+  remindersSent?: number
+  holdActionId?: string | null
+  entry: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  tracked?: boolean
+  createdAt?: Date | string
+}
+
+export type DoseEventCreateOrConnectWithoutGroupInput = {
+  where: Prisma.DoseEventWhereUniqueInput
+  create: Prisma.XOR<Prisma.DoseEventCreateWithoutGroupInput, Prisma.DoseEventUncheckedCreateWithoutGroupInput>
+}
+
+export type DoseEventCreateManyGroupInputEnvelope = {
+  data: Prisma.DoseEventCreateManyGroupInput | Prisma.DoseEventCreateManyGroupInput[]
+  skipDuplicates?: boolean
+}
+
+export type DoseEventUpsertWithWhereUniqueWithoutGroupInput = {
+  where: Prisma.DoseEventWhereUniqueInput
+  update: Prisma.XOR<Prisma.DoseEventUpdateWithoutGroupInput, Prisma.DoseEventUncheckedUpdateWithoutGroupInput>
+  create: Prisma.XOR<Prisma.DoseEventCreateWithoutGroupInput, Prisma.DoseEventUncheckedCreateWithoutGroupInput>
+}
+
+export type DoseEventUpdateWithWhereUniqueWithoutGroupInput = {
+  where: Prisma.DoseEventWhereUniqueInput
+  data: Prisma.XOR<Prisma.DoseEventUpdateWithoutGroupInput, Prisma.DoseEventUncheckedUpdateWithoutGroupInput>
+}
+
+export type DoseEventUpdateManyWithWhereWithoutGroupInput = {
+  where: Prisma.DoseEventScalarWhereInput
+  data: Prisma.XOR<Prisma.DoseEventUpdateManyMutationInput, Prisma.DoseEventUncheckedUpdateManyWithoutGroupInput>
+}
+
+export type DoseEventCreateManyClinicInput = {
+  id?: string
+  clinicPatientId: string
+  visitId: string
+  groupId?: string | null
+  itemId: string
+  scheduledTime: Date | string
+  status?: $Enums.DoseStatus
+  confirmedBy?: $Enums.Side | null
+  confirmedAt?: Date | string | null
+  remindersSent?: number
+  holdActionId?: string | null
+  entry: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  tracked?: boolean
+  createdAt?: Date | string
+}
+
+export type DoseEventUpdateWithoutClinicInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   itemId?: Prisma.StringFieldUpdateOperationsInput | string
   scheduledTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  confirmedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumDoseStatusFieldUpdateOperationsInput | $Enums.DoseStatus
+  confirmedBy?: Prisma.NullableEnumSideFieldUpdateOperationsInput | $Enums.Side | null
+  confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   remindersSent?: Prisma.IntFieldUpdateOperationsInput | number
-  nextAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  partnerNextAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  holdActionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entry?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   tracked?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  clinicPatient?: Prisma.ClinicPatientUpdateOneRequiredWithoutDoseEventsNestedInput
   visit?: Prisma.VisitUpdateOneRequiredWithoutDoseEventsNestedInput
+  group?: Prisma.ReminderGroupUpdateOneWithoutDoseEventsNestedInput
 }
 
-export type DoseEventUncheckedUpdateWithoutPatientInput = {
+export type DoseEventUncheckedUpdateWithoutClinicInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  itemId?: Prisma.StringFieldUpdateOperationsInput | string
+  clinicPatientId?: Prisma.StringFieldUpdateOperationsInput | string
   visitId?: Prisma.StringFieldUpdateOperationsInput | string
+  groupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  itemId?: Prisma.StringFieldUpdateOperationsInput | string
   scheduledTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  confirmedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumDoseStatusFieldUpdateOperationsInput | $Enums.DoseStatus
+  confirmedBy?: Prisma.NullableEnumSideFieldUpdateOperationsInput | $Enums.Side | null
+  confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   remindersSent?: Prisma.IntFieldUpdateOperationsInput | number
-  nextAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  partnerNextAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  holdActionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entry?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   tracked?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
-export type DoseEventUncheckedUpdateManyWithoutPatientInput = {
+export type DoseEventUncheckedUpdateManyWithoutClinicInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  itemId?: Prisma.StringFieldUpdateOperationsInput | string
+  clinicPatientId?: Prisma.StringFieldUpdateOperationsInput | string
   visitId?: Prisma.StringFieldUpdateOperationsInput | string
+  groupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  itemId?: Prisma.StringFieldUpdateOperationsInput | string
   scheduledTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  confirmedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumDoseStatusFieldUpdateOperationsInput | $Enums.DoseStatus
+  confirmedBy?: Prisma.NullableEnumSideFieldUpdateOperationsInput | $Enums.Side | null
+  confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   remindersSent?: Prisma.IntFieldUpdateOperationsInput | number
-  nextAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  partnerNextAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  holdActionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entry?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   tracked?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type DoseEventCreateManyClinicPatientInput = {
+  id?: string
+  clinicId: string
+  visitId: string
+  groupId?: string | null
+  itemId: string
+  scheduledTime: Date | string
+  status?: $Enums.DoseStatus
+  confirmedBy?: $Enums.Side | null
+  confirmedAt?: Date | string | null
+  remindersSent?: number
+  holdActionId?: string | null
+  entry: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  tracked?: boolean
+  createdAt?: Date | string
+}
+
+export type DoseEventUpdateWithoutClinicPatientInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  itemId?: Prisma.StringFieldUpdateOperationsInput | string
+  scheduledTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumDoseStatusFieldUpdateOperationsInput | $Enums.DoseStatus
+  confirmedBy?: Prisma.NullableEnumSideFieldUpdateOperationsInput | $Enums.Side | null
+  confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remindersSent?: Prisma.IntFieldUpdateOperationsInput | number
+  holdActionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entry?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  tracked?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  clinic?: Prisma.ClinicUpdateOneRequiredWithoutDoseEventsNestedInput
+  visit?: Prisma.VisitUpdateOneRequiredWithoutDoseEventsNestedInput
+  group?: Prisma.ReminderGroupUpdateOneWithoutDoseEventsNestedInput
+}
+
+export type DoseEventUncheckedUpdateWithoutClinicPatientInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clinicId?: Prisma.StringFieldUpdateOperationsInput | string
+  visitId?: Prisma.StringFieldUpdateOperationsInput | string
+  groupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  itemId?: Prisma.StringFieldUpdateOperationsInput | string
+  scheduledTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumDoseStatusFieldUpdateOperationsInput | $Enums.DoseStatus
+  confirmedBy?: Prisma.NullableEnumSideFieldUpdateOperationsInput | $Enums.Side | null
+  confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remindersSent?: Prisma.IntFieldUpdateOperationsInput | number
+  holdActionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entry?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  tracked?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type DoseEventUncheckedUpdateManyWithoutClinicPatientInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clinicId?: Prisma.StringFieldUpdateOperationsInput | string
+  visitId?: Prisma.StringFieldUpdateOperationsInput | string
+  groupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  itemId?: Prisma.StringFieldUpdateOperationsInput | string
+  scheduledTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumDoseStatusFieldUpdateOperationsInput | $Enums.DoseStatus
+  confirmedBy?: Prisma.NullableEnumSideFieldUpdateOperationsInput | $Enums.Side | null
+  confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remindersSent?: Prisma.IntFieldUpdateOperationsInput | number
+  holdActionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entry?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  tracked?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type DoseEventCreateManyVisitInput = {
   id?: string
+  clinicId: string
+  clinicPatientId: string
+  groupId?: string | null
   itemId: string
-  patientId: string
   scheduledTime: Date | string
-  status?: string
-  confirmedBy?: string | null
+  status?: $Enums.DoseStatus
+  confirmedBy?: $Enums.Side | null
+  confirmedAt?: Date | string | null
   remindersSent?: number
-  nextAt?: Date | string | null
-  partnerNextAt?: Date | string | null
+  holdActionId?: string | null
   entry: Prisma.JsonNullValueInput | runtime.InputJsonValue
   tracked?: boolean
+  createdAt?: Date | string
 }
 
 export type DoseEventUpdateWithoutVisitInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   itemId?: Prisma.StringFieldUpdateOperationsInput | string
   scheduledTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  confirmedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumDoseStatusFieldUpdateOperationsInput | $Enums.DoseStatus
+  confirmedBy?: Prisma.NullableEnumSideFieldUpdateOperationsInput | $Enums.Side | null
+  confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   remindersSent?: Prisma.IntFieldUpdateOperationsInput | number
-  nextAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  partnerNextAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  holdActionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entry?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   tracked?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  patient?: Prisma.PatientUpdateOneRequiredWithoutDoseEventsNestedInput
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  clinic?: Prisma.ClinicUpdateOneRequiredWithoutDoseEventsNestedInput
+  clinicPatient?: Prisma.ClinicPatientUpdateOneRequiredWithoutDoseEventsNestedInput
+  group?: Prisma.ReminderGroupUpdateOneWithoutDoseEventsNestedInput
 }
 
 export type DoseEventUncheckedUpdateWithoutVisitInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  clinicId?: Prisma.StringFieldUpdateOperationsInput | string
+  clinicPatientId?: Prisma.StringFieldUpdateOperationsInput | string
+  groupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   itemId?: Prisma.StringFieldUpdateOperationsInput | string
-  patientId?: Prisma.StringFieldUpdateOperationsInput | string
   scheduledTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  confirmedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumDoseStatusFieldUpdateOperationsInput | $Enums.DoseStatus
+  confirmedBy?: Prisma.NullableEnumSideFieldUpdateOperationsInput | $Enums.Side | null
+  confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   remindersSent?: Prisma.IntFieldUpdateOperationsInput | number
-  nextAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  partnerNextAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  holdActionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entry?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   tracked?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type DoseEventUncheckedUpdateManyWithoutVisitInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  clinicId?: Prisma.StringFieldUpdateOperationsInput | string
+  clinicPatientId?: Prisma.StringFieldUpdateOperationsInput | string
+  groupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   itemId?: Prisma.StringFieldUpdateOperationsInput | string
-  patientId?: Prisma.StringFieldUpdateOperationsInput | string
   scheduledTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  confirmedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumDoseStatusFieldUpdateOperationsInput | $Enums.DoseStatus
+  confirmedBy?: Prisma.NullableEnumSideFieldUpdateOperationsInput | $Enums.Side | null
+  confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   remindersSent?: Prisma.IntFieldUpdateOperationsInput | number
-  nextAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  partnerNextAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  holdActionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entry?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   tracked?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type DoseEventCreateManyGroupInput = {
+  id?: string
+  clinicId: string
+  clinicPatientId: string
+  visitId: string
+  itemId: string
+  scheduledTime: Date | string
+  status?: $Enums.DoseStatus
+  confirmedBy?: $Enums.Side | null
+  confirmedAt?: Date | string | null
+  remindersSent?: number
+  holdActionId?: string | null
+  entry: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  tracked?: boolean
+  createdAt?: Date | string
+}
+
+export type DoseEventUpdateWithoutGroupInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  itemId?: Prisma.StringFieldUpdateOperationsInput | string
+  scheduledTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumDoseStatusFieldUpdateOperationsInput | $Enums.DoseStatus
+  confirmedBy?: Prisma.NullableEnumSideFieldUpdateOperationsInput | $Enums.Side | null
+  confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remindersSent?: Prisma.IntFieldUpdateOperationsInput | number
+  holdActionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entry?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  tracked?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  clinic?: Prisma.ClinicUpdateOneRequiredWithoutDoseEventsNestedInput
+  clinicPatient?: Prisma.ClinicPatientUpdateOneRequiredWithoutDoseEventsNestedInput
+  visit?: Prisma.VisitUpdateOneRequiredWithoutDoseEventsNestedInput
+}
+
+export type DoseEventUncheckedUpdateWithoutGroupInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clinicId?: Prisma.StringFieldUpdateOperationsInput | string
+  clinicPatientId?: Prisma.StringFieldUpdateOperationsInput | string
+  visitId?: Prisma.StringFieldUpdateOperationsInput | string
+  itemId?: Prisma.StringFieldUpdateOperationsInput | string
+  scheduledTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumDoseStatusFieldUpdateOperationsInput | $Enums.DoseStatus
+  confirmedBy?: Prisma.NullableEnumSideFieldUpdateOperationsInput | $Enums.Side | null
+  confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remindersSent?: Prisma.IntFieldUpdateOperationsInput | number
+  holdActionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entry?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  tracked?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type DoseEventUncheckedUpdateManyWithoutGroupInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clinicId?: Prisma.StringFieldUpdateOperationsInput | string
+  clinicPatientId?: Prisma.StringFieldUpdateOperationsInput | string
+  visitId?: Prisma.StringFieldUpdateOperationsInput | string
+  itemId?: Prisma.StringFieldUpdateOperationsInput | string
+  scheduledTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumDoseStatusFieldUpdateOperationsInput | $Enums.DoseStatus
+  confirmedBy?: Prisma.NullableEnumSideFieldUpdateOperationsInput | $Enums.Side | null
+  confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remindersSent?: Prisma.IntFieldUpdateOperationsInput | number
+  holdActionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entry?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  tracked?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
 
 export type DoseEventSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  itemId?: boolean
+  clinicId?: boolean
+  clinicPatientId?: boolean
   visitId?: boolean
-  patientId?: boolean
+  groupId?: boolean
+  itemId?: boolean
   scheduledTime?: boolean
   status?: boolean
   confirmedBy?: boolean
+  confirmedAt?: boolean
   remindersSent?: boolean
-  nextAt?: boolean
-  partnerNextAt?: boolean
+  holdActionId?: boolean
   entry?: boolean
   tracked?: boolean
+  createdAt?: boolean
+  clinic?: boolean | Prisma.ClinicDefaultArgs<ExtArgs>
+  clinicPatient?: boolean | Prisma.ClinicPatientDefaultArgs<ExtArgs>
   visit?: boolean | Prisma.VisitDefaultArgs<ExtArgs>
-  patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
+  group?: boolean | Prisma.DoseEvent$groupArgs<ExtArgs>
 }, ExtArgs["result"]["doseEvent"]>
 
 export type DoseEventSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  itemId?: boolean
+  clinicId?: boolean
+  clinicPatientId?: boolean
   visitId?: boolean
-  patientId?: boolean
+  groupId?: boolean
+  itemId?: boolean
   scheduledTime?: boolean
   status?: boolean
   confirmedBy?: boolean
+  confirmedAt?: boolean
   remindersSent?: boolean
-  nextAt?: boolean
-  partnerNextAt?: boolean
+  holdActionId?: boolean
   entry?: boolean
   tracked?: boolean
+  createdAt?: boolean
+  clinic?: boolean | Prisma.ClinicDefaultArgs<ExtArgs>
+  clinicPatient?: boolean | Prisma.ClinicPatientDefaultArgs<ExtArgs>
   visit?: boolean | Prisma.VisitDefaultArgs<ExtArgs>
-  patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
+  group?: boolean | Prisma.DoseEvent$groupArgs<ExtArgs>
 }, ExtArgs["result"]["doseEvent"]>
 
 export type DoseEventSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  itemId?: boolean
+  clinicId?: boolean
+  clinicPatientId?: boolean
   visitId?: boolean
-  patientId?: boolean
+  groupId?: boolean
+  itemId?: boolean
   scheduledTime?: boolean
   status?: boolean
   confirmedBy?: boolean
+  confirmedAt?: boolean
   remindersSent?: boolean
-  nextAt?: boolean
-  partnerNextAt?: boolean
+  holdActionId?: boolean
   entry?: boolean
   tracked?: boolean
+  createdAt?: boolean
+  clinic?: boolean | Prisma.ClinicDefaultArgs<ExtArgs>
+  clinicPatient?: boolean | Prisma.ClinicPatientDefaultArgs<ExtArgs>
   visit?: boolean | Prisma.VisitDefaultArgs<ExtArgs>
-  patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
+  group?: boolean | Prisma.DoseEvent$groupArgs<ExtArgs>
 }, ExtArgs["result"]["doseEvent"]>
 
 export type DoseEventSelectScalar = {
   id?: boolean
-  itemId?: boolean
+  clinicId?: boolean
+  clinicPatientId?: boolean
   visitId?: boolean
-  patientId?: boolean
+  groupId?: boolean
+  itemId?: boolean
   scheduledTime?: boolean
   status?: boolean
   confirmedBy?: boolean
+  confirmedAt?: boolean
   remindersSent?: boolean
-  nextAt?: boolean
-  partnerNextAt?: boolean
+  holdActionId?: boolean
   entry?: boolean
   tracked?: boolean
+  createdAt?: boolean
 }
 
-export type DoseEventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "itemId" | "visitId" | "patientId" | "scheduledTime" | "status" | "confirmedBy" | "remindersSent" | "nextAt" | "partnerNextAt" | "entry" | "tracked", ExtArgs["result"]["doseEvent"]>
+export type DoseEventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clinicId" | "clinicPatientId" | "visitId" | "groupId" | "itemId" | "scheduledTime" | "status" | "confirmedBy" | "confirmedAt" | "remindersSent" | "holdActionId" | "entry" | "tracked" | "createdAt", ExtArgs["result"]["doseEvent"]>
 export type DoseEventInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  clinic?: boolean | Prisma.ClinicDefaultArgs<ExtArgs>
+  clinicPatient?: boolean | Prisma.ClinicPatientDefaultArgs<ExtArgs>
   visit?: boolean | Prisma.VisitDefaultArgs<ExtArgs>
-  patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
+  group?: boolean | Prisma.DoseEvent$groupArgs<ExtArgs>
 }
 export type DoseEventIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  clinic?: boolean | Prisma.ClinicDefaultArgs<ExtArgs>
+  clinicPatient?: boolean | Prisma.ClinicPatientDefaultArgs<ExtArgs>
   visit?: boolean | Prisma.VisitDefaultArgs<ExtArgs>
-  patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
+  group?: boolean | Prisma.DoseEvent$groupArgs<ExtArgs>
 }
 export type DoseEventIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  clinic?: boolean | Prisma.ClinicDefaultArgs<ExtArgs>
+  clinicPatient?: boolean | Prisma.ClinicPatientDefaultArgs<ExtArgs>
   visit?: boolean | Prisma.VisitDefaultArgs<ExtArgs>
-  patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
+  group?: boolean | Prisma.DoseEvent$groupArgs<ExtArgs>
 }
 
 export type $DoseEventPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "DoseEvent"
   objects: {
+    clinic: Prisma.$ClinicPayload<ExtArgs>
+    clinicPatient: Prisma.$ClinicPatientPayload<ExtArgs>
     visit: Prisma.$VisitPayload<ExtArgs>
-    patient: Prisma.$PatientPayload<ExtArgs>
+    group: Prisma.$ReminderGroupPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    itemId: string
+    clinicId: string
+    clinicPatientId: string
     visitId: string
-    patientId: string
-    scheduledTime: Date
+    groupId: string | null
     /**
-     * pending | taken | missed
+     * Id of the item inside the visit's items.
      */
-    status: string
+    itemId: string
+    scheduledTime: Date
+    status: $Enums.DoseStatus
     /**
      * patient | partner
      */
-    confirmedBy: string | null
+    confirmedBy: $Enums.Side | null
+    confirmedAt: Date | null
+    /**
+     * How many reminders have gone out for the slot this dose belongs to (mirrors its group).
+     */
     remindersSent: number
-    nextAt: Date | null
-    partnerNextAt: Date | null
+    /**
+     * Set while a doctor's pause holds this dose (status paused). STOP and START never touch a dose a doctor paused.
+     */
+    holdActionId: string | null
+    /**
+     * Slot, time, food and quantity only. No medicine name.
+     */
     entry: runtime.JsonValue
     tracked: boolean
+    createdAt: Date
   }, ExtArgs["result"]["doseEvent"]>
   composites: {}
 }
@@ -1332,8 +1825,10 @@ readonly fields: DoseEventFieldRefs;
  */
 export interface Prisma__DoseEventClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  clinic<T extends Prisma.ClinicDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClinicDefaultArgs<ExtArgs>>): Prisma.Prisma__ClinicClient<runtime.Types.Result.GetResult<Prisma.$ClinicPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  clinicPatient<T extends Prisma.ClinicPatientDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClinicPatientDefaultArgs<ExtArgs>>): Prisma.Prisma__ClinicPatientClient<runtime.Types.Result.GetResult<Prisma.$ClinicPatientPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   visit<T extends Prisma.VisitDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.VisitDefaultArgs<ExtArgs>>): Prisma.Prisma__VisitClient<runtime.Types.Result.GetResult<Prisma.$VisitPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  patient<T extends Prisma.PatientDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PatientDefaultArgs<ExtArgs>>): Prisma.Prisma__PatientClient<runtime.Types.Result.GetResult<Prisma.$PatientPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  group<T extends Prisma.DoseEvent$groupArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DoseEvent$groupArgs<ExtArgs>>): Prisma.Prisma__ReminderGroupClient<runtime.Types.Result.GetResult<Prisma.$ReminderGroupPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1364,17 +1859,20 @@ export interface Prisma__DoseEventClient<T, Null = never, ExtArgs extends runtim
  */
 export interface DoseEventFieldRefs {
   readonly id: Prisma.FieldRef<"DoseEvent", 'String'>
-  readonly itemId: Prisma.FieldRef<"DoseEvent", 'String'>
+  readonly clinicId: Prisma.FieldRef<"DoseEvent", 'String'>
+  readonly clinicPatientId: Prisma.FieldRef<"DoseEvent", 'String'>
   readonly visitId: Prisma.FieldRef<"DoseEvent", 'String'>
-  readonly patientId: Prisma.FieldRef<"DoseEvent", 'String'>
+  readonly groupId: Prisma.FieldRef<"DoseEvent", 'String'>
+  readonly itemId: Prisma.FieldRef<"DoseEvent", 'String'>
   readonly scheduledTime: Prisma.FieldRef<"DoseEvent", 'DateTime'>
-  readonly status: Prisma.FieldRef<"DoseEvent", 'String'>
-  readonly confirmedBy: Prisma.FieldRef<"DoseEvent", 'String'>
+  readonly status: Prisma.FieldRef<"DoseEvent", 'DoseStatus'>
+  readonly confirmedBy: Prisma.FieldRef<"DoseEvent", 'Side'>
+  readonly confirmedAt: Prisma.FieldRef<"DoseEvent", 'DateTime'>
   readonly remindersSent: Prisma.FieldRef<"DoseEvent", 'Int'>
-  readonly nextAt: Prisma.FieldRef<"DoseEvent", 'DateTime'>
-  readonly partnerNextAt: Prisma.FieldRef<"DoseEvent", 'DateTime'>
+  readonly holdActionId: Prisma.FieldRef<"DoseEvent", 'String'>
   readonly entry: Prisma.FieldRef<"DoseEvent", 'Json'>
   readonly tracked: Prisma.FieldRef<"DoseEvent", 'Boolean'>
+  readonly createdAt: Prisma.FieldRef<"DoseEvent", 'DateTime'>
 }
     
 
@@ -1609,6 +2107,7 @@ export type DoseEventCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Int
    * The data used to create many DoseEvents.
    */
   data: Prisma.DoseEventCreateManyInput | Prisma.DoseEventCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -1627,6 +2126,7 @@ export type DoseEventCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Exten
    * The data used to create many DoseEvents.
    */
   data: Prisma.DoseEventCreateManyInput | Prisma.DoseEventCreateManyInput[]
+  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */
@@ -1771,6 +2271,25 @@ export type DoseEventDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Int
    * Limit how many DoseEvents to delete.
    */
   limit?: number
+}
+
+/**
+ * DoseEvent.group
+ */
+export type DoseEvent$groupArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ReminderGroup
+   */
+  select?: Prisma.ReminderGroupSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ReminderGroup
+   */
+  omit?: Prisma.ReminderGroupOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReminderGroupInclude<ExtArgs> | null
+  where?: Prisma.ReminderGroupWhereInput
 }
 
 /**

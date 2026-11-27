@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { cancel, chooseOption, confirmBlockers, confirmButton, handleDoctorText, markUnknown, readBack } from '../engine';
 import { LANG_NAME } from '../lib/i18n';
 import { itemStatus } from '../lib/item';
-import { llmLabel } from '../lib/llmConfig';
 import { hasNonEnglish, toEnglish } from '../lib/normalize';
 import { recognitionSupported } from '../lib/speech';
 import { setDoctorMicLang, toggleDoctorMic } from '../mic';
@@ -47,7 +46,7 @@ export default function DoctorPanel() {
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
         <div>
           <div className="font-semibold">{doctor.name}</div>
-          <div className="text-xs text-slate-500">{doctor.clinic} · parser: {llmLabel()}</div>
+          <div className="text-xs text-slate-500">{doctor.clinic}</div>
         </div>
         <label className="text-xs text-slate-600">
           Speech profile{' '}
@@ -87,7 +86,7 @@ export default function DoctorPanel() {
   );
 }
 
-function Prescription() {
+export function Prescription() {
   const session = useStore((s) => s.session);
   const patients = useStore((s) => s.patients);
   const ui = useStore((s) => s.ui);

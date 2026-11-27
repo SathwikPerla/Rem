@@ -1,63 +1,71 @@
 import express from 'express';
 import helmet from 'helmet';
-import { api } from './routes';
-import { authRouter } from './auth';
-import { env, isProd } from './config';
-import { handleInbound } from './inbound';
-import { tick } from './scheduler';
-import { webhook } from './webhook';
-import { requireDoctor } from './auth';
+import { createAdminApp } from './admin/app';
+import type { AdminConfig } from './admin/config';
+import { env, devRoutesEnabled } from './config';
+import { log } from './log';
+import { requestId } from './session';
+import { authRouter } from './http/auth';
+import { devRouter } from './http/dev';
+import { publicRoute } from './http/guard';
+import { healthRouter, opsRouter } from './http/health';
+import { api } from './http/index';
+import { staticSite } from './http/static';
+import { webhook } from './http/webhook';
 
-export function createApp() {
+export interface AppOptions {
+  /** Mount /api/dev/*. Defaults to ENABLE_DEV_ROUTES=true outside production; tests pass it explicitly. */
+  devRoutes?: boolean;
+  /** Super admin console settings (tests pass their own); defaults to the environment. */
+  admin?: AdminConfig;
+}
+
+export function createApp(options: AppOptions = {}) {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
   app.use(helmet());
+  app.use(requestId);
 
+  app.use(healthRouter, opsRouter(env.OPS_METRICS_TOKEN)); // /healthz /readyz, and /metrics /ops/alerts behind OPS_METRICS_TOKEN
   app.use('/webhook', webhook); // raw body: mounted before the JSON parser
+  app.use('/admin-api', createAdminApp(options.admin)); // super admin console: its own login (IAP), CSRF gate and parser
 
-  app.use(express.json({ limit: '100kb' }));
-  app.use('/api', (req, res, next) => {
+  // One utterance of dictation audio arrives as base64 JSON (up to 60 s of 16 kHz WAV); everything else stays small.
+  const smallJson = express.json({ limit: '100kb' });
+  const audioJson = express.json({ limit: '3mb' });
+  app.use((req, res, next) => (req.path === '/api/transcribe' || req.path === '/api/dev/inbound' ? audioJson : smallJson)(req, res, next));
+  // Named so the authorization-matrix test can tell these apart from a handler someone mounts with use(path, fn).
+  app.use('/api', function apiGate(req, res, next) {
     const origin = req.headers.origin;
     if (origin && origin !== env.APP_ORIGIN) return void res.status(403).json({ error: 'bad_origin' });
     if (origin) {
       res.setHeader('Access-Control-Allow-Origin', origin);
       res.setHeader('Access-Control-Allow-Credentials', 'true');
       res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-      res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PATCH,OPTIONS');
+      res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PATCH,DELETE,OPTIONS');
       res.setHeader('Vary', 'Origin');
     }
     if (req.method === 'OPTIONS') return void res.sendStatus(204);
-    if (['POST', 'PATCH', 'PUT', 'DELETE'].includes(req.method) && !req.is('application/json') && req.headers['content-length'] !== '0') {
+    const hasBody = req.headers['transfer-encoding'] !== undefined || Number(req.headers['content-length'] ?? 0) > 0;
+    if (['POST', 'PATCH', 'PUT', 'DELETE'].includes(req.method) && hasBody && !req.is('application/json')) {
       return void res.status(415).json({ error: 'json_required' });
     }
     next();
   });
 
-  app.get('/api/health', (_req, res) => void res.json({ ok: true, whatsapp: !!env.WHATSAPP_TOKEN, mode: env.WHATSAPP_TOKEN ? 'live' : 'mock', reminderSpeed: env.REMINDER_SPEED }));
+  app.get('/api/health', publicRoute, (_req, res) => void res.json({ ok: true, whatsapp: !!env.WHATSAPP_TOKEN, mode: env.WHATSAPP_TOKEN ? 'live' : 'mock', reminderSpeed: env.REMINDER_SPEED }));
   app.use('/api/auth', authRouter);
-
-  if (!isProd) {
-    // Development helpers: act as the patient/partner phone, and run the scheduler at a chosen time.
-    app.post('/api/dev/inbound', requireDoctor, async (req, res) => {
-      const b = (req.body ?? {}) as { from?: string; text?: string; payload?: string };
-      if (!b.from) return void res.status(400).json({ error: 'from_required' });
-      await handleInbound({ from: b.from, id: `dev-${Date.now()}-${Math.random().toString(36).slice(2)}`, at: new Date(), kind: b.payload ? 'button' : 'text', text: b.text ?? '', payload: b.payload });
-      res.json({ ok: true });
-    });
-    app.post('/api/dev/tick', requireDoctor, async (req, res) => {
-      const at = (req.body as { at?: string })?.at;
-      await tick(at ? new Date(at) : new Date());
-      res.json({ ok: true });
-    });
-  }
-
+  if (options.devRoutes ?? devRoutesEnabled()) app.use('/api/dev', devRouter);
   app.use('/api', api);
-  app.use('/api', (_req, res) => void res.status(404).json({ error: 'not_found' }));
+  app.use('/api', function apiNotFound(_req, res) {
+    res.status(404).json({ error: 'not_found' });
+  });
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
-    console.error('[error]', err instanceof Error ? err.message : 'unknown');
+  app.use(staticSite()); // the built web app, when dist/ exists (the container image)
+
+  app.use((err: unknown, req: express.Request, res: express.Response, _next: express.NextFunction) => {
+    log.error('request_failed', err, { requestId: req.requestId, method: req.method });
     res.status(500).json({ error: 'server_error' });
   });
   return app;

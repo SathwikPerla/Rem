@@ -1,9 +1,7 @@
 import { createApp } from './app';
 import { env, whatsappLive } from './config';
-import { startScheduler } from './scheduler';
+import { listen } from './listen';
+import { log } from './log';
 
-const app = createApp();
-app.listen(env.PORT, '127.0.0.1', () => {
-  console.log(`[rem] server on http://127.0.0.1:${env.PORT}  WhatsApp: ${whatsappLive ? 'LIVE' : 'mock (no token)'}  reminder speed: ${env.REMINDER_SPEED}x`);
-  startScheduler();
-});
+listen(createApp());
+log.info('api_started', { host: env.HOST, port: env.PORT, whatsapp: whatsappLive ? 'live' : 'mock', reminderSpeed: env.REMINDER_SPEED });

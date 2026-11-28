@@ -14,115 +14,251 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model Message
- * 
+ * Outbox and log. A row is written before sending; the worker sends and updates status.
  */
 export type MessageModel = runtime.Types.Result.DefaultSelection<Prisma.$MessagePayload>
 
 export type AggregateMessage = {
   _count: MessageCountAggregateOutputType | null
+  _avg: MessageAvgAggregateOutputType | null
+  _sum: MessageSumAggregateOutputType | null
   _min: MessageMinAggregateOutputType | null
   _max: MessageMaxAggregateOutputType | null
 }
 
+export type MessageAvgAggregateOutputType = {
+  seq: number | null
+  attempts: number | null
+}
+
+export type MessageSumAggregateOutputType = {
+  seq: bigint | null
+  attempts: number | null
+}
+
 export type MessageMinAggregateOutputType = {
   id: string | null
-  patientId: string | null
-  to: string | null
-  direction: string | null
-  language: string | null
-  text: string | null
-  textEncrypted: boolean | null
-  audio: boolean | null
-  doseEventId: string | null
-  status: string | null
+  seq: bigint | null
+  clinicId: string | null
+  contactId: string | null
+  userId: string | null
+  recipientPhoneEnc: string | null
+  clinicPatientId: string | null
+  senderId: string | null
+  direction: $Enums.Direction | null
+  side: $Enums.Side | null
+  kind: $Enums.MsgKind | null
+  templateName: string | null
+  language: $Enums.Lang | null
+  bodyEnc: string | null
+  paramsEnc: string | null
+  attachment: string | null
+  class: $Enums.MsgClass | null
+  status: $Enums.MsgStatus | null
+  mock: boolean | null
+  idempotencyKey: string | null
+  attempts: number | null
+  notBefore: Date | null
+  expiresAt: Date | null
   waMessageId: string | null
+  errorCode: string | null
   error: string | null
+  pricingCategory: string | null
+  billable: boolean | null
+  doseEventId: string | null
+  reminderGroupId: string | null
+  createdAt: Date | null
   sentAt: Date | null
 }
 
 export type MessageMaxAggregateOutputType = {
   id: string | null
-  patientId: string | null
-  to: string | null
-  direction: string | null
-  language: string | null
-  text: string | null
-  textEncrypted: boolean | null
-  audio: boolean | null
-  doseEventId: string | null
-  status: string | null
+  seq: bigint | null
+  clinicId: string | null
+  contactId: string | null
+  userId: string | null
+  recipientPhoneEnc: string | null
+  clinicPatientId: string | null
+  senderId: string | null
+  direction: $Enums.Direction | null
+  side: $Enums.Side | null
+  kind: $Enums.MsgKind | null
+  templateName: string | null
+  language: $Enums.Lang | null
+  bodyEnc: string | null
+  paramsEnc: string | null
+  attachment: string | null
+  class: $Enums.MsgClass | null
+  status: $Enums.MsgStatus | null
+  mock: boolean | null
+  idempotencyKey: string | null
+  attempts: number | null
+  notBefore: Date | null
+  expiresAt: Date | null
   waMessageId: string | null
+  errorCode: string | null
   error: string | null
+  pricingCategory: string | null
+  billable: boolean | null
+  doseEventId: string | null
+  reminderGroupId: string | null
+  createdAt: Date | null
   sentAt: Date | null
 }
 
 export type MessageCountAggregateOutputType = {
   id: number
-  patientId: number
-  to: number
+  seq: number
+  clinicId: number
+  contactId: number
+  userId: number
+  recipientPhoneEnc: number
+  clinicPatientId: number
+  senderId: number
   direction: number
+  side: number
+  kind: number
+  templateName: number
   language: number
-  text: number
-  textEncrypted: number
-  audio: number
+  bodyEnc: number
   buttons: number
   buttonActions: number
-  doseEventId: number
+  paramsEnc: number
+  attachment: number
+  class: number
   status: number
+  mock: number
+  idempotencyKey: number
+  attempts: number
+  notBefore: number
+  expiresAt: number
   waMessageId: number
+  errorCode: number
   error: number
+  pricingCategory: number
+  billable: number
+  doseEventId: number
+  reminderGroupId: number
+  createdAt: number
   sentAt: number
   _all: number
 }
 
 
+export type MessageAvgAggregateInputType = {
+  seq?: true
+  attempts?: true
+}
+
+export type MessageSumAggregateInputType = {
+  seq?: true
+  attempts?: true
+}
+
 export type MessageMinAggregateInputType = {
   id?: true
-  patientId?: true
-  to?: true
+  seq?: true
+  clinicId?: true
+  contactId?: true
+  userId?: true
+  recipientPhoneEnc?: true
+  clinicPatientId?: true
+  senderId?: true
   direction?: true
+  side?: true
+  kind?: true
+  templateName?: true
   language?: true
-  text?: true
-  textEncrypted?: true
-  audio?: true
-  doseEventId?: true
+  bodyEnc?: true
+  paramsEnc?: true
+  attachment?: true
+  class?: true
   status?: true
+  mock?: true
+  idempotencyKey?: true
+  attempts?: true
+  notBefore?: true
+  expiresAt?: true
   waMessageId?: true
+  errorCode?: true
   error?: true
+  pricingCategory?: true
+  billable?: true
+  doseEventId?: true
+  reminderGroupId?: true
+  createdAt?: true
   sentAt?: true
 }
 
 export type MessageMaxAggregateInputType = {
   id?: true
-  patientId?: true
-  to?: true
+  seq?: true
+  clinicId?: true
+  contactId?: true
+  userId?: true
+  recipientPhoneEnc?: true
+  clinicPatientId?: true
+  senderId?: true
   direction?: true
+  side?: true
+  kind?: true
+  templateName?: true
   language?: true
-  text?: true
-  textEncrypted?: true
-  audio?: true
-  doseEventId?: true
+  bodyEnc?: true
+  paramsEnc?: true
+  attachment?: true
+  class?: true
   status?: true
+  mock?: true
+  idempotencyKey?: true
+  attempts?: true
+  notBefore?: true
+  expiresAt?: true
   waMessageId?: true
+  errorCode?: true
   error?: true
+  pricingCategory?: true
+  billable?: true
+  doseEventId?: true
+  reminderGroupId?: true
+  createdAt?: true
   sentAt?: true
 }
 
 export type MessageCountAggregateInputType = {
   id?: true
-  patientId?: true
-  to?: true
+  seq?: true
+  clinicId?: true
+  contactId?: true
+  userId?: true
+  recipientPhoneEnc?: true
+  clinicPatientId?: true
+  senderId?: true
   direction?: true
+  side?: true
+  kind?: true
+  templateName?: true
   language?: true
-  text?: true
-  textEncrypted?: true
-  audio?: true
+  bodyEnc?: true
   buttons?: true
   buttonActions?: true
-  doseEventId?: true
+  paramsEnc?: true
+  attachment?: true
+  class?: true
   status?: true
+  mock?: true
+  idempotencyKey?: true
+  attempts?: true
+  notBefore?: true
+  expiresAt?: true
   waMessageId?: true
+  errorCode?: true
   error?: true
+  pricingCategory?: true
+  billable?: true
+  doseEventId?: true
+  reminderGroupId?: true
+  createdAt?: true
   sentAt?: true
   _all?: true
 }
@@ -165,6 +301,18 @@ export type MessageAggregateArgs<ExtArgs extends runtime.Types.Extensions.Intern
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: MessageAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: MessageSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: MessageMinAggregateInputType
@@ -195,27 +343,50 @@ export type MessageGroupByArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   _count?: MessageCountAggregateInputType | true
+  _avg?: MessageAvgAggregateInputType
+  _sum?: MessageSumAggregateInputType
   _min?: MessageMinAggregateInputType
   _max?: MessageMaxAggregateInputType
 }
 
 export type MessageGroupByOutputType = {
   id: string
-  patientId: string
-  to: string
-  direction: string
-  language: string
-  text: string
-  textEncrypted: boolean
-  audio: boolean
+  seq: bigint
+  clinicId: string | null
+  contactId: string | null
+  userId: string | null
+  recipientPhoneEnc: string | null
+  clinicPatientId: string | null
+  senderId: string | null
+  direction: $Enums.Direction
+  side: $Enums.Side
+  kind: $Enums.MsgKind
+  templateName: string | null
+  language: $Enums.Lang
+  bodyEnc: string | null
   buttons: runtime.JsonValue | null
   buttonActions: runtime.JsonValue | null
-  doseEventId: string | null
-  status: string
+  paramsEnc: string | null
+  attachment: string | null
+  class: $Enums.MsgClass
+  status: $Enums.MsgStatus
+  mock: boolean
+  idempotencyKey: string
+  attempts: number
+  notBefore: Date
+  expiresAt: Date | null
   waMessageId: string | null
+  errorCode: string | null
   error: string | null
-  sentAt: Date
+  pricingCategory: string | null
+  billable: boolean | null
+  doseEventId: string | null
+  reminderGroupId: string | null
+  createdAt: Date
+  sentAt: Date | null
   _count: MessageCountAggregateOutputType | null
+  _avg: MessageAvgAggregateOutputType | null
+  _sum: MessageSumAggregateOutputType | null
   _min: MessageMinAggregateOutputType | null
   _max: MessageMaxAggregateOutputType | null
 }
@@ -240,83 +411,173 @@ export type MessageWhereInput = {
   OR?: Prisma.MessageWhereInput[]
   NOT?: Prisma.MessageWhereInput | Prisma.MessageWhereInput[]
   id?: Prisma.StringFilter<"Message"> | string
-  patientId?: Prisma.StringFilter<"Message"> | string
-  to?: Prisma.StringFilter<"Message"> | string
-  direction?: Prisma.StringFilter<"Message"> | string
-  language?: Prisma.StringFilter<"Message"> | string
-  text?: Prisma.StringFilter<"Message"> | string
-  textEncrypted?: Prisma.BoolFilter<"Message"> | boolean
-  audio?: Prisma.BoolFilter<"Message"> | boolean
+  seq?: Prisma.BigIntFilter<"Message"> | bigint | number
+  clinicId?: Prisma.StringNullableFilter<"Message"> | string | null
+  contactId?: Prisma.StringNullableFilter<"Message"> | string | null
+  userId?: Prisma.StringNullableFilter<"Message"> | string | null
+  recipientPhoneEnc?: Prisma.StringNullableFilter<"Message"> | string | null
+  clinicPatientId?: Prisma.StringNullableFilter<"Message"> | string | null
+  senderId?: Prisma.StringNullableFilter<"Message"> | string | null
+  direction?: Prisma.EnumDirectionFilter<"Message"> | $Enums.Direction
+  side?: Prisma.EnumSideFilter<"Message"> | $Enums.Side
+  kind?: Prisma.EnumMsgKindFilter<"Message"> | $Enums.MsgKind
+  templateName?: Prisma.StringNullableFilter<"Message"> | string | null
+  language?: Prisma.EnumLangFilter<"Message"> | $Enums.Lang
+  bodyEnc?: Prisma.StringNullableFilter<"Message"> | string | null
   buttons?: Prisma.JsonNullableFilter<"Message">
   buttonActions?: Prisma.JsonNullableFilter<"Message">
-  doseEventId?: Prisma.StringNullableFilter<"Message"> | string | null
-  status?: Prisma.StringFilter<"Message"> | string
+  paramsEnc?: Prisma.StringNullableFilter<"Message"> | string | null
+  attachment?: Prisma.StringNullableFilter<"Message"> | string | null
+  class?: Prisma.EnumMsgClassFilter<"Message"> | $Enums.MsgClass
+  status?: Prisma.EnumMsgStatusFilter<"Message"> | $Enums.MsgStatus
+  mock?: Prisma.BoolFilter<"Message"> | boolean
+  idempotencyKey?: Prisma.StringFilter<"Message"> | string
+  attempts?: Prisma.IntFilter<"Message"> | number
+  notBefore?: Prisma.DateTimeFilter<"Message"> | Date | string
+  expiresAt?: Prisma.DateTimeNullableFilter<"Message"> | Date | string | null
   waMessageId?: Prisma.StringNullableFilter<"Message"> | string | null
+  errorCode?: Prisma.StringNullableFilter<"Message"> | string | null
   error?: Prisma.StringNullableFilter<"Message"> | string | null
-  sentAt?: Prisma.DateTimeFilter<"Message"> | Date | string
-  patient?: Prisma.XOR<Prisma.PatientScalarRelationFilter, Prisma.PatientWhereInput>
+  pricingCategory?: Prisma.StringNullableFilter<"Message"> | string | null
+  billable?: Prisma.BoolNullableFilter<"Message"> | boolean | null
+  doseEventId?: Prisma.StringNullableFilter<"Message"> | string | null
+  reminderGroupId?: Prisma.StringNullableFilter<"Message"> | string | null
+  createdAt?: Prisma.DateTimeFilter<"Message"> | Date | string
+  sentAt?: Prisma.DateTimeNullableFilter<"Message"> | Date | string | null
+  clinic?: Prisma.XOR<Prisma.ClinicNullableScalarRelationFilter, Prisma.ClinicWhereInput> | null
+  contact?: Prisma.XOR<Prisma.ContactNullableScalarRelationFilter, Prisma.ContactWhereInput> | null
+  user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  clinicPatient?: Prisma.XOR<Prisma.ClinicPatientNullableScalarRelationFilter, Prisma.ClinicPatientWhereInput> | null
+  sender?: Prisma.XOR<Prisma.WhatsAppSenderNullableScalarRelationFilter, Prisma.WhatsAppSenderWhereInput> | null
 }
 
 export type MessageOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  patientId?: Prisma.SortOrder
-  to?: Prisma.SortOrder
+  seq?: Prisma.SortOrder
+  clinicId?: Prisma.SortOrderInput | Prisma.SortOrder
+  contactId?: Prisma.SortOrderInput | Prisma.SortOrder
+  userId?: Prisma.SortOrderInput | Prisma.SortOrder
+  recipientPhoneEnc?: Prisma.SortOrderInput | Prisma.SortOrder
+  clinicPatientId?: Prisma.SortOrderInput | Prisma.SortOrder
+  senderId?: Prisma.SortOrderInput | Prisma.SortOrder
   direction?: Prisma.SortOrder
+  side?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
+  templateName?: Prisma.SortOrderInput | Prisma.SortOrder
   language?: Prisma.SortOrder
-  text?: Prisma.SortOrder
-  textEncrypted?: Prisma.SortOrder
-  audio?: Prisma.SortOrder
+  bodyEnc?: Prisma.SortOrderInput | Prisma.SortOrder
   buttons?: Prisma.SortOrderInput | Prisma.SortOrder
   buttonActions?: Prisma.SortOrderInput | Prisma.SortOrder
-  doseEventId?: Prisma.SortOrderInput | Prisma.SortOrder
+  paramsEnc?: Prisma.SortOrderInput | Prisma.SortOrder
+  attachment?: Prisma.SortOrderInput | Prisma.SortOrder
+  class?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  mock?: Prisma.SortOrder
+  idempotencyKey?: Prisma.SortOrder
+  attempts?: Prisma.SortOrder
+  notBefore?: Prisma.SortOrder
+  expiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
   waMessageId?: Prisma.SortOrderInput | Prisma.SortOrder
+  errorCode?: Prisma.SortOrderInput | Prisma.SortOrder
   error?: Prisma.SortOrderInput | Prisma.SortOrder
-  sentAt?: Prisma.SortOrder
-  patient?: Prisma.PatientOrderByWithRelationInput
+  pricingCategory?: Prisma.SortOrderInput | Prisma.SortOrder
+  billable?: Prisma.SortOrderInput | Prisma.SortOrder
+  doseEventId?: Prisma.SortOrderInput | Prisma.SortOrder
+  reminderGroupId?: Prisma.SortOrderInput | Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  sentAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  clinic?: Prisma.ClinicOrderByWithRelationInput
+  contact?: Prisma.ContactOrderByWithRelationInput
+  user?: Prisma.UserOrderByWithRelationInput
+  clinicPatient?: Prisma.ClinicPatientOrderByWithRelationInput
+  sender?: Prisma.WhatsAppSenderOrderByWithRelationInput
 }
 
 export type MessageWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  idempotencyKey?: string
   waMessageId?: string
   AND?: Prisma.MessageWhereInput | Prisma.MessageWhereInput[]
   OR?: Prisma.MessageWhereInput[]
   NOT?: Prisma.MessageWhereInput | Prisma.MessageWhereInput[]
-  patientId?: Prisma.StringFilter<"Message"> | string
-  to?: Prisma.StringFilter<"Message"> | string
-  direction?: Prisma.StringFilter<"Message"> | string
-  language?: Prisma.StringFilter<"Message"> | string
-  text?: Prisma.StringFilter<"Message"> | string
-  textEncrypted?: Prisma.BoolFilter<"Message"> | boolean
-  audio?: Prisma.BoolFilter<"Message"> | boolean
+  seq?: Prisma.BigIntFilter<"Message"> | bigint | number
+  clinicId?: Prisma.StringNullableFilter<"Message"> | string | null
+  contactId?: Prisma.StringNullableFilter<"Message"> | string | null
+  userId?: Prisma.StringNullableFilter<"Message"> | string | null
+  recipientPhoneEnc?: Prisma.StringNullableFilter<"Message"> | string | null
+  clinicPatientId?: Prisma.StringNullableFilter<"Message"> | string | null
+  senderId?: Prisma.StringNullableFilter<"Message"> | string | null
+  direction?: Prisma.EnumDirectionFilter<"Message"> | $Enums.Direction
+  side?: Prisma.EnumSideFilter<"Message"> | $Enums.Side
+  kind?: Prisma.EnumMsgKindFilter<"Message"> | $Enums.MsgKind
+  templateName?: Prisma.StringNullableFilter<"Message"> | string | null
+  language?: Prisma.EnumLangFilter<"Message"> | $Enums.Lang
+  bodyEnc?: Prisma.StringNullableFilter<"Message"> | string | null
   buttons?: Prisma.JsonNullableFilter<"Message">
   buttonActions?: Prisma.JsonNullableFilter<"Message">
-  doseEventId?: Prisma.StringNullableFilter<"Message"> | string | null
-  status?: Prisma.StringFilter<"Message"> | string
+  paramsEnc?: Prisma.StringNullableFilter<"Message"> | string | null
+  attachment?: Prisma.StringNullableFilter<"Message"> | string | null
+  class?: Prisma.EnumMsgClassFilter<"Message"> | $Enums.MsgClass
+  status?: Prisma.EnumMsgStatusFilter<"Message"> | $Enums.MsgStatus
+  mock?: Prisma.BoolFilter<"Message"> | boolean
+  attempts?: Prisma.IntFilter<"Message"> | number
+  notBefore?: Prisma.DateTimeFilter<"Message"> | Date | string
+  expiresAt?: Prisma.DateTimeNullableFilter<"Message"> | Date | string | null
+  errorCode?: Prisma.StringNullableFilter<"Message"> | string | null
   error?: Prisma.StringNullableFilter<"Message"> | string | null
-  sentAt?: Prisma.DateTimeFilter<"Message"> | Date | string
-  patient?: Prisma.XOR<Prisma.PatientScalarRelationFilter, Prisma.PatientWhereInput>
-}, "id" | "waMessageId">
+  pricingCategory?: Prisma.StringNullableFilter<"Message"> | string | null
+  billable?: Prisma.BoolNullableFilter<"Message"> | boolean | null
+  doseEventId?: Prisma.StringNullableFilter<"Message"> | string | null
+  reminderGroupId?: Prisma.StringNullableFilter<"Message"> | string | null
+  createdAt?: Prisma.DateTimeFilter<"Message"> | Date | string
+  sentAt?: Prisma.DateTimeNullableFilter<"Message"> | Date | string | null
+  clinic?: Prisma.XOR<Prisma.ClinicNullableScalarRelationFilter, Prisma.ClinicWhereInput> | null
+  contact?: Prisma.XOR<Prisma.ContactNullableScalarRelationFilter, Prisma.ContactWhereInput> | null
+  user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  clinicPatient?: Prisma.XOR<Prisma.ClinicPatientNullableScalarRelationFilter, Prisma.ClinicPatientWhereInput> | null
+  sender?: Prisma.XOR<Prisma.WhatsAppSenderNullableScalarRelationFilter, Prisma.WhatsAppSenderWhereInput> | null
+}, "id" | "idempotencyKey" | "waMessageId">
 
 export type MessageOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  patientId?: Prisma.SortOrder
-  to?: Prisma.SortOrder
+  seq?: Prisma.SortOrder
+  clinicId?: Prisma.SortOrderInput | Prisma.SortOrder
+  contactId?: Prisma.SortOrderInput | Prisma.SortOrder
+  userId?: Prisma.SortOrderInput | Prisma.SortOrder
+  recipientPhoneEnc?: Prisma.SortOrderInput | Prisma.SortOrder
+  clinicPatientId?: Prisma.SortOrderInput | Prisma.SortOrder
+  senderId?: Prisma.SortOrderInput | Prisma.SortOrder
   direction?: Prisma.SortOrder
+  side?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
+  templateName?: Prisma.SortOrderInput | Prisma.SortOrder
   language?: Prisma.SortOrder
-  text?: Prisma.SortOrder
-  textEncrypted?: Prisma.SortOrder
-  audio?: Prisma.SortOrder
+  bodyEnc?: Prisma.SortOrderInput | Prisma.SortOrder
   buttons?: Prisma.SortOrderInput | Prisma.SortOrder
   buttonActions?: Prisma.SortOrderInput | Prisma.SortOrder
-  doseEventId?: Prisma.SortOrderInput | Prisma.SortOrder
+  paramsEnc?: Prisma.SortOrderInput | Prisma.SortOrder
+  attachment?: Prisma.SortOrderInput | Prisma.SortOrder
+  class?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  mock?: Prisma.SortOrder
+  idempotencyKey?: Prisma.SortOrder
+  attempts?: Prisma.SortOrder
+  notBefore?: Prisma.SortOrder
+  expiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
   waMessageId?: Prisma.SortOrderInput | Prisma.SortOrder
+  errorCode?: Prisma.SortOrderInput | Prisma.SortOrder
   error?: Prisma.SortOrderInput | Prisma.SortOrder
-  sentAt?: Prisma.SortOrder
+  pricingCategory?: Prisma.SortOrderInput | Prisma.SortOrder
+  billable?: Prisma.SortOrderInput | Prisma.SortOrder
+  doseEventId?: Prisma.SortOrderInput | Prisma.SortOrder
+  reminderGroupId?: Prisma.SortOrderInput | Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  sentAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.MessageCountOrderByAggregateInput
+  _avg?: Prisma.MessageAvgOrderByAggregateInput
   _max?: Prisma.MessageMaxOrderByAggregateInput
   _min?: Prisma.MessageMinOrderByAggregateInput
+  _sum?: Prisma.MessageSumOrderByAggregateInput
 }
 
 export type MessageScalarWhereWithAggregatesInput = {
@@ -324,145 +585,293 @@ export type MessageScalarWhereWithAggregatesInput = {
   OR?: Prisma.MessageScalarWhereWithAggregatesInput[]
   NOT?: Prisma.MessageScalarWhereWithAggregatesInput | Prisma.MessageScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Message"> | string
-  patientId?: Prisma.StringWithAggregatesFilter<"Message"> | string
-  to?: Prisma.StringWithAggregatesFilter<"Message"> | string
-  direction?: Prisma.StringWithAggregatesFilter<"Message"> | string
-  language?: Prisma.StringWithAggregatesFilter<"Message"> | string
-  text?: Prisma.StringWithAggregatesFilter<"Message"> | string
-  textEncrypted?: Prisma.BoolWithAggregatesFilter<"Message"> | boolean
-  audio?: Prisma.BoolWithAggregatesFilter<"Message"> | boolean
+  seq?: Prisma.BigIntWithAggregatesFilter<"Message"> | bigint | number
+  clinicId?: Prisma.StringNullableWithAggregatesFilter<"Message"> | string | null
+  contactId?: Prisma.StringNullableWithAggregatesFilter<"Message"> | string | null
+  userId?: Prisma.StringNullableWithAggregatesFilter<"Message"> | string | null
+  recipientPhoneEnc?: Prisma.StringNullableWithAggregatesFilter<"Message"> | string | null
+  clinicPatientId?: Prisma.StringNullableWithAggregatesFilter<"Message"> | string | null
+  senderId?: Prisma.StringNullableWithAggregatesFilter<"Message"> | string | null
+  direction?: Prisma.EnumDirectionWithAggregatesFilter<"Message"> | $Enums.Direction
+  side?: Prisma.EnumSideWithAggregatesFilter<"Message"> | $Enums.Side
+  kind?: Prisma.EnumMsgKindWithAggregatesFilter<"Message"> | $Enums.MsgKind
+  templateName?: Prisma.StringNullableWithAggregatesFilter<"Message"> | string | null
+  language?: Prisma.EnumLangWithAggregatesFilter<"Message"> | $Enums.Lang
+  bodyEnc?: Prisma.StringNullableWithAggregatesFilter<"Message"> | string | null
   buttons?: Prisma.JsonNullableWithAggregatesFilter<"Message">
   buttonActions?: Prisma.JsonNullableWithAggregatesFilter<"Message">
-  doseEventId?: Prisma.StringNullableWithAggregatesFilter<"Message"> | string | null
-  status?: Prisma.StringWithAggregatesFilter<"Message"> | string
+  paramsEnc?: Prisma.StringNullableWithAggregatesFilter<"Message"> | string | null
+  attachment?: Prisma.StringNullableWithAggregatesFilter<"Message"> | string | null
+  class?: Prisma.EnumMsgClassWithAggregatesFilter<"Message"> | $Enums.MsgClass
+  status?: Prisma.EnumMsgStatusWithAggregatesFilter<"Message"> | $Enums.MsgStatus
+  mock?: Prisma.BoolWithAggregatesFilter<"Message"> | boolean
+  idempotencyKey?: Prisma.StringWithAggregatesFilter<"Message"> | string
+  attempts?: Prisma.IntWithAggregatesFilter<"Message"> | number
+  notBefore?: Prisma.DateTimeWithAggregatesFilter<"Message"> | Date | string
+  expiresAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Message"> | Date | string | null
   waMessageId?: Prisma.StringNullableWithAggregatesFilter<"Message"> | string | null
+  errorCode?: Prisma.StringNullableWithAggregatesFilter<"Message"> | string | null
   error?: Prisma.StringNullableWithAggregatesFilter<"Message"> | string | null
-  sentAt?: Prisma.DateTimeWithAggregatesFilter<"Message"> | Date | string
+  pricingCategory?: Prisma.StringNullableWithAggregatesFilter<"Message"> | string | null
+  billable?: Prisma.BoolNullableWithAggregatesFilter<"Message"> | boolean | null
+  doseEventId?: Prisma.StringNullableWithAggregatesFilter<"Message"> | string | null
+  reminderGroupId?: Prisma.StringNullableWithAggregatesFilter<"Message"> | string | null
+  createdAt?: Prisma.DateTimeWithAggregatesFilter<"Message"> | Date | string
+  sentAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Message"> | Date | string | null
 }
 
 export type MessageCreateInput = {
   id?: string
-  to: string
-  direction: string
-  language: string
-  text: string
-  textEncrypted?: boolean
-  audio?: boolean
+  seq?: bigint | number
+  recipientPhoneEnc?: string | null
+  direction: $Enums.Direction
+  side: $Enums.Side
+  kind?: $Enums.MsgKind
+  templateName?: string | null
+  language: $Enums.Lang
+  bodyEnc?: string | null
   buttons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   buttonActions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  doseEventId?: string | null
-  status?: string
+  paramsEnc?: string | null
+  attachment?: string | null
+  class?: $Enums.MsgClass
+  status?: $Enums.MsgStatus
+  mock?: boolean
+  idempotencyKey?: string
+  attempts?: number
+  notBefore?: Date | string
+  expiresAt?: Date | string | null
   waMessageId?: string | null
+  errorCode?: string | null
   error?: string | null
-  sentAt?: Date | string
-  patient: Prisma.PatientCreateNestedOneWithoutMessagesInput
+  pricingCategory?: string | null
+  billable?: boolean | null
+  doseEventId?: string | null
+  reminderGroupId?: string | null
+  createdAt?: Date | string
+  sentAt?: Date | string | null
+  clinic?: Prisma.ClinicCreateNestedOneWithoutMessagesInput
+  contact?: Prisma.ContactCreateNestedOneWithoutMessagesInput
+  user?: Prisma.UserCreateNestedOneWithoutMessagesInput
+  clinicPatient?: Prisma.ClinicPatientCreateNestedOneWithoutMessagesInput
+  sender?: Prisma.WhatsAppSenderCreateNestedOneWithoutMessagesInput
 }
 
 export type MessageUncheckedCreateInput = {
   id?: string
-  patientId: string
-  to: string
-  direction: string
-  language: string
-  text: string
-  textEncrypted?: boolean
-  audio?: boolean
+  seq?: bigint | number
+  clinicId?: string | null
+  contactId?: string | null
+  userId?: string | null
+  recipientPhoneEnc?: string | null
+  clinicPatientId?: string | null
+  senderId?: string | null
+  direction: $Enums.Direction
+  side: $Enums.Side
+  kind?: $Enums.MsgKind
+  templateName?: string | null
+  language: $Enums.Lang
+  bodyEnc?: string | null
   buttons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   buttonActions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  doseEventId?: string | null
-  status?: string
+  paramsEnc?: string | null
+  attachment?: string | null
+  class?: $Enums.MsgClass
+  status?: $Enums.MsgStatus
+  mock?: boolean
+  idempotencyKey?: string
+  attempts?: number
+  notBefore?: Date | string
+  expiresAt?: Date | string | null
   waMessageId?: string | null
+  errorCode?: string | null
   error?: string | null
-  sentAt?: Date | string
+  pricingCategory?: string | null
+  billable?: boolean | null
+  doseEventId?: string | null
+  reminderGroupId?: string | null
+  createdAt?: Date | string
+  sentAt?: Date | string | null
 }
 
 export type MessageUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  to?: Prisma.StringFieldUpdateOperationsInput | string
-  direction?: Prisma.StringFieldUpdateOperationsInput | string
-  language?: Prisma.StringFieldUpdateOperationsInput | string
-  text?: Prisma.StringFieldUpdateOperationsInput | string
-  textEncrypted?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  audio?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  seq?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  recipientPhoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  direction?: Prisma.EnumDirectionFieldUpdateOperationsInput | $Enums.Direction
+  side?: Prisma.EnumSideFieldUpdateOperationsInput | $Enums.Side
+  kind?: Prisma.EnumMsgKindFieldUpdateOperationsInput | $Enums.MsgKind
+  templateName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  language?: Prisma.EnumLangFieldUpdateOperationsInput | $Enums.Lang
+  bodyEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   buttons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   buttonActions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  doseEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  paramsEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  class?: Prisma.EnumMsgClassFieldUpdateOperationsInput | $Enums.MsgClass
+  status?: Prisma.EnumMsgStatusFieldUpdateOperationsInput | $Enums.MsgStatus
+  mock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
+  notBefore?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   waMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  errorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  sentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  patient?: Prisma.PatientUpdateOneRequiredWithoutMessagesNestedInput
+  pricingCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billable?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  doseEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  clinic?: Prisma.ClinicUpdateOneWithoutMessagesNestedInput
+  contact?: Prisma.ContactUpdateOneWithoutMessagesNestedInput
+  user?: Prisma.UserUpdateOneWithoutMessagesNestedInput
+  clinicPatient?: Prisma.ClinicPatientUpdateOneWithoutMessagesNestedInput
+  sender?: Prisma.WhatsAppSenderUpdateOneWithoutMessagesNestedInput
 }
 
 export type MessageUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  patientId?: Prisma.StringFieldUpdateOperationsInput | string
-  to?: Prisma.StringFieldUpdateOperationsInput | string
-  direction?: Prisma.StringFieldUpdateOperationsInput | string
-  language?: Prisma.StringFieldUpdateOperationsInput | string
-  text?: Prisma.StringFieldUpdateOperationsInput | string
-  textEncrypted?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  audio?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  seq?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  clinicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recipientPhoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clinicPatientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  senderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  direction?: Prisma.EnumDirectionFieldUpdateOperationsInput | $Enums.Direction
+  side?: Prisma.EnumSideFieldUpdateOperationsInput | $Enums.Side
+  kind?: Prisma.EnumMsgKindFieldUpdateOperationsInput | $Enums.MsgKind
+  templateName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  language?: Prisma.EnumLangFieldUpdateOperationsInput | $Enums.Lang
+  bodyEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   buttons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   buttonActions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  doseEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  paramsEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  class?: Prisma.EnumMsgClassFieldUpdateOperationsInput | $Enums.MsgClass
+  status?: Prisma.EnumMsgStatusFieldUpdateOperationsInput | $Enums.MsgStatus
+  mock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
+  notBefore?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   waMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  errorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  sentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pricingCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billable?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  doseEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type MessageCreateManyInput = {
   id?: string
-  patientId: string
-  to: string
-  direction: string
-  language: string
-  text: string
-  textEncrypted?: boolean
-  audio?: boolean
+  seq?: bigint | number
+  clinicId?: string | null
+  contactId?: string | null
+  userId?: string | null
+  recipientPhoneEnc?: string | null
+  clinicPatientId?: string | null
+  senderId?: string | null
+  direction: $Enums.Direction
+  side: $Enums.Side
+  kind?: $Enums.MsgKind
+  templateName?: string | null
+  language: $Enums.Lang
+  bodyEnc?: string | null
   buttons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   buttonActions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  doseEventId?: string | null
-  status?: string
+  paramsEnc?: string | null
+  attachment?: string | null
+  class?: $Enums.MsgClass
+  status?: $Enums.MsgStatus
+  mock?: boolean
+  idempotencyKey?: string
+  attempts?: number
+  notBefore?: Date | string
+  expiresAt?: Date | string | null
   waMessageId?: string | null
+  errorCode?: string | null
   error?: string | null
-  sentAt?: Date | string
+  pricingCategory?: string | null
+  billable?: boolean | null
+  doseEventId?: string | null
+  reminderGroupId?: string | null
+  createdAt?: Date | string
+  sentAt?: Date | string | null
 }
 
 export type MessageUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  to?: Prisma.StringFieldUpdateOperationsInput | string
-  direction?: Prisma.StringFieldUpdateOperationsInput | string
-  language?: Prisma.StringFieldUpdateOperationsInput | string
-  text?: Prisma.StringFieldUpdateOperationsInput | string
-  textEncrypted?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  audio?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  seq?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  recipientPhoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  direction?: Prisma.EnumDirectionFieldUpdateOperationsInput | $Enums.Direction
+  side?: Prisma.EnumSideFieldUpdateOperationsInput | $Enums.Side
+  kind?: Prisma.EnumMsgKindFieldUpdateOperationsInput | $Enums.MsgKind
+  templateName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  language?: Prisma.EnumLangFieldUpdateOperationsInput | $Enums.Lang
+  bodyEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   buttons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   buttonActions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  doseEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  paramsEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  class?: Prisma.EnumMsgClassFieldUpdateOperationsInput | $Enums.MsgClass
+  status?: Prisma.EnumMsgStatusFieldUpdateOperationsInput | $Enums.MsgStatus
+  mock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
+  notBefore?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   waMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  errorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  sentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pricingCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billable?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  doseEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type MessageUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  patientId?: Prisma.StringFieldUpdateOperationsInput | string
-  to?: Prisma.StringFieldUpdateOperationsInput | string
-  direction?: Prisma.StringFieldUpdateOperationsInput | string
-  language?: Prisma.StringFieldUpdateOperationsInput | string
-  text?: Prisma.StringFieldUpdateOperationsInput | string
-  textEncrypted?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  audio?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  seq?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  clinicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recipientPhoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clinicPatientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  senderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  direction?: Prisma.EnumDirectionFieldUpdateOperationsInput | $Enums.Direction
+  side?: Prisma.EnumSideFieldUpdateOperationsInput | $Enums.Side
+  kind?: Prisma.EnumMsgKindFieldUpdateOperationsInput | $Enums.MsgKind
+  templateName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  language?: Prisma.EnumLangFieldUpdateOperationsInput | $Enums.Lang
+  bodyEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   buttons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   buttonActions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  doseEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  paramsEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  class?: Prisma.EnumMsgClassFieldUpdateOperationsInput | $Enums.MsgClass
+  status?: Prisma.EnumMsgStatusFieldUpdateOperationsInput | $Enums.MsgStatus
+  mock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
+  notBefore?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   waMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  errorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  sentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pricingCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billable?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  doseEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type MessageListRelationFilter = {
@@ -477,153 +886,459 @@ export type MessageOrderByRelationAggregateInput = {
 
 export type MessageCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  patientId?: Prisma.SortOrder
-  to?: Prisma.SortOrder
+  seq?: Prisma.SortOrder
+  clinicId?: Prisma.SortOrder
+  contactId?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
+  recipientPhoneEnc?: Prisma.SortOrder
+  clinicPatientId?: Prisma.SortOrder
+  senderId?: Prisma.SortOrder
   direction?: Prisma.SortOrder
+  side?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
+  templateName?: Prisma.SortOrder
   language?: Prisma.SortOrder
-  text?: Prisma.SortOrder
-  textEncrypted?: Prisma.SortOrder
-  audio?: Prisma.SortOrder
+  bodyEnc?: Prisma.SortOrder
   buttons?: Prisma.SortOrder
   buttonActions?: Prisma.SortOrder
-  doseEventId?: Prisma.SortOrder
+  paramsEnc?: Prisma.SortOrder
+  attachment?: Prisma.SortOrder
+  class?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  mock?: Prisma.SortOrder
+  idempotencyKey?: Prisma.SortOrder
+  attempts?: Prisma.SortOrder
+  notBefore?: Prisma.SortOrder
+  expiresAt?: Prisma.SortOrder
   waMessageId?: Prisma.SortOrder
+  errorCode?: Prisma.SortOrder
   error?: Prisma.SortOrder
+  pricingCategory?: Prisma.SortOrder
+  billable?: Prisma.SortOrder
+  doseEventId?: Prisma.SortOrder
+  reminderGroupId?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
   sentAt?: Prisma.SortOrder
+}
+
+export type MessageAvgOrderByAggregateInput = {
+  seq?: Prisma.SortOrder
+  attempts?: Prisma.SortOrder
 }
 
 export type MessageMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  patientId?: Prisma.SortOrder
-  to?: Prisma.SortOrder
+  seq?: Prisma.SortOrder
+  clinicId?: Prisma.SortOrder
+  contactId?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
+  recipientPhoneEnc?: Prisma.SortOrder
+  clinicPatientId?: Prisma.SortOrder
+  senderId?: Prisma.SortOrder
   direction?: Prisma.SortOrder
+  side?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
+  templateName?: Prisma.SortOrder
   language?: Prisma.SortOrder
-  text?: Prisma.SortOrder
-  textEncrypted?: Prisma.SortOrder
-  audio?: Prisma.SortOrder
-  doseEventId?: Prisma.SortOrder
+  bodyEnc?: Prisma.SortOrder
+  paramsEnc?: Prisma.SortOrder
+  attachment?: Prisma.SortOrder
+  class?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  mock?: Prisma.SortOrder
+  idempotencyKey?: Prisma.SortOrder
+  attempts?: Prisma.SortOrder
+  notBefore?: Prisma.SortOrder
+  expiresAt?: Prisma.SortOrder
   waMessageId?: Prisma.SortOrder
+  errorCode?: Prisma.SortOrder
   error?: Prisma.SortOrder
+  pricingCategory?: Prisma.SortOrder
+  billable?: Prisma.SortOrder
+  doseEventId?: Prisma.SortOrder
+  reminderGroupId?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
   sentAt?: Prisma.SortOrder
 }
 
 export type MessageMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  patientId?: Prisma.SortOrder
-  to?: Prisma.SortOrder
+  seq?: Prisma.SortOrder
+  clinicId?: Prisma.SortOrder
+  contactId?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
+  recipientPhoneEnc?: Prisma.SortOrder
+  clinicPatientId?: Prisma.SortOrder
+  senderId?: Prisma.SortOrder
   direction?: Prisma.SortOrder
+  side?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
+  templateName?: Prisma.SortOrder
   language?: Prisma.SortOrder
-  text?: Prisma.SortOrder
-  textEncrypted?: Prisma.SortOrder
-  audio?: Prisma.SortOrder
-  doseEventId?: Prisma.SortOrder
+  bodyEnc?: Prisma.SortOrder
+  paramsEnc?: Prisma.SortOrder
+  attachment?: Prisma.SortOrder
+  class?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  mock?: Prisma.SortOrder
+  idempotencyKey?: Prisma.SortOrder
+  attempts?: Prisma.SortOrder
+  notBefore?: Prisma.SortOrder
+  expiresAt?: Prisma.SortOrder
   waMessageId?: Prisma.SortOrder
+  errorCode?: Prisma.SortOrder
   error?: Prisma.SortOrder
+  pricingCategory?: Prisma.SortOrder
+  billable?: Prisma.SortOrder
+  doseEventId?: Prisma.SortOrder
+  reminderGroupId?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
   sentAt?: Prisma.SortOrder
 }
 
-export type MessageCreateNestedManyWithoutPatientInput = {
-  create?: Prisma.XOR<Prisma.MessageCreateWithoutPatientInput, Prisma.MessageUncheckedCreateWithoutPatientInput> | Prisma.MessageCreateWithoutPatientInput[] | Prisma.MessageUncheckedCreateWithoutPatientInput[]
-  connectOrCreate?: Prisma.MessageCreateOrConnectWithoutPatientInput | Prisma.MessageCreateOrConnectWithoutPatientInput[]
-  createMany?: Prisma.MessageCreateManyPatientInputEnvelope
+export type MessageSumOrderByAggregateInput = {
+  seq?: Prisma.SortOrder
+  attempts?: Prisma.SortOrder
+}
+
+export type MessageCreateNestedManyWithoutClinicInput = {
+  create?: Prisma.XOR<Prisma.MessageCreateWithoutClinicInput, Prisma.MessageUncheckedCreateWithoutClinicInput> | Prisma.MessageCreateWithoutClinicInput[] | Prisma.MessageUncheckedCreateWithoutClinicInput[]
+  connectOrCreate?: Prisma.MessageCreateOrConnectWithoutClinicInput | Prisma.MessageCreateOrConnectWithoutClinicInput[]
+  createMany?: Prisma.MessageCreateManyClinicInputEnvelope
   connect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
 }
 
-export type MessageUncheckedCreateNestedManyWithoutPatientInput = {
-  create?: Prisma.XOR<Prisma.MessageCreateWithoutPatientInput, Prisma.MessageUncheckedCreateWithoutPatientInput> | Prisma.MessageCreateWithoutPatientInput[] | Prisma.MessageUncheckedCreateWithoutPatientInput[]
-  connectOrCreate?: Prisma.MessageCreateOrConnectWithoutPatientInput | Prisma.MessageCreateOrConnectWithoutPatientInput[]
-  createMany?: Prisma.MessageCreateManyPatientInputEnvelope
+export type MessageUncheckedCreateNestedManyWithoutClinicInput = {
+  create?: Prisma.XOR<Prisma.MessageCreateWithoutClinicInput, Prisma.MessageUncheckedCreateWithoutClinicInput> | Prisma.MessageCreateWithoutClinicInput[] | Prisma.MessageUncheckedCreateWithoutClinicInput[]
+  connectOrCreate?: Prisma.MessageCreateOrConnectWithoutClinicInput | Prisma.MessageCreateOrConnectWithoutClinicInput[]
+  createMany?: Prisma.MessageCreateManyClinicInputEnvelope
   connect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
 }
 
-export type MessageUpdateManyWithoutPatientNestedInput = {
-  create?: Prisma.XOR<Prisma.MessageCreateWithoutPatientInput, Prisma.MessageUncheckedCreateWithoutPatientInput> | Prisma.MessageCreateWithoutPatientInput[] | Prisma.MessageUncheckedCreateWithoutPatientInput[]
-  connectOrCreate?: Prisma.MessageCreateOrConnectWithoutPatientInput | Prisma.MessageCreateOrConnectWithoutPatientInput[]
-  upsert?: Prisma.MessageUpsertWithWhereUniqueWithoutPatientInput | Prisma.MessageUpsertWithWhereUniqueWithoutPatientInput[]
-  createMany?: Prisma.MessageCreateManyPatientInputEnvelope
+export type MessageUpdateManyWithoutClinicNestedInput = {
+  create?: Prisma.XOR<Prisma.MessageCreateWithoutClinicInput, Prisma.MessageUncheckedCreateWithoutClinicInput> | Prisma.MessageCreateWithoutClinicInput[] | Prisma.MessageUncheckedCreateWithoutClinicInput[]
+  connectOrCreate?: Prisma.MessageCreateOrConnectWithoutClinicInput | Prisma.MessageCreateOrConnectWithoutClinicInput[]
+  upsert?: Prisma.MessageUpsertWithWhereUniqueWithoutClinicInput | Prisma.MessageUpsertWithWhereUniqueWithoutClinicInput[]
+  createMany?: Prisma.MessageCreateManyClinicInputEnvelope
   set?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
   disconnect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
   delete?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
   connect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
-  update?: Prisma.MessageUpdateWithWhereUniqueWithoutPatientInput | Prisma.MessageUpdateWithWhereUniqueWithoutPatientInput[]
-  updateMany?: Prisma.MessageUpdateManyWithWhereWithoutPatientInput | Prisma.MessageUpdateManyWithWhereWithoutPatientInput[]
+  update?: Prisma.MessageUpdateWithWhereUniqueWithoutClinicInput | Prisma.MessageUpdateWithWhereUniqueWithoutClinicInput[]
+  updateMany?: Prisma.MessageUpdateManyWithWhereWithoutClinicInput | Prisma.MessageUpdateManyWithWhereWithoutClinicInput[]
   deleteMany?: Prisma.MessageScalarWhereInput | Prisma.MessageScalarWhereInput[]
 }
 
-export type MessageUncheckedUpdateManyWithoutPatientNestedInput = {
-  create?: Prisma.XOR<Prisma.MessageCreateWithoutPatientInput, Prisma.MessageUncheckedCreateWithoutPatientInput> | Prisma.MessageCreateWithoutPatientInput[] | Prisma.MessageUncheckedCreateWithoutPatientInput[]
-  connectOrCreate?: Prisma.MessageCreateOrConnectWithoutPatientInput | Prisma.MessageCreateOrConnectWithoutPatientInput[]
-  upsert?: Prisma.MessageUpsertWithWhereUniqueWithoutPatientInput | Prisma.MessageUpsertWithWhereUniqueWithoutPatientInput[]
-  createMany?: Prisma.MessageCreateManyPatientInputEnvelope
+export type MessageUncheckedUpdateManyWithoutClinicNestedInput = {
+  create?: Prisma.XOR<Prisma.MessageCreateWithoutClinicInput, Prisma.MessageUncheckedCreateWithoutClinicInput> | Prisma.MessageCreateWithoutClinicInput[] | Prisma.MessageUncheckedCreateWithoutClinicInput[]
+  connectOrCreate?: Prisma.MessageCreateOrConnectWithoutClinicInput | Prisma.MessageCreateOrConnectWithoutClinicInput[]
+  upsert?: Prisma.MessageUpsertWithWhereUniqueWithoutClinicInput | Prisma.MessageUpsertWithWhereUniqueWithoutClinicInput[]
+  createMany?: Prisma.MessageCreateManyClinicInputEnvelope
   set?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
   disconnect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
   delete?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
   connect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
-  update?: Prisma.MessageUpdateWithWhereUniqueWithoutPatientInput | Prisma.MessageUpdateWithWhereUniqueWithoutPatientInput[]
-  updateMany?: Prisma.MessageUpdateManyWithWhereWithoutPatientInput | Prisma.MessageUpdateManyWithWhereWithoutPatientInput[]
+  update?: Prisma.MessageUpdateWithWhereUniqueWithoutClinicInput | Prisma.MessageUpdateWithWhereUniqueWithoutClinicInput[]
+  updateMany?: Prisma.MessageUpdateManyWithWhereWithoutClinicInput | Prisma.MessageUpdateManyWithWhereWithoutClinicInput[]
   deleteMany?: Prisma.MessageScalarWhereInput | Prisma.MessageScalarWhereInput[]
 }
 
-export type MessageCreateWithoutPatientInput = {
+export type MessageCreateNestedManyWithoutUserInput = {
+  create?: Prisma.XOR<Prisma.MessageCreateWithoutUserInput, Prisma.MessageUncheckedCreateWithoutUserInput> | Prisma.MessageCreateWithoutUserInput[] | Prisma.MessageUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.MessageCreateOrConnectWithoutUserInput | Prisma.MessageCreateOrConnectWithoutUserInput[]
+  createMany?: Prisma.MessageCreateManyUserInputEnvelope
+  connect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+}
+
+export type MessageUncheckedCreateNestedManyWithoutUserInput = {
+  create?: Prisma.XOR<Prisma.MessageCreateWithoutUserInput, Prisma.MessageUncheckedCreateWithoutUserInput> | Prisma.MessageCreateWithoutUserInput[] | Prisma.MessageUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.MessageCreateOrConnectWithoutUserInput | Prisma.MessageCreateOrConnectWithoutUserInput[]
+  createMany?: Prisma.MessageCreateManyUserInputEnvelope
+  connect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+}
+
+export type MessageUpdateManyWithoutUserNestedInput = {
+  create?: Prisma.XOR<Prisma.MessageCreateWithoutUserInput, Prisma.MessageUncheckedCreateWithoutUserInput> | Prisma.MessageCreateWithoutUserInput[] | Prisma.MessageUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.MessageCreateOrConnectWithoutUserInput | Prisma.MessageCreateOrConnectWithoutUserInput[]
+  upsert?: Prisma.MessageUpsertWithWhereUniqueWithoutUserInput | Prisma.MessageUpsertWithWhereUniqueWithoutUserInput[]
+  createMany?: Prisma.MessageCreateManyUserInputEnvelope
+  set?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  disconnect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  delete?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  connect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  update?: Prisma.MessageUpdateWithWhereUniqueWithoutUserInput | Prisma.MessageUpdateWithWhereUniqueWithoutUserInput[]
+  updateMany?: Prisma.MessageUpdateManyWithWhereWithoutUserInput | Prisma.MessageUpdateManyWithWhereWithoutUserInput[]
+  deleteMany?: Prisma.MessageScalarWhereInput | Prisma.MessageScalarWhereInput[]
+}
+
+export type MessageUncheckedUpdateManyWithoutUserNestedInput = {
+  create?: Prisma.XOR<Prisma.MessageCreateWithoutUserInput, Prisma.MessageUncheckedCreateWithoutUserInput> | Prisma.MessageCreateWithoutUserInput[] | Prisma.MessageUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.MessageCreateOrConnectWithoutUserInput | Prisma.MessageCreateOrConnectWithoutUserInput[]
+  upsert?: Prisma.MessageUpsertWithWhereUniqueWithoutUserInput | Prisma.MessageUpsertWithWhereUniqueWithoutUserInput[]
+  createMany?: Prisma.MessageCreateManyUserInputEnvelope
+  set?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  disconnect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  delete?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  connect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  update?: Prisma.MessageUpdateWithWhereUniqueWithoutUserInput | Prisma.MessageUpdateWithWhereUniqueWithoutUserInput[]
+  updateMany?: Prisma.MessageUpdateManyWithWhereWithoutUserInput | Prisma.MessageUpdateManyWithWhereWithoutUserInput[]
+  deleteMany?: Prisma.MessageScalarWhereInput | Prisma.MessageScalarWhereInput[]
+}
+
+export type MessageCreateNestedManyWithoutContactInput = {
+  create?: Prisma.XOR<Prisma.MessageCreateWithoutContactInput, Prisma.MessageUncheckedCreateWithoutContactInput> | Prisma.MessageCreateWithoutContactInput[] | Prisma.MessageUncheckedCreateWithoutContactInput[]
+  connectOrCreate?: Prisma.MessageCreateOrConnectWithoutContactInput | Prisma.MessageCreateOrConnectWithoutContactInput[]
+  createMany?: Prisma.MessageCreateManyContactInputEnvelope
+  connect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+}
+
+export type MessageUncheckedCreateNestedManyWithoutContactInput = {
+  create?: Prisma.XOR<Prisma.MessageCreateWithoutContactInput, Prisma.MessageUncheckedCreateWithoutContactInput> | Prisma.MessageCreateWithoutContactInput[] | Prisma.MessageUncheckedCreateWithoutContactInput[]
+  connectOrCreate?: Prisma.MessageCreateOrConnectWithoutContactInput | Prisma.MessageCreateOrConnectWithoutContactInput[]
+  createMany?: Prisma.MessageCreateManyContactInputEnvelope
+  connect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+}
+
+export type MessageUpdateManyWithoutContactNestedInput = {
+  create?: Prisma.XOR<Prisma.MessageCreateWithoutContactInput, Prisma.MessageUncheckedCreateWithoutContactInput> | Prisma.MessageCreateWithoutContactInput[] | Prisma.MessageUncheckedCreateWithoutContactInput[]
+  connectOrCreate?: Prisma.MessageCreateOrConnectWithoutContactInput | Prisma.MessageCreateOrConnectWithoutContactInput[]
+  upsert?: Prisma.MessageUpsertWithWhereUniqueWithoutContactInput | Prisma.MessageUpsertWithWhereUniqueWithoutContactInput[]
+  createMany?: Prisma.MessageCreateManyContactInputEnvelope
+  set?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  disconnect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  delete?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  connect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  update?: Prisma.MessageUpdateWithWhereUniqueWithoutContactInput | Prisma.MessageUpdateWithWhereUniqueWithoutContactInput[]
+  updateMany?: Prisma.MessageUpdateManyWithWhereWithoutContactInput | Prisma.MessageUpdateManyWithWhereWithoutContactInput[]
+  deleteMany?: Prisma.MessageScalarWhereInput | Prisma.MessageScalarWhereInput[]
+}
+
+export type MessageUncheckedUpdateManyWithoutContactNestedInput = {
+  create?: Prisma.XOR<Prisma.MessageCreateWithoutContactInput, Prisma.MessageUncheckedCreateWithoutContactInput> | Prisma.MessageCreateWithoutContactInput[] | Prisma.MessageUncheckedCreateWithoutContactInput[]
+  connectOrCreate?: Prisma.MessageCreateOrConnectWithoutContactInput | Prisma.MessageCreateOrConnectWithoutContactInput[]
+  upsert?: Prisma.MessageUpsertWithWhereUniqueWithoutContactInput | Prisma.MessageUpsertWithWhereUniqueWithoutContactInput[]
+  createMany?: Prisma.MessageCreateManyContactInputEnvelope
+  set?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  disconnect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  delete?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  connect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  update?: Prisma.MessageUpdateWithWhereUniqueWithoutContactInput | Prisma.MessageUpdateWithWhereUniqueWithoutContactInput[]
+  updateMany?: Prisma.MessageUpdateManyWithWhereWithoutContactInput | Prisma.MessageUpdateManyWithWhereWithoutContactInput[]
+  deleteMany?: Prisma.MessageScalarWhereInput | Prisma.MessageScalarWhereInput[]
+}
+
+export type MessageCreateNestedManyWithoutClinicPatientInput = {
+  create?: Prisma.XOR<Prisma.MessageCreateWithoutClinicPatientInput, Prisma.MessageUncheckedCreateWithoutClinicPatientInput> | Prisma.MessageCreateWithoutClinicPatientInput[] | Prisma.MessageUncheckedCreateWithoutClinicPatientInput[]
+  connectOrCreate?: Prisma.MessageCreateOrConnectWithoutClinicPatientInput | Prisma.MessageCreateOrConnectWithoutClinicPatientInput[]
+  createMany?: Prisma.MessageCreateManyClinicPatientInputEnvelope
+  connect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+}
+
+export type MessageUncheckedCreateNestedManyWithoutClinicPatientInput = {
+  create?: Prisma.XOR<Prisma.MessageCreateWithoutClinicPatientInput, Prisma.MessageUncheckedCreateWithoutClinicPatientInput> | Prisma.MessageCreateWithoutClinicPatientInput[] | Prisma.MessageUncheckedCreateWithoutClinicPatientInput[]
+  connectOrCreate?: Prisma.MessageCreateOrConnectWithoutClinicPatientInput | Prisma.MessageCreateOrConnectWithoutClinicPatientInput[]
+  createMany?: Prisma.MessageCreateManyClinicPatientInputEnvelope
+  connect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+}
+
+export type MessageUpdateManyWithoutClinicPatientNestedInput = {
+  create?: Prisma.XOR<Prisma.MessageCreateWithoutClinicPatientInput, Prisma.MessageUncheckedCreateWithoutClinicPatientInput> | Prisma.MessageCreateWithoutClinicPatientInput[] | Prisma.MessageUncheckedCreateWithoutClinicPatientInput[]
+  connectOrCreate?: Prisma.MessageCreateOrConnectWithoutClinicPatientInput | Prisma.MessageCreateOrConnectWithoutClinicPatientInput[]
+  upsert?: Prisma.MessageUpsertWithWhereUniqueWithoutClinicPatientInput | Prisma.MessageUpsertWithWhereUniqueWithoutClinicPatientInput[]
+  createMany?: Prisma.MessageCreateManyClinicPatientInputEnvelope
+  set?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  disconnect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  delete?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  connect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  update?: Prisma.MessageUpdateWithWhereUniqueWithoutClinicPatientInput | Prisma.MessageUpdateWithWhereUniqueWithoutClinicPatientInput[]
+  updateMany?: Prisma.MessageUpdateManyWithWhereWithoutClinicPatientInput | Prisma.MessageUpdateManyWithWhereWithoutClinicPatientInput[]
+  deleteMany?: Prisma.MessageScalarWhereInput | Prisma.MessageScalarWhereInput[]
+}
+
+export type MessageUncheckedUpdateManyWithoutClinicPatientNestedInput = {
+  create?: Prisma.XOR<Prisma.MessageCreateWithoutClinicPatientInput, Prisma.MessageUncheckedCreateWithoutClinicPatientInput> | Prisma.MessageCreateWithoutClinicPatientInput[] | Prisma.MessageUncheckedCreateWithoutClinicPatientInput[]
+  connectOrCreate?: Prisma.MessageCreateOrConnectWithoutClinicPatientInput | Prisma.MessageCreateOrConnectWithoutClinicPatientInput[]
+  upsert?: Prisma.MessageUpsertWithWhereUniqueWithoutClinicPatientInput | Prisma.MessageUpsertWithWhereUniqueWithoutClinicPatientInput[]
+  createMany?: Prisma.MessageCreateManyClinicPatientInputEnvelope
+  set?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  disconnect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  delete?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  connect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  update?: Prisma.MessageUpdateWithWhereUniqueWithoutClinicPatientInput | Prisma.MessageUpdateWithWhereUniqueWithoutClinicPatientInput[]
+  updateMany?: Prisma.MessageUpdateManyWithWhereWithoutClinicPatientInput | Prisma.MessageUpdateManyWithWhereWithoutClinicPatientInput[]
+  deleteMany?: Prisma.MessageScalarWhereInput | Prisma.MessageScalarWhereInput[]
+}
+
+export type MessageCreateNestedManyWithoutSenderInput = {
+  create?: Prisma.XOR<Prisma.MessageCreateWithoutSenderInput, Prisma.MessageUncheckedCreateWithoutSenderInput> | Prisma.MessageCreateWithoutSenderInput[] | Prisma.MessageUncheckedCreateWithoutSenderInput[]
+  connectOrCreate?: Prisma.MessageCreateOrConnectWithoutSenderInput | Prisma.MessageCreateOrConnectWithoutSenderInput[]
+  createMany?: Prisma.MessageCreateManySenderInputEnvelope
+  connect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+}
+
+export type MessageUncheckedCreateNestedManyWithoutSenderInput = {
+  create?: Prisma.XOR<Prisma.MessageCreateWithoutSenderInput, Prisma.MessageUncheckedCreateWithoutSenderInput> | Prisma.MessageCreateWithoutSenderInput[] | Prisma.MessageUncheckedCreateWithoutSenderInput[]
+  connectOrCreate?: Prisma.MessageCreateOrConnectWithoutSenderInput | Prisma.MessageCreateOrConnectWithoutSenderInput[]
+  createMany?: Prisma.MessageCreateManySenderInputEnvelope
+  connect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+}
+
+export type MessageUpdateManyWithoutSenderNestedInput = {
+  create?: Prisma.XOR<Prisma.MessageCreateWithoutSenderInput, Prisma.MessageUncheckedCreateWithoutSenderInput> | Prisma.MessageCreateWithoutSenderInput[] | Prisma.MessageUncheckedCreateWithoutSenderInput[]
+  connectOrCreate?: Prisma.MessageCreateOrConnectWithoutSenderInput | Prisma.MessageCreateOrConnectWithoutSenderInput[]
+  upsert?: Prisma.MessageUpsertWithWhereUniqueWithoutSenderInput | Prisma.MessageUpsertWithWhereUniqueWithoutSenderInput[]
+  createMany?: Prisma.MessageCreateManySenderInputEnvelope
+  set?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  disconnect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  delete?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  connect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  update?: Prisma.MessageUpdateWithWhereUniqueWithoutSenderInput | Prisma.MessageUpdateWithWhereUniqueWithoutSenderInput[]
+  updateMany?: Prisma.MessageUpdateManyWithWhereWithoutSenderInput | Prisma.MessageUpdateManyWithWhereWithoutSenderInput[]
+  deleteMany?: Prisma.MessageScalarWhereInput | Prisma.MessageScalarWhereInput[]
+}
+
+export type MessageUncheckedUpdateManyWithoutSenderNestedInput = {
+  create?: Prisma.XOR<Prisma.MessageCreateWithoutSenderInput, Prisma.MessageUncheckedCreateWithoutSenderInput> | Prisma.MessageCreateWithoutSenderInput[] | Prisma.MessageUncheckedCreateWithoutSenderInput[]
+  connectOrCreate?: Prisma.MessageCreateOrConnectWithoutSenderInput | Prisma.MessageCreateOrConnectWithoutSenderInput[]
+  upsert?: Prisma.MessageUpsertWithWhereUniqueWithoutSenderInput | Prisma.MessageUpsertWithWhereUniqueWithoutSenderInput[]
+  createMany?: Prisma.MessageCreateManySenderInputEnvelope
+  set?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  disconnect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  delete?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  connect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  update?: Prisma.MessageUpdateWithWhereUniqueWithoutSenderInput | Prisma.MessageUpdateWithWhereUniqueWithoutSenderInput[]
+  updateMany?: Prisma.MessageUpdateManyWithWhereWithoutSenderInput | Prisma.MessageUpdateManyWithWhereWithoutSenderInput[]
+  deleteMany?: Prisma.MessageScalarWhereInput | Prisma.MessageScalarWhereInput[]
+}
+
+export type BigIntFieldUpdateOperationsInput = {
+  set?: bigint | number
+  increment?: bigint | number
+  decrement?: bigint | number
+  multiply?: bigint | number
+  divide?: bigint | number
+}
+
+export type EnumDirectionFieldUpdateOperationsInput = {
+  set?: $Enums.Direction
+}
+
+export type EnumSideFieldUpdateOperationsInput = {
+  set?: $Enums.Side
+}
+
+export type EnumMsgKindFieldUpdateOperationsInput = {
+  set?: $Enums.MsgKind
+}
+
+export type EnumMsgClassFieldUpdateOperationsInput = {
+  set?: $Enums.MsgClass
+}
+
+export type EnumMsgStatusFieldUpdateOperationsInput = {
+  set?: $Enums.MsgStatus
+}
+
+export type NullableBoolFieldUpdateOperationsInput = {
+  set?: boolean | null
+}
+
+export type MessageCreateWithoutClinicInput = {
   id?: string
-  to: string
-  direction: string
-  language: string
-  text: string
-  textEncrypted?: boolean
-  audio?: boolean
+  seq?: bigint | number
+  recipientPhoneEnc?: string | null
+  direction: $Enums.Direction
+  side: $Enums.Side
+  kind?: $Enums.MsgKind
+  templateName?: string | null
+  language: $Enums.Lang
+  bodyEnc?: string | null
   buttons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   buttonActions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  doseEventId?: string | null
-  status?: string
+  paramsEnc?: string | null
+  attachment?: string | null
+  class?: $Enums.MsgClass
+  status?: $Enums.MsgStatus
+  mock?: boolean
+  idempotencyKey?: string
+  attempts?: number
+  notBefore?: Date | string
+  expiresAt?: Date | string | null
   waMessageId?: string | null
+  errorCode?: string | null
   error?: string | null
-  sentAt?: Date | string
+  pricingCategory?: string | null
+  billable?: boolean | null
+  doseEventId?: string | null
+  reminderGroupId?: string | null
+  createdAt?: Date | string
+  sentAt?: Date | string | null
+  contact?: Prisma.ContactCreateNestedOneWithoutMessagesInput
+  user?: Prisma.UserCreateNestedOneWithoutMessagesInput
+  clinicPatient?: Prisma.ClinicPatientCreateNestedOneWithoutMessagesInput
+  sender?: Prisma.WhatsAppSenderCreateNestedOneWithoutMessagesInput
 }
 
-export type MessageUncheckedCreateWithoutPatientInput = {
+export type MessageUncheckedCreateWithoutClinicInput = {
   id?: string
-  to: string
-  direction: string
-  language: string
-  text: string
-  textEncrypted?: boolean
-  audio?: boolean
+  seq?: bigint | number
+  contactId?: string | null
+  userId?: string | null
+  recipientPhoneEnc?: string | null
+  clinicPatientId?: string | null
+  senderId?: string | null
+  direction: $Enums.Direction
+  side: $Enums.Side
+  kind?: $Enums.MsgKind
+  templateName?: string | null
+  language: $Enums.Lang
+  bodyEnc?: string | null
   buttons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   buttonActions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  doseEventId?: string | null
-  status?: string
+  paramsEnc?: string | null
+  attachment?: string | null
+  class?: $Enums.MsgClass
+  status?: $Enums.MsgStatus
+  mock?: boolean
+  idempotencyKey?: string
+  attempts?: number
+  notBefore?: Date | string
+  expiresAt?: Date | string | null
   waMessageId?: string | null
+  errorCode?: string | null
   error?: string | null
-  sentAt?: Date | string
+  pricingCategory?: string | null
+  billable?: boolean | null
+  doseEventId?: string | null
+  reminderGroupId?: string | null
+  createdAt?: Date | string
+  sentAt?: Date | string | null
 }
 
-export type MessageCreateOrConnectWithoutPatientInput = {
+export type MessageCreateOrConnectWithoutClinicInput = {
   where: Prisma.MessageWhereUniqueInput
-  create: Prisma.XOR<Prisma.MessageCreateWithoutPatientInput, Prisma.MessageUncheckedCreateWithoutPatientInput>
+  create: Prisma.XOR<Prisma.MessageCreateWithoutClinicInput, Prisma.MessageUncheckedCreateWithoutClinicInput>
 }
 
-export type MessageCreateManyPatientInputEnvelope = {
-  data: Prisma.MessageCreateManyPatientInput | Prisma.MessageCreateManyPatientInput[]
+export type MessageCreateManyClinicInputEnvelope = {
+  data: Prisma.MessageCreateManyClinicInput | Prisma.MessageCreateManyClinicInput[]
+  skipDuplicates?: boolean
 }
 
-export type MessageUpsertWithWhereUniqueWithoutPatientInput = {
+export type MessageUpsertWithWhereUniqueWithoutClinicInput = {
   where: Prisma.MessageWhereUniqueInput
-  update: Prisma.XOR<Prisma.MessageUpdateWithoutPatientInput, Prisma.MessageUncheckedUpdateWithoutPatientInput>
-  create: Prisma.XOR<Prisma.MessageCreateWithoutPatientInput, Prisma.MessageUncheckedCreateWithoutPatientInput>
+  update: Prisma.XOR<Prisma.MessageUpdateWithoutClinicInput, Prisma.MessageUncheckedUpdateWithoutClinicInput>
+  create: Prisma.XOR<Prisma.MessageCreateWithoutClinicInput, Prisma.MessageUncheckedCreateWithoutClinicInput>
 }
 
-export type MessageUpdateWithWhereUniqueWithoutPatientInput = {
+export type MessageUpdateWithWhereUniqueWithoutClinicInput = {
   where: Prisma.MessageWhereUniqueInput
-  data: Prisma.XOR<Prisma.MessageUpdateWithoutPatientInput, Prisma.MessageUncheckedUpdateWithoutPatientInput>
+  data: Prisma.XOR<Prisma.MessageUpdateWithoutClinicInput, Prisma.MessageUncheckedUpdateWithoutClinicInput>
 }
 
-export type MessageUpdateManyWithWhereWithoutPatientInput = {
+export type MessageUpdateManyWithWhereWithoutClinicInput = {
   where: Prisma.MessageScalarWhereInput
-  data: Prisma.XOR<Prisma.MessageUpdateManyMutationInput, Prisma.MessageUncheckedUpdateManyWithoutPatientInput>
+  data: Prisma.XOR<Prisma.MessageUpdateManyMutationInput, Prisma.MessageUncheckedUpdateManyWithoutClinicInput>
 }
 
 export type MessageScalarWhereInput = {
@@ -631,211 +1346,1419 @@ export type MessageScalarWhereInput = {
   OR?: Prisma.MessageScalarWhereInput[]
   NOT?: Prisma.MessageScalarWhereInput | Prisma.MessageScalarWhereInput[]
   id?: Prisma.StringFilter<"Message"> | string
-  patientId?: Prisma.StringFilter<"Message"> | string
-  to?: Prisma.StringFilter<"Message"> | string
-  direction?: Prisma.StringFilter<"Message"> | string
-  language?: Prisma.StringFilter<"Message"> | string
-  text?: Prisma.StringFilter<"Message"> | string
-  textEncrypted?: Prisma.BoolFilter<"Message"> | boolean
-  audio?: Prisma.BoolFilter<"Message"> | boolean
+  seq?: Prisma.BigIntFilter<"Message"> | bigint | number
+  clinicId?: Prisma.StringNullableFilter<"Message"> | string | null
+  contactId?: Prisma.StringNullableFilter<"Message"> | string | null
+  userId?: Prisma.StringNullableFilter<"Message"> | string | null
+  recipientPhoneEnc?: Prisma.StringNullableFilter<"Message"> | string | null
+  clinicPatientId?: Prisma.StringNullableFilter<"Message"> | string | null
+  senderId?: Prisma.StringNullableFilter<"Message"> | string | null
+  direction?: Prisma.EnumDirectionFilter<"Message"> | $Enums.Direction
+  side?: Prisma.EnumSideFilter<"Message"> | $Enums.Side
+  kind?: Prisma.EnumMsgKindFilter<"Message"> | $Enums.MsgKind
+  templateName?: Prisma.StringNullableFilter<"Message"> | string | null
+  language?: Prisma.EnumLangFilter<"Message"> | $Enums.Lang
+  bodyEnc?: Prisma.StringNullableFilter<"Message"> | string | null
   buttons?: Prisma.JsonNullableFilter<"Message">
   buttonActions?: Prisma.JsonNullableFilter<"Message">
-  doseEventId?: Prisma.StringNullableFilter<"Message"> | string | null
-  status?: Prisma.StringFilter<"Message"> | string
+  paramsEnc?: Prisma.StringNullableFilter<"Message"> | string | null
+  attachment?: Prisma.StringNullableFilter<"Message"> | string | null
+  class?: Prisma.EnumMsgClassFilter<"Message"> | $Enums.MsgClass
+  status?: Prisma.EnumMsgStatusFilter<"Message"> | $Enums.MsgStatus
+  mock?: Prisma.BoolFilter<"Message"> | boolean
+  idempotencyKey?: Prisma.StringFilter<"Message"> | string
+  attempts?: Prisma.IntFilter<"Message"> | number
+  notBefore?: Prisma.DateTimeFilter<"Message"> | Date | string
+  expiresAt?: Prisma.DateTimeNullableFilter<"Message"> | Date | string | null
   waMessageId?: Prisma.StringNullableFilter<"Message"> | string | null
+  errorCode?: Prisma.StringNullableFilter<"Message"> | string | null
   error?: Prisma.StringNullableFilter<"Message"> | string | null
-  sentAt?: Prisma.DateTimeFilter<"Message"> | Date | string
+  pricingCategory?: Prisma.StringNullableFilter<"Message"> | string | null
+  billable?: Prisma.BoolNullableFilter<"Message"> | boolean | null
+  doseEventId?: Prisma.StringNullableFilter<"Message"> | string | null
+  reminderGroupId?: Prisma.StringNullableFilter<"Message"> | string | null
+  createdAt?: Prisma.DateTimeFilter<"Message"> | Date | string
+  sentAt?: Prisma.DateTimeNullableFilter<"Message"> | Date | string | null
 }
 
-export type MessageCreateManyPatientInput = {
+export type MessageCreateWithoutUserInput = {
   id?: string
-  to: string
-  direction: string
-  language: string
-  text: string
-  textEncrypted?: boolean
-  audio?: boolean
+  seq?: bigint | number
+  recipientPhoneEnc?: string | null
+  direction: $Enums.Direction
+  side: $Enums.Side
+  kind?: $Enums.MsgKind
+  templateName?: string | null
+  language: $Enums.Lang
+  bodyEnc?: string | null
   buttons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   buttonActions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  doseEventId?: string | null
-  status?: string
+  paramsEnc?: string | null
+  attachment?: string | null
+  class?: $Enums.MsgClass
+  status?: $Enums.MsgStatus
+  mock?: boolean
+  idempotencyKey?: string
+  attempts?: number
+  notBefore?: Date | string
+  expiresAt?: Date | string | null
   waMessageId?: string | null
+  errorCode?: string | null
   error?: string | null
-  sentAt?: Date | string
+  pricingCategory?: string | null
+  billable?: boolean | null
+  doseEventId?: string | null
+  reminderGroupId?: string | null
+  createdAt?: Date | string
+  sentAt?: Date | string | null
+  clinic?: Prisma.ClinicCreateNestedOneWithoutMessagesInput
+  contact?: Prisma.ContactCreateNestedOneWithoutMessagesInput
+  clinicPatient?: Prisma.ClinicPatientCreateNestedOneWithoutMessagesInput
+  sender?: Prisma.WhatsAppSenderCreateNestedOneWithoutMessagesInput
 }
 
-export type MessageUpdateWithoutPatientInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  to?: Prisma.StringFieldUpdateOperationsInput | string
-  direction?: Prisma.StringFieldUpdateOperationsInput | string
-  language?: Prisma.StringFieldUpdateOperationsInput | string
-  text?: Prisma.StringFieldUpdateOperationsInput | string
-  textEncrypted?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  audio?: Prisma.BoolFieldUpdateOperationsInput | boolean
+export type MessageUncheckedCreateWithoutUserInput = {
+  id?: string
+  seq?: bigint | number
+  clinicId?: string | null
+  contactId?: string | null
+  recipientPhoneEnc?: string | null
+  clinicPatientId?: string | null
+  senderId?: string | null
+  direction: $Enums.Direction
+  side: $Enums.Side
+  kind?: $Enums.MsgKind
+  templateName?: string | null
+  language: $Enums.Lang
+  bodyEnc?: string | null
   buttons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   buttonActions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  doseEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  waMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  sentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  paramsEnc?: string | null
+  attachment?: string | null
+  class?: $Enums.MsgClass
+  status?: $Enums.MsgStatus
+  mock?: boolean
+  idempotencyKey?: string
+  attempts?: number
+  notBefore?: Date | string
+  expiresAt?: Date | string | null
+  waMessageId?: string | null
+  errorCode?: string | null
+  error?: string | null
+  pricingCategory?: string | null
+  billable?: boolean | null
+  doseEventId?: string | null
+  reminderGroupId?: string | null
+  createdAt?: Date | string
+  sentAt?: Date | string | null
 }
 
-export type MessageUncheckedUpdateWithoutPatientInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  to?: Prisma.StringFieldUpdateOperationsInput | string
-  direction?: Prisma.StringFieldUpdateOperationsInput | string
-  language?: Prisma.StringFieldUpdateOperationsInput | string
-  text?: Prisma.StringFieldUpdateOperationsInput | string
-  textEncrypted?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  audio?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  buttons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  buttonActions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  doseEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  waMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  sentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+export type MessageCreateOrConnectWithoutUserInput = {
+  where: Prisma.MessageWhereUniqueInput
+  create: Prisma.XOR<Prisma.MessageCreateWithoutUserInput, Prisma.MessageUncheckedCreateWithoutUserInput>
 }
 
-export type MessageUncheckedUpdateManyWithoutPatientInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  to?: Prisma.StringFieldUpdateOperationsInput | string
-  direction?: Prisma.StringFieldUpdateOperationsInput | string
-  language?: Prisma.StringFieldUpdateOperationsInput | string
-  text?: Prisma.StringFieldUpdateOperationsInput | string
-  textEncrypted?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  audio?: Prisma.BoolFieldUpdateOperationsInput | boolean
+export type MessageCreateManyUserInputEnvelope = {
+  data: Prisma.MessageCreateManyUserInput | Prisma.MessageCreateManyUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type MessageUpsertWithWhereUniqueWithoutUserInput = {
+  where: Prisma.MessageWhereUniqueInput
+  update: Prisma.XOR<Prisma.MessageUpdateWithoutUserInput, Prisma.MessageUncheckedUpdateWithoutUserInput>
+  create: Prisma.XOR<Prisma.MessageCreateWithoutUserInput, Prisma.MessageUncheckedCreateWithoutUserInput>
+}
+
+export type MessageUpdateWithWhereUniqueWithoutUserInput = {
+  where: Prisma.MessageWhereUniqueInput
+  data: Prisma.XOR<Prisma.MessageUpdateWithoutUserInput, Prisma.MessageUncheckedUpdateWithoutUserInput>
+}
+
+export type MessageUpdateManyWithWhereWithoutUserInput = {
+  where: Prisma.MessageScalarWhereInput
+  data: Prisma.XOR<Prisma.MessageUpdateManyMutationInput, Prisma.MessageUncheckedUpdateManyWithoutUserInput>
+}
+
+export type MessageCreateWithoutContactInput = {
+  id?: string
+  seq?: bigint | number
+  recipientPhoneEnc?: string | null
+  direction: $Enums.Direction
+  side: $Enums.Side
+  kind?: $Enums.MsgKind
+  templateName?: string | null
+  language: $Enums.Lang
+  bodyEnc?: string | null
   buttons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   buttonActions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  doseEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  paramsEnc?: string | null
+  attachment?: string | null
+  class?: $Enums.MsgClass
+  status?: $Enums.MsgStatus
+  mock?: boolean
+  idempotencyKey?: string
+  attempts?: number
+  notBefore?: Date | string
+  expiresAt?: Date | string | null
+  waMessageId?: string | null
+  errorCode?: string | null
+  error?: string | null
+  pricingCategory?: string | null
+  billable?: boolean | null
+  doseEventId?: string | null
+  reminderGroupId?: string | null
+  createdAt?: Date | string
+  sentAt?: Date | string | null
+  clinic?: Prisma.ClinicCreateNestedOneWithoutMessagesInput
+  user?: Prisma.UserCreateNestedOneWithoutMessagesInput
+  clinicPatient?: Prisma.ClinicPatientCreateNestedOneWithoutMessagesInput
+  sender?: Prisma.WhatsAppSenderCreateNestedOneWithoutMessagesInput
+}
+
+export type MessageUncheckedCreateWithoutContactInput = {
+  id?: string
+  seq?: bigint | number
+  clinicId?: string | null
+  userId?: string | null
+  recipientPhoneEnc?: string | null
+  clinicPatientId?: string | null
+  senderId?: string | null
+  direction: $Enums.Direction
+  side: $Enums.Side
+  kind?: $Enums.MsgKind
+  templateName?: string | null
+  language: $Enums.Lang
+  bodyEnc?: string | null
+  buttons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buttonActions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paramsEnc?: string | null
+  attachment?: string | null
+  class?: $Enums.MsgClass
+  status?: $Enums.MsgStatus
+  mock?: boolean
+  idempotencyKey?: string
+  attempts?: number
+  notBefore?: Date | string
+  expiresAt?: Date | string | null
+  waMessageId?: string | null
+  errorCode?: string | null
+  error?: string | null
+  pricingCategory?: string | null
+  billable?: boolean | null
+  doseEventId?: string | null
+  reminderGroupId?: string | null
+  createdAt?: Date | string
+  sentAt?: Date | string | null
+}
+
+export type MessageCreateOrConnectWithoutContactInput = {
+  where: Prisma.MessageWhereUniqueInput
+  create: Prisma.XOR<Prisma.MessageCreateWithoutContactInput, Prisma.MessageUncheckedCreateWithoutContactInput>
+}
+
+export type MessageCreateManyContactInputEnvelope = {
+  data: Prisma.MessageCreateManyContactInput | Prisma.MessageCreateManyContactInput[]
+  skipDuplicates?: boolean
+}
+
+export type MessageUpsertWithWhereUniqueWithoutContactInput = {
+  where: Prisma.MessageWhereUniqueInput
+  update: Prisma.XOR<Prisma.MessageUpdateWithoutContactInput, Prisma.MessageUncheckedUpdateWithoutContactInput>
+  create: Prisma.XOR<Prisma.MessageCreateWithoutContactInput, Prisma.MessageUncheckedCreateWithoutContactInput>
+}
+
+export type MessageUpdateWithWhereUniqueWithoutContactInput = {
+  where: Prisma.MessageWhereUniqueInput
+  data: Prisma.XOR<Prisma.MessageUpdateWithoutContactInput, Prisma.MessageUncheckedUpdateWithoutContactInput>
+}
+
+export type MessageUpdateManyWithWhereWithoutContactInput = {
+  where: Prisma.MessageScalarWhereInput
+  data: Prisma.XOR<Prisma.MessageUpdateManyMutationInput, Prisma.MessageUncheckedUpdateManyWithoutContactInput>
+}
+
+export type MessageCreateWithoutClinicPatientInput = {
+  id?: string
+  seq?: bigint | number
+  recipientPhoneEnc?: string | null
+  direction: $Enums.Direction
+  side: $Enums.Side
+  kind?: $Enums.MsgKind
+  templateName?: string | null
+  language: $Enums.Lang
+  bodyEnc?: string | null
+  buttons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buttonActions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paramsEnc?: string | null
+  attachment?: string | null
+  class?: $Enums.MsgClass
+  status?: $Enums.MsgStatus
+  mock?: boolean
+  idempotencyKey?: string
+  attempts?: number
+  notBefore?: Date | string
+  expiresAt?: Date | string | null
+  waMessageId?: string | null
+  errorCode?: string | null
+  error?: string | null
+  pricingCategory?: string | null
+  billable?: boolean | null
+  doseEventId?: string | null
+  reminderGroupId?: string | null
+  createdAt?: Date | string
+  sentAt?: Date | string | null
+  clinic?: Prisma.ClinicCreateNestedOneWithoutMessagesInput
+  contact?: Prisma.ContactCreateNestedOneWithoutMessagesInput
+  user?: Prisma.UserCreateNestedOneWithoutMessagesInput
+  sender?: Prisma.WhatsAppSenderCreateNestedOneWithoutMessagesInput
+}
+
+export type MessageUncheckedCreateWithoutClinicPatientInput = {
+  id?: string
+  seq?: bigint | number
+  clinicId?: string | null
+  contactId?: string | null
+  userId?: string | null
+  recipientPhoneEnc?: string | null
+  senderId?: string | null
+  direction: $Enums.Direction
+  side: $Enums.Side
+  kind?: $Enums.MsgKind
+  templateName?: string | null
+  language: $Enums.Lang
+  bodyEnc?: string | null
+  buttons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buttonActions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paramsEnc?: string | null
+  attachment?: string | null
+  class?: $Enums.MsgClass
+  status?: $Enums.MsgStatus
+  mock?: boolean
+  idempotencyKey?: string
+  attempts?: number
+  notBefore?: Date | string
+  expiresAt?: Date | string | null
+  waMessageId?: string | null
+  errorCode?: string | null
+  error?: string | null
+  pricingCategory?: string | null
+  billable?: boolean | null
+  doseEventId?: string | null
+  reminderGroupId?: string | null
+  createdAt?: Date | string
+  sentAt?: Date | string | null
+}
+
+export type MessageCreateOrConnectWithoutClinicPatientInput = {
+  where: Prisma.MessageWhereUniqueInput
+  create: Prisma.XOR<Prisma.MessageCreateWithoutClinicPatientInput, Prisma.MessageUncheckedCreateWithoutClinicPatientInput>
+}
+
+export type MessageCreateManyClinicPatientInputEnvelope = {
+  data: Prisma.MessageCreateManyClinicPatientInput | Prisma.MessageCreateManyClinicPatientInput[]
+  skipDuplicates?: boolean
+}
+
+export type MessageUpsertWithWhereUniqueWithoutClinicPatientInput = {
+  where: Prisma.MessageWhereUniqueInput
+  update: Prisma.XOR<Prisma.MessageUpdateWithoutClinicPatientInput, Prisma.MessageUncheckedUpdateWithoutClinicPatientInput>
+  create: Prisma.XOR<Prisma.MessageCreateWithoutClinicPatientInput, Prisma.MessageUncheckedCreateWithoutClinicPatientInput>
+}
+
+export type MessageUpdateWithWhereUniqueWithoutClinicPatientInput = {
+  where: Prisma.MessageWhereUniqueInput
+  data: Prisma.XOR<Prisma.MessageUpdateWithoutClinicPatientInput, Prisma.MessageUncheckedUpdateWithoutClinicPatientInput>
+}
+
+export type MessageUpdateManyWithWhereWithoutClinicPatientInput = {
+  where: Prisma.MessageScalarWhereInput
+  data: Prisma.XOR<Prisma.MessageUpdateManyMutationInput, Prisma.MessageUncheckedUpdateManyWithoutClinicPatientInput>
+}
+
+export type MessageCreateWithoutSenderInput = {
+  id?: string
+  seq?: bigint | number
+  recipientPhoneEnc?: string | null
+  direction: $Enums.Direction
+  side: $Enums.Side
+  kind?: $Enums.MsgKind
+  templateName?: string | null
+  language: $Enums.Lang
+  bodyEnc?: string | null
+  buttons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buttonActions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paramsEnc?: string | null
+  attachment?: string | null
+  class?: $Enums.MsgClass
+  status?: $Enums.MsgStatus
+  mock?: boolean
+  idempotencyKey?: string
+  attempts?: number
+  notBefore?: Date | string
+  expiresAt?: Date | string | null
+  waMessageId?: string | null
+  errorCode?: string | null
+  error?: string | null
+  pricingCategory?: string | null
+  billable?: boolean | null
+  doseEventId?: string | null
+  reminderGroupId?: string | null
+  createdAt?: Date | string
+  sentAt?: Date | string | null
+  clinic?: Prisma.ClinicCreateNestedOneWithoutMessagesInput
+  contact?: Prisma.ContactCreateNestedOneWithoutMessagesInput
+  user?: Prisma.UserCreateNestedOneWithoutMessagesInput
+  clinicPatient?: Prisma.ClinicPatientCreateNestedOneWithoutMessagesInput
+}
+
+export type MessageUncheckedCreateWithoutSenderInput = {
+  id?: string
+  seq?: bigint | number
+  clinicId?: string | null
+  contactId?: string | null
+  userId?: string | null
+  recipientPhoneEnc?: string | null
+  clinicPatientId?: string | null
+  direction: $Enums.Direction
+  side: $Enums.Side
+  kind?: $Enums.MsgKind
+  templateName?: string | null
+  language: $Enums.Lang
+  bodyEnc?: string | null
+  buttons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buttonActions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paramsEnc?: string | null
+  attachment?: string | null
+  class?: $Enums.MsgClass
+  status?: $Enums.MsgStatus
+  mock?: boolean
+  idempotencyKey?: string
+  attempts?: number
+  notBefore?: Date | string
+  expiresAt?: Date | string | null
+  waMessageId?: string | null
+  errorCode?: string | null
+  error?: string | null
+  pricingCategory?: string | null
+  billable?: boolean | null
+  doseEventId?: string | null
+  reminderGroupId?: string | null
+  createdAt?: Date | string
+  sentAt?: Date | string | null
+}
+
+export type MessageCreateOrConnectWithoutSenderInput = {
+  where: Prisma.MessageWhereUniqueInput
+  create: Prisma.XOR<Prisma.MessageCreateWithoutSenderInput, Prisma.MessageUncheckedCreateWithoutSenderInput>
+}
+
+export type MessageCreateManySenderInputEnvelope = {
+  data: Prisma.MessageCreateManySenderInput | Prisma.MessageCreateManySenderInput[]
+  skipDuplicates?: boolean
+}
+
+export type MessageUpsertWithWhereUniqueWithoutSenderInput = {
+  where: Prisma.MessageWhereUniqueInput
+  update: Prisma.XOR<Prisma.MessageUpdateWithoutSenderInput, Prisma.MessageUncheckedUpdateWithoutSenderInput>
+  create: Prisma.XOR<Prisma.MessageCreateWithoutSenderInput, Prisma.MessageUncheckedCreateWithoutSenderInput>
+}
+
+export type MessageUpdateWithWhereUniqueWithoutSenderInput = {
+  where: Prisma.MessageWhereUniqueInput
+  data: Prisma.XOR<Prisma.MessageUpdateWithoutSenderInput, Prisma.MessageUncheckedUpdateWithoutSenderInput>
+}
+
+export type MessageUpdateManyWithWhereWithoutSenderInput = {
+  where: Prisma.MessageScalarWhereInput
+  data: Prisma.XOR<Prisma.MessageUpdateManyMutationInput, Prisma.MessageUncheckedUpdateManyWithoutSenderInput>
+}
+
+export type MessageCreateManyClinicInput = {
+  id?: string
+  seq?: bigint | number
+  contactId?: string | null
+  userId?: string | null
+  recipientPhoneEnc?: string | null
+  clinicPatientId?: string | null
+  senderId?: string | null
+  direction: $Enums.Direction
+  side: $Enums.Side
+  kind?: $Enums.MsgKind
+  templateName?: string | null
+  language: $Enums.Lang
+  bodyEnc?: string | null
+  buttons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buttonActions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paramsEnc?: string | null
+  attachment?: string | null
+  class?: $Enums.MsgClass
+  status?: $Enums.MsgStatus
+  mock?: boolean
+  idempotencyKey?: string
+  attempts?: number
+  notBefore?: Date | string
+  expiresAt?: Date | string | null
+  waMessageId?: string | null
+  errorCode?: string | null
+  error?: string | null
+  pricingCategory?: string | null
+  billable?: boolean | null
+  doseEventId?: string | null
+  reminderGroupId?: string | null
+  createdAt?: Date | string
+  sentAt?: Date | string | null
+}
+
+export type MessageUpdateWithoutClinicInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seq?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  recipientPhoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  direction?: Prisma.EnumDirectionFieldUpdateOperationsInput | $Enums.Direction
+  side?: Prisma.EnumSideFieldUpdateOperationsInput | $Enums.Side
+  kind?: Prisma.EnumMsgKindFieldUpdateOperationsInput | $Enums.MsgKind
+  templateName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  language?: Prisma.EnumLangFieldUpdateOperationsInput | $Enums.Lang
+  bodyEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  buttons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buttonActions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paramsEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  class?: Prisma.EnumMsgClassFieldUpdateOperationsInput | $Enums.MsgClass
+  status?: Prisma.EnumMsgStatusFieldUpdateOperationsInput | $Enums.MsgStatus
+  mock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
+  notBefore?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   waMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  errorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  sentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pricingCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billable?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  doseEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contact?: Prisma.ContactUpdateOneWithoutMessagesNestedInput
+  user?: Prisma.UserUpdateOneWithoutMessagesNestedInput
+  clinicPatient?: Prisma.ClinicPatientUpdateOneWithoutMessagesNestedInput
+  sender?: Prisma.WhatsAppSenderUpdateOneWithoutMessagesNestedInput
+}
+
+export type MessageUncheckedUpdateWithoutClinicInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seq?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  contactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recipientPhoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clinicPatientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  senderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  direction?: Prisma.EnumDirectionFieldUpdateOperationsInput | $Enums.Direction
+  side?: Prisma.EnumSideFieldUpdateOperationsInput | $Enums.Side
+  kind?: Prisma.EnumMsgKindFieldUpdateOperationsInput | $Enums.MsgKind
+  templateName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  language?: Prisma.EnumLangFieldUpdateOperationsInput | $Enums.Lang
+  bodyEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  buttons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buttonActions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paramsEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  class?: Prisma.EnumMsgClassFieldUpdateOperationsInput | $Enums.MsgClass
+  status?: Prisma.EnumMsgStatusFieldUpdateOperationsInput | $Enums.MsgStatus
+  mock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
+  notBefore?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  errorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pricingCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billable?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  doseEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
+export type MessageUncheckedUpdateManyWithoutClinicInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seq?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  contactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recipientPhoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clinicPatientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  senderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  direction?: Prisma.EnumDirectionFieldUpdateOperationsInput | $Enums.Direction
+  side?: Prisma.EnumSideFieldUpdateOperationsInput | $Enums.Side
+  kind?: Prisma.EnumMsgKindFieldUpdateOperationsInput | $Enums.MsgKind
+  templateName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  language?: Prisma.EnumLangFieldUpdateOperationsInput | $Enums.Lang
+  bodyEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  buttons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buttonActions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paramsEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  class?: Prisma.EnumMsgClassFieldUpdateOperationsInput | $Enums.MsgClass
+  status?: Prisma.EnumMsgStatusFieldUpdateOperationsInput | $Enums.MsgStatus
+  mock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
+  notBefore?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  errorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pricingCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billable?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  doseEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
+export type MessageCreateManyUserInput = {
+  id?: string
+  seq?: bigint | number
+  clinicId?: string | null
+  contactId?: string | null
+  recipientPhoneEnc?: string | null
+  clinicPatientId?: string | null
+  senderId?: string | null
+  direction: $Enums.Direction
+  side: $Enums.Side
+  kind?: $Enums.MsgKind
+  templateName?: string | null
+  language: $Enums.Lang
+  bodyEnc?: string | null
+  buttons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buttonActions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paramsEnc?: string | null
+  attachment?: string | null
+  class?: $Enums.MsgClass
+  status?: $Enums.MsgStatus
+  mock?: boolean
+  idempotencyKey?: string
+  attempts?: number
+  notBefore?: Date | string
+  expiresAt?: Date | string | null
+  waMessageId?: string | null
+  errorCode?: string | null
+  error?: string | null
+  pricingCategory?: string | null
+  billable?: boolean | null
+  doseEventId?: string | null
+  reminderGroupId?: string | null
+  createdAt?: Date | string
+  sentAt?: Date | string | null
+}
+
+export type MessageUpdateWithoutUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seq?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  recipientPhoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  direction?: Prisma.EnumDirectionFieldUpdateOperationsInput | $Enums.Direction
+  side?: Prisma.EnumSideFieldUpdateOperationsInput | $Enums.Side
+  kind?: Prisma.EnumMsgKindFieldUpdateOperationsInput | $Enums.MsgKind
+  templateName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  language?: Prisma.EnumLangFieldUpdateOperationsInput | $Enums.Lang
+  bodyEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  buttons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buttonActions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paramsEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  class?: Prisma.EnumMsgClassFieldUpdateOperationsInput | $Enums.MsgClass
+  status?: Prisma.EnumMsgStatusFieldUpdateOperationsInput | $Enums.MsgStatus
+  mock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
+  notBefore?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  errorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pricingCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billable?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  doseEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  clinic?: Prisma.ClinicUpdateOneWithoutMessagesNestedInput
+  contact?: Prisma.ContactUpdateOneWithoutMessagesNestedInput
+  clinicPatient?: Prisma.ClinicPatientUpdateOneWithoutMessagesNestedInput
+  sender?: Prisma.WhatsAppSenderUpdateOneWithoutMessagesNestedInput
+}
+
+export type MessageUncheckedUpdateWithoutUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seq?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  clinicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recipientPhoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clinicPatientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  senderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  direction?: Prisma.EnumDirectionFieldUpdateOperationsInput | $Enums.Direction
+  side?: Prisma.EnumSideFieldUpdateOperationsInput | $Enums.Side
+  kind?: Prisma.EnumMsgKindFieldUpdateOperationsInput | $Enums.MsgKind
+  templateName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  language?: Prisma.EnumLangFieldUpdateOperationsInput | $Enums.Lang
+  bodyEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  buttons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buttonActions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paramsEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  class?: Prisma.EnumMsgClassFieldUpdateOperationsInput | $Enums.MsgClass
+  status?: Prisma.EnumMsgStatusFieldUpdateOperationsInput | $Enums.MsgStatus
+  mock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
+  notBefore?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  errorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pricingCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billable?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  doseEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
+export type MessageUncheckedUpdateManyWithoutUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seq?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  clinicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recipientPhoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clinicPatientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  senderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  direction?: Prisma.EnumDirectionFieldUpdateOperationsInput | $Enums.Direction
+  side?: Prisma.EnumSideFieldUpdateOperationsInput | $Enums.Side
+  kind?: Prisma.EnumMsgKindFieldUpdateOperationsInput | $Enums.MsgKind
+  templateName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  language?: Prisma.EnumLangFieldUpdateOperationsInput | $Enums.Lang
+  bodyEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  buttons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buttonActions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paramsEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  class?: Prisma.EnumMsgClassFieldUpdateOperationsInput | $Enums.MsgClass
+  status?: Prisma.EnumMsgStatusFieldUpdateOperationsInput | $Enums.MsgStatus
+  mock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
+  notBefore?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  errorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pricingCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billable?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  doseEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
+export type MessageCreateManyContactInput = {
+  id?: string
+  seq?: bigint | number
+  clinicId?: string | null
+  userId?: string | null
+  recipientPhoneEnc?: string | null
+  clinicPatientId?: string | null
+  senderId?: string | null
+  direction: $Enums.Direction
+  side: $Enums.Side
+  kind?: $Enums.MsgKind
+  templateName?: string | null
+  language: $Enums.Lang
+  bodyEnc?: string | null
+  buttons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buttonActions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paramsEnc?: string | null
+  attachment?: string | null
+  class?: $Enums.MsgClass
+  status?: $Enums.MsgStatus
+  mock?: boolean
+  idempotencyKey?: string
+  attempts?: number
+  notBefore?: Date | string
+  expiresAt?: Date | string | null
+  waMessageId?: string | null
+  errorCode?: string | null
+  error?: string | null
+  pricingCategory?: string | null
+  billable?: boolean | null
+  doseEventId?: string | null
+  reminderGroupId?: string | null
+  createdAt?: Date | string
+  sentAt?: Date | string | null
+}
+
+export type MessageUpdateWithoutContactInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seq?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  recipientPhoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  direction?: Prisma.EnumDirectionFieldUpdateOperationsInput | $Enums.Direction
+  side?: Prisma.EnumSideFieldUpdateOperationsInput | $Enums.Side
+  kind?: Prisma.EnumMsgKindFieldUpdateOperationsInput | $Enums.MsgKind
+  templateName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  language?: Prisma.EnumLangFieldUpdateOperationsInput | $Enums.Lang
+  bodyEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  buttons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buttonActions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paramsEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  class?: Prisma.EnumMsgClassFieldUpdateOperationsInput | $Enums.MsgClass
+  status?: Prisma.EnumMsgStatusFieldUpdateOperationsInput | $Enums.MsgStatus
+  mock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
+  notBefore?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  errorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pricingCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billable?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  doseEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  clinic?: Prisma.ClinicUpdateOneWithoutMessagesNestedInput
+  user?: Prisma.UserUpdateOneWithoutMessagesNestedInput
+  clinicPatient?: Prisma.ClinicPatientUpdateOneWithoutMessagesNestedInput
+  sender?: Prisma.WhatsAppSenderUpdateOneWithoutMessagesNestedInput
+}
+
+export type MessageUncheckedUpdateWithoutContactInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seq?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  clinicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recipientPhoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clinicPatientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  senderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  direction?: Prisma.EnumDirectionFieldUpdateOperationsInput | $Enums.Direction
+  side?: Prisma.EnumSideFieldUpdateOperationsInput | $Enums.Side
+  kind?: Prisma.EnumMsgKindFieldUpdateOperationsInput | $Enums.MsgKind
+  templateName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  language?: Prisma.EnumLangFieldUpdateOperationsInput | $Enums.Lang
+  bodyEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  buttons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buttonActions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paramsEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  class?: Prisma.EnumMsgClassFieldUpdateOperationsInput | $Enums.MsgClass
+  status?: Prisma.EnumMsgStatusFieldUpdateOperationsInput | $Enums.MsgStatus
+  mock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
+  notBefore?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  errorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pricingCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billable?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  doseEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
+export type MessageUncheckedUpdateManyWithoutContactInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seq?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  clinicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recipientPhoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clinicPatientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  senderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  direction?: Prisma.EnumDirectionFieldUpdateOperationsInput | $Enums.Direction
+  side?: Prisma.EnumSideFieldUpdateOperationsInput | $Enums.Side
+  kind?: Prisma.EnumMsgKindFieldUpdateOperationsInput | $Enums.MsgKind
+  templateName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  language?: Prisma.EnumLangFieldUpdateOperationsInput | $Enums.Lang
+  bodyEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  buttons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buttonActions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paramsEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  class?: Prisma.EnumMsgClassFieldUpdateOperationsInput | $Enums.MsgClass
+  status?: Prisma.EnumMsgStatusFieldUpdateOperationsInput | $Enums.MsgStatus
+  mock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
+  notBefore?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  errorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pricingCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billable?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  doseEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
+export type MessageCreateManyClinicPatientInput = {
+  id?: string
+  seq?: bigint | number
+  clinicId?: string | null
+  contactId?: string | null
+  userId?: string | null
+  recipientPhoneEnc?: string | null
+  senderId?: string | null
+  direction: $Enums.Direction
+  side: $Enums.Side
+  kind?: $Enums.MsgKind
+  templateName?: string | null
+  language: $Enums.Lang
+  bodyEnc?: string | null
+  buttons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buttonActions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paramsEnc?: string | null
+  attachment?: string | null
+  class?: $Enums.MsgClass
+  status?: $Enums.MsgStatus
+  mock?: boolean
+  idempotencyKey?: string
+  attempts?: number
+  notBefore?: Date | string
+  expiresAt?: Date | string | null
+  waMessageId?: string | null
+  errorCode?: string | null
+  error?: string | null
+  pricingCategory?: string | null
+  billable?: boolean | null
+  doseEventId?: string | null
+  reminderGroupId?: string | null
+  createdAt?: Date | string
+  sentAt?: Date | string | null
+}
+
+export type MessageUpdateWithoutClinicPatientInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seq?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  recipientPhoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  direction?: Prisma.EnumDirectionFieldUpdateOperationsInput | $Enums.Direction
+  side?: Prisma.EnumSideFieldUpdateOperationsInput | $Enums.Side
+  kind?: Prisma.EnumMsgKindFieldUpdateOperationsInput | $Enums.MsgKind
+  templateName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  language?: Prisma.EnumLangFieldUpdateOperationsInput | $Enums.Lang
+  bodyEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  buttons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buttonActions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paramsEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  class?: Prisma.EnumMsgClassFieldUpdateOperationsInput | $Enums.MsgClass
+  status?: Prisma.EnumMsgStatusFieldUpdateOperationsInput | $Enums.MsgStatus
+  mock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
+  notBefore?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  errorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pricingCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billable?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  doseEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  clinic?: Prisma.ClinicUpdateOneWithoutMessagesNestedInput
+  contact?: Prisma.ContactUpdateOneWithoutMessagesNestedInput
+  user?: Prisma.UserUpdateOneWithoutMessagesNestedInput
+  sender?: Prisma.WhatsAppSenderUpdateOneWithoutMessagesNestedInput
+}
+
+export type MessageUncheckedUpdateWithoutClinicPatientInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seq?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  clinicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recipientPhoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  senderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  direction?: Prisma.EnumDirectionFieldUpdateOperationsInput | $Enums.Direction
+  side?: Prisma.EnumSideFieldUpdateOperationsInput | $Enums.Side
+  kind?: Prisma.EnumMsgKindFieldUpdateOperationsInput | $Enums.MsgKind
+  templateName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  language?: Prisma.EnumLangFieldUpdateOperationsInput | $Enums.Lang
+  bodyEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  buttons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buttonActions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paramsEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  class?: Prisma.EnumMsgClassFieldUpdateOperationsInput | $Enums.MsgClass
+  status?: Prisma.EnumMsgStatusFieldUpdateOperationsInput | $Enums.MsgStatus
+  mock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
+  notBefore?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  errorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pricingCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billable?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  doseEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
+export type MessageUncheckedUpdateManyWithoutClinicPatientInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seq?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  clinicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recipientPhoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  senderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  direction?: Prisma.EnumDirectionFieldUpdateOperationsInput | $Enums.Direction
+  side?: Prisma.EnumSideFieldUpdateOperationsInput | $Enums.Side
+  kind?: Prisma.EnumMsgKindFieldUpdateOperationsInput | $Enums.MsgKind
+  templateName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  language?: Prisma.EnumLangFieldUpdateOperationsInput | $Enums.Lang
+  bodyEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  buttons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buttonActions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paramsEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  class?: Prisma.EnumMsgClassFieldUpdateOperationsInput | $Enums.MsgClass
+  status?: Prisma.EnumMsgStatusFieldUpdateOperationsInput | $Enums.MsgStatus
+  mock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
+  notBefore?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  errorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pricingCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billable?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  doseEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
+export type MessageCreateManySenderInput = {
+  id?: string
+  seq?: bigint | number
+  clinicId?: string | null
+  contactId?: string | null
+  userId?: string | null
+  recipientPhoneEnc?: string | null
+  clinicPatientId?: string | null
+  direction: $Enums.Direction
+  side: $Enums.Side
+  kind?: $Enums.MsgKind
+  templateName?: string | null
+  language: $Enums.Lang
+  bodyEnc?: string | null
+  buttons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buttonActions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paramsEnc?: string | null
+  attachment?: string | null
+  class?: $Enums.MsgClass
+  status?: $Enums.MsgStatus
+  mock?: boolean
+  idempotencyKey?: string
+  attempts?: number
+  notBefore?: Date | string
+  expiresAt?: Date | string | null
+  waMessageId?: string | null
+  errorCode?: string | null
+  error?: string | null
+  pricingCategory?: string | null
+  billable?: boolean | null
+  doseEventId?: string | null
+  reminderGroupId?: string | null
+  createdAt?: Date | string
+  sentAt?: Date | string | null
+}
+
+export type MessageUpdateWithoutSenderInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seq?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  recipientPhoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  direction?: Prisma.EnumDirectionFieldUpdateOperationsInput | $Enums.Direction
+  side?: Prisma.EnumSideFieldUpdateOperationsInput | $Enums.Side
+  kind?: Prisma.EnumMsgKindFieldUpdateOperationsInput | $Enums.MsgKind
+  templateName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  language?: Prisma.EnumLangFieldUpdateOperationsInput | $Enums.Lang
+  bodyEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  buttons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buttonActions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paramsEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  class?: Prisma.EnumMsgClassFieldUpdateOperationsInput | $Enums.MsgClass
+  status?: Prisma.EnumMsgStatusFieldUpdateOperationsInput | $Enums.MsgStatus
+  mock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
+  notBefore?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  errorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pricingCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billable?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  doseEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  clinic?: Prisma.ClinicUpdateOneWithoutMessagesNestedInput
+  contact?: Prisma.ContactUpdateOneWithoutMessagesNestedInput
+  user?: Prisma.UserUpdateOneWithoutMessagesNestedInput
+  clinicPatient?: Prisma.ClinicPatientUpdateOneWithoutMessagesNestedInput
+}
+
+export type MessageUncheckedUpdateWithoutSenderInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seq?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  clinicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recipientPhoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clinicPatientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  direction?: Prisma.EnumDirectionFieldUpdateOperationsInput | $Enums.Direction
+  side?: Prisma.EnumSideFieldUpdateOperationsInput | $Enums.Side
+  kind?: Prisma.EnumMsgKindFieldUpdateOperationsInput | $Enums.MsgKind
+  templateName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  language?: Prisma.EnumLangFieldUpdateOperationsInput | $Enums.Lang
+  bodyEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  buttons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buttonActions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paramsEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  class?: Prisma.EnumMsgClassFieldUpdateOperationsInput | $Enums.MsgClass
+  status?: Prisma.EnumMsgStatusFieldUpdateOperationsInput | $Enums.MsgStatus
+  mock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
+  notBefore?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  errorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pricingCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billable?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  doseEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
+export type MessageUncheckedUpdateManyWithoutSenderInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seq?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  clinicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recipientPhoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clinicPatientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  direction?: Prisma.EnumDirectionFieldUpdateOperationsInput | $Enums.Direction
+  side?: Prisma.EnumSideFieldUpdateOperationsInput | $Enums.Side
+  kind?: Prisma.EnumMsgKindFieldUpdateOperationsInput | $Enums.MsgKind
+  templateName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  language?: Prisma.EnumLangFieldUpdateOperationsInput | $Enums.Lang
+  bodyEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  buttons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buttonActions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paramsEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  class?: Prisma.EnumMsgClassFieldUpdateOperationsInput | $Enums.MsgClass
+  status?: Prisma.EnumMsgStatusFieldUpdateOperationsInput | $Enums.MsgStatus
+  mock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
+  notBefore?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  errorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pricingCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billable?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  doseEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 
 
 export type MessageSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  patientId?: boolean
-  to?: boolean
+  seq?: boolean
+  clinicId?: boolean
+  contactId?: boolean
+  userId?: boolean
+  recipientPhoneEnc?: boolean
+  clinicPatientId?: boolean
+  senderId?: boolean
   direction?: boolean
+  side?: boolean
+  kind?: boolean
+  templateName?: boolean
   language?: boolean
-  text?: boolean
-  textEncrypted?: boolean
-  audio?: boolean
+  bodyEnc?: boolean
   buttons?: boolean
   buttonActions?: boolean
-  doseEventId?: boolean
+  paramsEnc?: boolean
+  attachment?: boolean
+  class?: boolean
   status?: boolean
+  mock?: boolean
+  idempotencyKey?: boolean
+  attempts?: boolean
+  notBefore?: boolean
+  expiresAt?: boolean
   waMessageId?: boolean
+  errorCode?: boolean
   error?: boolean
+  pricingCategory?: boolean
+  billable?: boolean
+  doseEventId?: boolean
+  reminderGroupId?: boolean
+  createdAt?: boolean
   sentAt?: boolean
-  patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
+  clinic?: boolean | Prisma.Message$clinicArgs<ExtArgs>
+  contact?: boolean | Prisma.Message$contactArgs<ExtArgs>
+  user?: boolean | Prisma.Message$userArgs<ExtArgs>
+  clinicPatient?: boolean | Prisma.Message$clinicPatientArgs<ExtArgs>
+  sender?: boolean | Prisma.Message$senderArgs<ExtArgs>
 }, ExtArgs["result"]["message"]>
 
 export type MessageSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  patientId?: boolean
-  to?: boolean
+  seq?: boolean
+  clinicId?: boolean
+  contactId?: boolean
+  userId?: boolean
+  recipientPhoneEnc?: boolean
+  clinicPatientId?: boolean
+  senderId?: boolean
   direction?: boolean
+  side?: boolean
+  kind?: boolean
+  templateName?: boolean
   language?: boolean
-  text?: boolean
-  textEncrypted?: boolean
-  audio?: boolean
+  bodyEnc?: boolean
   buttons?: boolean
   buttonActions?: boolean
-  doseEventId?: boolean
+  paramsEnc?: boolean
+  attachment?: boolean
+  class?: boolean
   status?: boolean
+  mock?: boolean
+  idempotencyKey?: boolean
+  attempts?: boolean
+  notBefore?: boolean
+  expiresAt?: boolean
   waMessageId?: boolean
+  errorCode?: boolean
   error?: boolean
+  pricingCategory?: boolean
+  billable?: boolean
+  doseEventId?: boolean
+  reminderGroupId?: boolean
+  createdAt?: boolean
   sentAt?: boolean
-  patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
+  clinic?: boolean | Prisma.Message$clinicArgs<ExtArgs>
+  contact?: boolean | Prisma.Message$contactArgs<ExtArgs>
+  user?: boolean | Prisma.Message$userArgs<ExtArgs>
+  clinicPatient?: boolean | Prisma.Message$clinicPatientArgs<ExtArgs>
+  sender?: boolean | Prisma.Message$senderArgs<ExtArgs>
 }, ExtArgs["result"]["message"]>
 
 export type MessageSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  patientId?: boolean
-  to?: boolean
+  seq?: boolean
+  clinicId?: boolean
+  contactId?: boolean
+  userId?: boolean
+  recipientPhoneEnc?: boolean
+  clinicPatientId?: boolean
+  senderId?: boolean
   direction?: boolean
+  side?: boolean
+  kind?: boolean
+  templateName?: boolean
   language?: boolean
-  text?: boolean
-  textEncrypted?: boolean
-  audio?: boolean
+  bodyEnc?: boolean
   buttons?: boolean
   buttonActions?: boolean
-  doseEventId?: boolean
+  paramsEnc?: boolean
+  attachment?: boolean
+  class?: boolean
   status?: boolean
+  mock?: boolean
+  idempotencyKey?: boolean
+  attempts?: boolean
+  notBefore?: boolean
+  expiresAt?: boolean
   waMessageId?: boolean
+  errorCode?: boolean
   error?: boolean
+  pricingCategory?: boolean
+  billable?: boolean
+  doseEventId?: boolean
+  reminderGroupId?: boolean
+  createdAt?: boolean
   sentAt?: boolean
-  patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
+  clinic?: boolean | Prisma.Message$clinicArgs<ExtArgs>
+  contact?: boolean | Prisma.Message$contactArgs<ExtArgs>
+  user?: boolean | Prisma.Message$userArgs<ExtArgs>
+  clinicPatient?: boolean | Prisma.Message$clinicPatientArgs<ExtArgs>
+  sender?: boolean | Prisma.Message$senderArgs<ExtArgs>
 }, ExtArgs["result"]["message"]>
 
 export type MessageSelectScalar = {
   id?: boolean
-  patientId?: boolean
-  to?: boolean
+  seq?: boolean
+  clinicId?: boolean
+  contactId?: boolean
+  userId?: boolean
+  recipientPhoneEnc?: boolean
+  clinicPatientId?: boolean
+  senderId?: boolean
   direction?: boolean
+  side?: boolean
+  kind?: boolean
+  templateName?: boolean
   language?: boolean
-  text?: boolean
-  textEncrypted?: boolean
-  audio?: boolean
+  bodyEnc?: boolean
   buttons?: boolean
   buttonActions?: boolean
-  doseEventId?: boolean
+  paramsEnc?: boolean
+  attachment?: boolean
+  class?: boolean
   status?: boolean
+  mock?: boolean
+  idempotencyKey?: boolean
+  attempts?: boolean
+  notBefore?: boolean
+  expiresAt?: boolean
   waMessageId?: boolean
+  errorCode?: boolean
   error?: boolean
+  pricingCategory?: boolean
+  billable?: boolean
+  doseEventId?: boolean
+  reminderGroupId?: boolean
+  createdAt?: boolean
   sentAt?: boolean
 }
 
-export type MessageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "patientId" | "to" | "direction" | "language" | "text" | "textEncrypted" | "audio" | "buttons" | "buttonActions" | "doseEventId" | "status" | "waMessageId" | "error" | "sentAt", ExtArgs["result"]["message"]>
+export type MessageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "seq" | "clinicId" | "contactId" | "userId" | "recipientPhoneEnc" | "clinicPatientId" | "senderId" | "direction" | "side" | "kind" | "templateName" | "language" | "bodyEnc" | "buttons" | "buttonActions" | "paramsEnc" | "attachment" | "class" | "status" | "mock" | "idempotencyKey" | "attempts" | "notBefore" | "expiresAt" | "waMessageId" | "errorCode" | "error" | "pricingCategory" | "billable" | "doseEventId" | "reminderGroupId" | "createdAt" | "sentAt", ExtArgs["result"]["message"]>
 export type MessageInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
+  clinic?: boolean | Prisma.Message$clinicArgs<ExtArgs>
+  contact?: boolean | Prisma.Message$contactArgs<ExtArgs>
+  user?: boolean | Prisma.Message$userArgs<ExtArgs>
+  clinicPatient?: boolean | Prisma.Message$clinicPatientArgs<ExtArgs>
+  sender?: boolean | Prisma.Message$senderArgs<ExtArgs>
 }
 export type MessageIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
+  clinic?: boolean | Prisma.Message$clinicArgs<ExtArgs>
+  contact?: boolean | Prisma.Message$contactArgs<ExtArgs>
+  user?: boolean | Prisma.Message$userArgs<ExtArgs>
+  clinicPatient?: boolean | Prisma.Message$clinicPatientArgs<ExtArgs>
+  sender?: boolean | Prisma.Message$senderArgs<ExtArgs>
 }
 export type MessageIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
+  clinic?: boolean | Prisma.Message$clinicArgs<ExtArgs>
+  contact?: boolean | Prisma.Message$contactArgs<ExtArgs>
+  user?: boolean | Prisma.Message$userArgs<ExtArgs>
+  clinicPatient?: boolean | Prisma.Message$clinicPatientArgs<ExtArgs>
+  sender?: boolean | Prisma.Message$senderArgs<ExtArgs>
 }
 
 export type $MessagePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Message"
   objects: {
-    patient: Prisma.$PatientPayload<ExtArgs>
+    clinic: Prisma.$ClinicPayload<ExtArgs> | null
+    contact: Prisma.$ContactPayload<ExtArgs> | null
+    user: Prisma.$UserPayload<ExtArgs> | null
+    clinicPatient: Prisma.$ClinicPatientPayload<ExtArgs> | null
+    sender: Prisma.$WhatsAppSenderPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    patientId: string
     /**
-     * patient | partner
+     * Strict arrival order for a thread (timestamps can tie).
      */
-    to: string
+    seq: bigint
+    clinicId: string | null
     /**
-     * out = from Rem, in = reply from the patient/partner
+     * Exactly one of contactId (patient or partner), userId (a doctor or front-desk user: doctor_alert, OTP to a member)
+     * or recipientPhoneEnc (a number with no row, e.g. the away delegate) is set. A CHECK in the migration enforces it.
      */
-    direction: string
-    language: string
+    contactId: string | null
+    userId: string | null
+    recipientPhoneEnc: string | null
+    clinicPatientId: string | null
+    senderId: string | null
+    direction: $Enums.Direction
     /**
-     * Encrypted for inbound messages (may contain symptoms).
+     * Which side of the conversation the other party is: the patient, the partner or the doctor.
      */
-    text: string
-    textEncrypted: boolean
-    audio: boolean
+    side: $Enums.Side
+    kind: $Enums.MsgKind
+    templateName: string | null
+    language: $Enums.Lang
+    /**
+     * Null once the 90-day outbound-text retention job has run.
+     */
+    bodyEnc: string | null
+    /**
+     * Button titles shown, and the ids behind them (same order).
+     */
     buttons: runtime.JsonValue | null
     buttonActions: runtime.JsonValue | null
-    doseEventId: string | null
     /**
-     * queued | sent | delivered | read | failed | mock
+     * Ciphertext: the template parameters (JSON array) for sending outside the 24-hour window.
      */
-    status: string
+    paramsEnc: string | null
+    /**
+     * What the worker builds when it sends: voice (text-to-speech of bodyEnc), records_pdf, list (menu or picker).
+     */
+    attachment: string | null
+    class: $Enums.MsgClass
+    status: $Enums.MsgStatus
+    /**
+     * True when WhatsApp was in mock mode: stored as sent, but nothing left the server.
+     */
+    mock: boolean
+    /**
+     * Deduplicates retries: group:<id>:r<n>, dose:<id>:r<n>, ...
+     */
+    idempotencyKey: string
+    attempts: number
+    notBefore: Date
+    /**
+     * Dose reminders expire rather than arriving very late.
+     */
+    expiresAt: Date | null
     waMessageId: string | null
+    errorCode: string | null
     error: string | null
-    sentAt: Date
+    /**
+     * From the status webhook; feeds UsageRecord.
+     */
+    pricingCategory: string | null
+    billable: boolean | null
+    doseEventId: string | null
+    reminderGroupId: string | null
+    createdAt: Date
+    sentAt: Date | null
   }, ExtArgs["result"]["message"]>
   composites: {}
 }
@@ -1230,7 +3153,11 @@ readonly fields: MessageFieldRefs;
  */
 export interface Prisma__MessageClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  patient<T extends Prisma.PatientDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PatientDefaultArgs<ExtArgs>>): Prisma.Prisma__PatientClient<runtime.Types.Result.GetResult<Prisma.$PatientPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  clinic<T extends Prisma.Message$clinicArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Message$clinicArgs<ExtArgs>>): Prisma.Prisma__ClinicClient<runtime.Types.Result.GetResult<Prisma.$ClinicPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  contact<T extends Prisma.Message$contactArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Message$contactArgs<ExtArgs>>): Prisma.Prisma__ContactClient<runtime.Types.Result.GetResult<Prisma.$ContactPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  user<T extends Prisma.Message$userArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Message$userArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  clinicPatient<T extends Prisma.Message$clinicPatientArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Message$clinicPatientArgs<ExtArgs>>): Prisma.Prisma__ClinicPatientClient<runtime.Types.Result.GetResult<Prisma.$ClinicPatientPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  sender<T extends Prisma.Message$senderArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Message$senderArgs<ExtArgs>>): Prisma.Prisma__WhatsAppSenderClient<runtime.Types.Result.GetResult<Prisma.$WhatsAppSenderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1261,19 +3188,38 @@ export interface Prisma__MessageClient<T, Null = never, ExtArgs extends runtime.
  */
 export interface MessageFieldRefs {
   readonly id: Prisma.FieldRef<"Message", 'String'>
-  readonly patientId: Prisma.FieldRef<"Message", 'String'>
-  readonly to: Prisma.FieldRef<"Message", 'String'>
-  readonly direction: Prisma.FieldRef<"Message", 'String'>
-  readonly language: Prisma.FieldRef<"Message", 'String'>
-  readonly text: Prisma.FieldRef<"Message", 'String'>
-  readonly textEncrypted: Prisma.FieldRef<"Message", 'Boolean'>
-  readonly audio: Prisma.FieldRef<"Message", 'Boolean'>
+  readonly seq: Prisma.FieldRef<"Message", 'BigInt'>
+  readonly clinicId: Prisma.FieldRef<"Message", 'String'>
+  readonly contactId: Prisma.FieldRef<"Message", 'String'>
+  readonly userId: Prisma.FieldRef<"Message", 'String'>
+  readonly recipientPhoneEnc: Prisma.FieldRef<"Message", 'String'>
+  readonly clinicPatientId: Prisma.FieldRef<"Message", 'String'>
+  readonly senderId: Prisma.FieldRef<"Message", 'String'>
+  readonly direction: Prisma.FieldRef<"Message", 'Direction'>
+  readonly side: Prisma.FieldRef<"Message", 'Side'>
+  readonly kind: Prisma.FieldRef<"Message", 'MsgKind'>
+  readonly templateName: Prisma.FieldRef<"Message", 'String'>
+  readonly language: Prisma.FieldRef<"Message", 'Lang'>
+  readonly bodyEnc: Prisma.FieldRef<"Message", 'String'>
   readonly buttons: Prisma.FieldRef<"Message", 'Json'>
   readonly buttonActions: Prisma.FieldRef<"Message", 'Json'>
-  readonly doseEventId: Prisma.FieldRef<"Message", 'String'>
-  readonly status: Prisma.FieldRef<"Message", 'String'>
+  readonly paramsEnc: Prisma.FieldRef<"Message", 'String'>
+  readonly attachment: Prisma.FieldRef<"Message", 'String'>
+  readonly class: Prisma.FieldRef<"Message", 'MsgClass'>
+  readonly status: Prisma.FieldRef<"Message", 'MsgStatus'>
+  readonly mock: Prisma.FieldRef<"Message", 'Boolean'>
+  readonly idempotencyKey: Prisma.FieldRef<"Message", 'String'>
+  readonly attempts: Prisma.FieldRef<"Message", 'Int'>
+  readonly notBefore: Prisma.FieldRef<"Message", 'DateTime'>
+  readonly expiresAt: Prisma.FieldRef<"Message", 'DateTime'>
   readonly waMessageId: Prisma.FieldRef<"Message", 'String'>
+  readonly errorCode: Prisma.FieldRef<"Message", 'String'>
   readonly error: Prisma.FieldRef<"Message", 'String'>
+  readonly pricingCategory: Prisma.FieldRef<"Message", 'String'>
+  readonly billable: Prisma.FieldRef<"Message", 'Boolean'>
+  readonly doseEventId: Prisma.FieldRef<"Message", 'String'>
+  readonly reminderGroupId: Prisma.FieldRef<"Message", 'String'>
+  readonly createdAt: Prisma.FieldRef<"Message", 'DateTime'>
   readonly sentAt: Prisma.FieldRef<"Message", 'DateTime'>
 }
     
@@ -1509,6 +3455,7 @@ export type MessageCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * The data used to create many Messages.
    */
   data: Prisma.MessageCreateManyInput | Prisma.MessageCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -1527,6 +3474,7 @@ export type MessageCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensi
    * The data used to create many Messages.
    */
   data: Prisma.MessageCreateManyInput | Prisma.MessageCreateManyInput[]
+  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */
@@ -1671,6 +3619,101 @@ export type MessageDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Limit how many Messages to delete.
    */
   limit?: number
+}
+
+/**
+ * Message.clinic
+ */
+export type Message$clinicArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Clinic
+   */
+  select?: Prisma.ClinicSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Clinic
+   */
+  omit?: Prisma.ClinicOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ClinicInclude<ExtArgs> | null
+  where?: Prisma.ClinicWhereInput
+}
+
+/**
+ * Message.contact
+ */
+export type Message$contactArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Contact
+   */
+  select?: Prisma.ContactSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Contact
+   */
+  omit?: Prisma.ContactOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ContactInclude<ExtArgs> | null
+  where?: Prisma.ContactWhereInput
+}
+
+/**
+ * Message.user
+ */
+export type Message$userArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+}
+
+/**
+ * Message.clinicPatient
+ */
+export type Message$clinicPatientArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ClinicPatient
+   */
+  select?: Prisma.ClinicPatientSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ClinicPatient
+   */
+  omit?: Prisma.ClinicPatientOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ClinicPatientInclude<ExtArgs> | null
+  where?: Prisma.ClinicPatientWhereInput
+}
+
+/**
+ * Message.sender
+ */
+export type Message$senderArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WhatsAppSender
+   */
+  select?: Prisma.WhatsAppSenderSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WhatsAppSender
+   */
+  omit?: Prisma.WhatsAppSenderOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WhatsAppSenderInclude<ExtArgs> | null
+  where?: Prisma.WhatsAppSenderWhereInput
 }
 
 /**

@@ -1,0 +1,294 @@
+REM PROJECT LOG
+================
+Purpose: running record of everything the user said, what was decided, what was built, and what must change in future sessions.
+For a NEW chat: read this file first, then docs/SPEC.md (full product spec), docs/PLAN.md (task plan) and README.md.
+Rule from the user: LOG EVERYTHING from now on. Append a dated entry to this file after every turn (user request, decision, change, result, open items).
+
+--------------------------------------------------------------------
+1. PROJECT IN ONE PARAGRAPH
+--------------------------------------------------------------------
+Rem ("remember") is a voice-first web app for doctors in India. The doctor dictates a prescription once. The app reads it back.
+Only after the doctor confirms does the patient get a plan and reminders in the patient's language (WhatsApp-style).
+Phase 1 = browser prototype (no backend). Phase 2 = real app (Node + Express + TypeScript, SQLite via Prisma, Postgres-ready,
+doctor phone-OTP login, WhatsApp Business Cloud API, scheduler, voice notes, privacy/consent + encryption, dashboard, "send my records" PDF).
+Folder: /Users/sathwikperla/Desktop/rem   (git repo on main with an "Initial commit", seen 2026-11-26; do not commit unless the user asks)
+
+--------------------------------------------------------------------
+2. USER RULES (never break)
+--------------------------------------------------------------------
+Product rules:
+ 1. Only record what the doctor says. Never add or suggest medical advice, doses or medicines.
+ 2. Nothing reaches the patient until the doctor confirms the read-back.
+ 3. Never guess an unclear value. Ask, or mark it.
+ 4. The patient decides who can see their history.
+ 5. Every message to patient/partner is in the language set for them.
+Commit rule: "Do not add any AI co-author or 'Generated with' lines to git commits or PRs. Commits must show only my name."
+Do NOT build "Later ideas" (refill reminders, photo uploads, IVR, clinic accounts) unless asked.
+Working rules (from the user):
+ - Use Claude Sonnet 5.5 at high effort for execution. Opus only for planning/test-case design, and only if the user asks.
+ - Follow docs/PLAN.md task by task. Keep turns concise. Do not spawn agents unless the user asks.
+ - Do not run `npm audit fix --force` (it downgrades prisma; the 3 high warnings are a dev-only prisma CLI advisory).
+
+--------------------------------------------------------------------
+3. EVERYTHING THE USER HAS SAID (in order, verbatim; typos kept)
+--------------------------------------------------------------------
+[1] (Attached file rem-build-prompt.md = the full Rem build prompt: product rules, users, Phase 1 spec incl. layout, voice flow,
+     error table, data model, word map, Simulate menu, 50-medicine list, "done when" list, Phase 2 spec, later ideas,
+     the no-co-author commit rule, and "Stop here and let me test before Phase 2". Saved as docs/SPEC.md.)
+
+[2] "is the work done of the last promnpt what i have given"
+
+[3] "show me the live server of hwat hasbeen done wtill now and use mulrtiple agenst to evaqluate the output nd make phase 1 Even better, if needed, and also after checking phase 1 completely, after all the security checks and the features pass, then only go to phase 2, start phase 2, and complete it. Go now."
+
+[4] "I never saw my session fibre limit climb up so fast to 42%. From now, what we do is: just for planning and seeing all the test cases and all the edge cases that the project or the problem has to be passing, only then would I be using Opus medium or high. After that, I would be simply using Sonnet medium or high, depending upon the usage, to just get the tasks done."
+
+[5] "From now, use only Claude Sonnet 5.5 high because you only have to follow the tasks that are already prewritten with all the guardrails and existing rules."
+
+[6] (Ran /model commands directly: set model to claude-opus-5-5 earlier, then claude-sonnet-5-5. Ran /compact.)
+
+[7] "show me how far is everything done by opeing the application"
+
+[8] "what all thinsg you need from us to complete this app successfully list all of them in a well formatted message"
+
+[9] "Just log everything that he has spoken and any changes that have to be made in the future sessions. From now, log everything. Also include whatever we have chatted till now in a log.txt file, so that I can create new chats and still have the context. Do it."
+
+--------------------------------------------------------------------
+4. CHAT HISTORY SO FAR (what happened, in order)
+--------------------------------------------------------------------
+Session 1
+ - Built Phase 1 from the spec: React 19 + Vite + TypeScript + Tailwind; rule-based parser (Hindi/Telugu/Tamil/Kannada/English words,
+   spoken numbers and times, "1-0-1" dosing, fuzzy medicine matching, risky look-alike pairs always asked); read-back; pending-question
+   state machine; reminder engine with simulated clock; 5-language fixed templates; patient/partner bot replies with emergency
+   detection; Simulate menu with 15 scenarios; localStorage persistence.
+ - Asked "is the work done": confirmed Phase 1 built, then user asked to show it live and evaluate with multiple agents.
+Session 2 (agents + Phase 2)
+ - Ran 4 review agents (spec conformance, security, adversarial dictation, translations/UX). Fixed or tested all blocker/major findings:
+   "not taken" recorded as Yes; "khana kha liya" marked taken; self-harm/overdose/chest-pain handling; wrong numbers on green cards;
+   weekly/SOS schedules turned daily; unanswered question swallowed next medicine; Cancel left confirmed plan changed; unconfirmed
+   partner messaged; read-back now shows last 4 digits of recipients; translations rewritten (Telugu/Kannada/Tamil grammar, local
+   times, units); Tamil "Remind later" button was 21 chars (limit 20) -> 19.
+ - User noticed usage at 42% of session limit -> switched to Opus for planning only, then Sonnet 5.5 high. Memory file saved:
+   /Users/sathwikperla/.claude/projects/-Users-sathwikperla-Desktop-rem/memory/model-usage-split.md
+ - Built Phase 2: Express 5 + helmet + rate limit + node-cron; Prisma 7 + SQLite (better-sqlite3 adapter); AES-256-GCM encryption +
+   HMAC lookup hashes; phone-OTP login (5-min code, 5 tries, sha256 session tokens, httpOnly SameSite=Lax cookie); WhatsApp Cloud API
+   client (24-hour window: free-form/buttons inside, approved templates outside) with MOCK mode; webhook with X-Hub-Signature-256
+   check, duplicate-message dedupe, button events tied to the sender; scheduler (15-min repeat, partner check independent of snooze,
+   missed at 2h, idempotent via conditional updates); consent-first plan sending; sharing grants (rule 4: "stop sharing",
+   "share with Dr X", "send my records" -> PDF in patient's language, Noto fonts); doctor dashboard (missed doses, flagged messages,
+   adherence); optional Google TTS voice notes; server rejects any prescription containing an unclear (non-green) card.
+ - Verified end to end in headless Chrome against the live server: login -> Ramesh flow -> consent -> plan in Telugu -> patient
+   question flagged on dashboard -> login survives reload.
+ - Final state then: 209 tests pass, both typechecks clean, `npm run build` OK, 15 Simulate scenarios zero errors.
+Session 3 (this one)
+ - Servers had stopped; restarted vite (http://127.0.0.1:5173) and API (`REMINDER_SPEED=60 npx tsx server/index.ts`, port 8787,
+   WhatsApp mock). Opened the app in the browser. Re-ran tests: 209 pass; typecheck OK.
+ - Gave the user a status table and a full list of what is needed from them (section 6 below).
+ - Created this log.txt and CLAUDE.md; saved a memory so every future turn is logged.
+
+--------------------------------------------------------------------
+5. CURRENT STATE OF THE APP
+--------------------------------------------------------------------
+Run it:
+  npm install
+  npm run dev                                   -> http://127.0.0.1:5173  (Demo mode needs no server)
+  REMINDER_SPEED=60 npx tsx server/index.ts     -> API on 8787, mock WhatsApp (Live mode: login code printed in the server log)
+  npm test | npm run typecheck | npm run build
+  npm run templates                             -> regenerates docs/WHATSAPP_TEMPLATES.md
+Server logs this session: /private/tmp/claude-501/-Users-sathwikperla-Desktop-rem/db85f269-fd55-4395-a7de-104299e4f001/scratchpad/{vite.log,api.log}
+  (scratchpad may be cleared by a reboot; the servers stop when the session ends and must be restarted.)
+Status: Phase 1 done + reviewed. Phase 2 built + tested with mock WhatsApp. Nothing has been sent to a real phone.
+Key files: docs/SPEC.md, docs/PLAN.md, docs/WHATSAPP_TEMPLATES.md, README.md, .env.example, src/ (engine, parser, i18n, bot, reminders),
+  server/ (app, routes, auth, webhook, messaging, plan, scheduler, inbound, records, crypto, whatsapp, tts, strings), prisma/schema.prisma.
+
+--------------------------------------------------------------------
+6. WHAT WE NEED FROM THE USER (open, blocking real use)
+--------------------------------------------------------------------
+Real WhatsApp:
+  - Verified Meta Business account + WhatsApp Business number
+  - WHATSAPP_TOKEN (permanent), WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_APP_SECRET, WHATSAPP_VERIFY_TOKEN (random string they choose)
+  - Meta approval of all templates in docs/WHATSAPP_TEMPLATES.md in all 5 languages (can take days)
+  - Public HTTPS address for /webhook
+Safe launch:
+  - DATA_KEY and HASH_KEY generated by the user (commands in .env.example); BACK UP DATA_KEY (loss = all data unreadable); never paste in chat
+  - DOCTOR_PHONES (10-digit numbers allowed to log in); OTP_CHANNEL=whatsapp needs the rem_otp template approved
+  - Hosting choice; move SQLite -> Postgres for real use
+  - Privacy policy + consent wording reviewed by a qualified person (DPDP Act)
+Voice:
+  - Optional GOOGLE_TTS_API_KEY
+  - Test mic dictation in Chrome on Android (only typed input has been tested)
+  - List of medicines/brands the real doctors prescribe (parser has 50)
+Decisions needed:
+  - Build native-script speech (Hindi/Telugu/Tamil/Kannada) next?
+  - Move LLM parsing to the server (browser key is exposed if VITE_LLM_API_KEY is set)? Recommended before real use.
+  - Build loud-noise detection and patient voice replies? (optional)
+  - (Closed 2026-11-26: a git repo now exists. GitHub: https://github.com/SathwikPerla/Rem, private.)
+Testing help: dictate 5-10 real prescriptions and report errors; native speakers check translations; send a real test to the user's own WhatsApp.
+Success (added 2026-11-27): 1-2 pilot doctors + a few consenting patients; a named person watching flagged messages (with response
+  time + emergency plan); database backups with DATA_KEY stored separately; budget for hosting/WhatsApp/voice/LLM.
+Order (currentTask.md "Start here"): Meta verification -> translation + consent wording review (BEFORE submitting templates) ->
+  medicine list / Android mic test / test dictations / decisions -> templates + WhatsApp values -> hosting then HTTPS ->
+  production keys -> own-number test and pilot.
+
+--------------------------------------------------------------------
+7. CHANGES / WORK TO DO IN FUTURE SESSIONS (backlog)
+--------------------------------------------------------------------
+ A. Native-script speech support (docs/PLAN.md A5 #5): transliteration table for the 50 medicines + native-script command words, so
+    Hindi/Telugu/Tamil/Kannada speech profiles work for "done", medicine names, etc. (Today these must be typed; onboarding warns.)
+ B. Loud-noise detection and use of the LLM `commands` output (A5 #12).
+ C. Server-side LLM parsing (B9) so no API key is in the browser.
+ D. Patient voice replies (today the bot asks the patient to tap/type).
+ E. Owner-run checks (B10): real Meta account, approved templates, HTTPS webhook, voice test in Chrome/Android.
+ F. Postgres migration for production (schema is Postgres-ready).
+ G. Add real medicines/brands from the doctors' list into src/data/medicines.ts (+ risky look-alike pairs).
+ H. Native-speaker review of the 5-language strings (src/lib/i18n.ts, server/strings.ts).
+ I. Do NOT build the "Later ideas" unless asked.
+
+--------------------------------------------------------------------
+8. KNOWN ISSUES / GOTCHAS
+--------------------------------------------------------------------
+ - Only console error in live run: benign pre-login /api/me 401.
+ - npm audit: 3 high, dev-only (prisma CLI -> effect ReDoS). Do not force-fix.
+ - Prisma config reads .env via process.loadEnvFile in try/catch (missing .env is fine).
+ - Tests use a fresh SQLite from the real migrations (vitest globalSetup); fileParallelism is off.
+ - Dev-only routes /api/dev/inbound and /api/dev/tick exist for testing; must stay disabled in production.
+ - Tamil/other WhatsApp button titles must be <= 20 code points (test enforces it).
+
+--------------------------------------------------------------------
+9. SESSION LOG (append new entries below this line, newest last)
+--------------------------------------------------------------------
+[2026-11-23] User: asked to see how far everything is done by opening the app. Did: restarted vite + API, opened browser,
+  209 tests pass, typecheck OK. Reported status; open items = real WhatsApp checks + backlog A-D.
+[2026-11-23] User: asked what is needed from them to complete the app. Did: listed items in section 6.
+[2026-11-25] User: asked to log everything said and all future changes in log.txt, including the chat so far, for use in new chats,
+  and to keep logging from now on. Did: wrote this log.txt, added CLAUDE.md (tells any new chat to read log.txt first and keep appending),
+  saved a memory (log-every-turn). From now on: append an entry here after every turn.
+[2026-11-26] User: "what is the file that has all the instructions about what claude needs that to be done from our side".
+  Did: pointed to currentTask.md (the "what I need from you" list; same items summarised in section 6). Noticed a git repo now
+  exists (commit "Initial commit"), so updated sections 1 and 6. currentTask.md item 19 still says there is no repo (not edited).
+[2026-11-27] User: "update item 19 in currentTask.md and tell me what to do first i would like you to say me what all the things
+  that you wnat from us to do from our side to make this project a success  and also i would like to push this on github dont keep
+  the file the md file which has the requriemnets of what ehave to do in the gitignore it has to be commited"; then, mid-turn:
+  "https://github.com/SathwikPerla/Rem this is the repo".
+  Did: closed item 19; added "Start here" order and section 6 (items 20-23) to currentTask.md; confirmed it is not ignored
+  (.gitignore unchanged); secret scan of own source/docs found nothing. Committing CLAUDE.md, currentTask.md, log.txt on branch
+  docs/tasks-and-log and pushing that branch (not main). Open: user to merge it into main, or ask for a direct push.
+[2026-11-27] User (new collaborator session on main): "plan everuthing for the app and website for the doctor(admin) and the
+  whatsap chat bot for the patient and there shoudl be the super admin also plan everything make multiple agents like featurer
+  thinker designer , feature crituce and design and descide the feature how eveything should work ... JUST PLAN EVERYTHING AND
+  TELL ME before plaing fetch the ;atest code from the github".
+  Did: fetched origin; ran 5 planning agents (feature thinker, designer, architect, feature critic, design critic); wrote
+  docs/PRODUCT_PLAN.md (final decisions, wins on conflict) + docs/planning/ (working papers). Found fix-first bugs F1-F14
+  (emergency silence for unconsented/STOPped senders; cross-doctor plan leak; template wrapper likely rejected; etc.).
+[2026-11-27] User: "have u read this .../currentTask.md ?" Did: re-fetched (unchanged), mapped items 1-23 to plan §13.
+  Plan changes vs currentTask: do not submit the current templates (rebuild first, pilot languages only); TTS key needed for MVP;
+  hosting default GCP Mumbai. Gaps noted: noise detection and TTS key not stated in PRODUCT_PLAN.md.
+[2026-11-27] User: "build everything and tell mw what api keys should i have to add in the end make a n agent who reviews the ui
+  and features while u are build so that u dont produce shit output".
+  Did: created local branch feat/mvp-build from origin/docs/tasks-and-log (has CLAUDE.md/log.txt; upstream unset, nothing
+  committed or pushed). npm ci; baseline 209 tests green. Build = PRODUCT_PLAN.md MVP scope only, in phases P1a data foundation
+  (Postgres, packages/core, new data model), P1b trust layer, P2a bot core, P2b reminders/plan lifecycle, P3a doctor app shell,
+  P3b Live Rx, P4 super admin console, P5 hardening/deploy. Builders = Sonnet 5.5 high (per working rule); a reviewer agent
+  checks each phase's features and UI against the plan on a snapshot copy. P1a started.
+[2026-11-27] P1a Data foundation (builder agent, branch feat/mvp-build, nothing committed): Postgres 18 via @prisma/adapter-pg (SQLite
+  packages and migrations removed; one baseline migration with 3 DB-level guarantees: max 3 Profiles per Contact, append-only
+  ConsentRecord and AuditLog, one global FeatureFlag per key); docker-compose.yml (postgres:18); tests use TEST_DATABASE_URL
+  (default rem_test, created/reset by global-setup). packages/core (@rem/core) holds the pure shared TS, old src/lib, src/data,
+  src/types.ts, src/engine-guards.ts paths are re-export shims. Full MVP data model (Clinic, User, Membership, Invite, Contact,
+  Profile, ClinicPatient, consent, SharingGrant, Visit versioning, ReminderGroup, DoseEvent statuses, Flag P0-P3, Message outbox,
+  WebhookEvent, AdminUser, ...). Server ported to it with behaviour kept; npm run db:seed adds a synthetic demo clinic.
+  Result: 242 tests green (209 old, 32 new schema/seed tests, 1 shim test), typecheck clean. Report: scratchpad/build/reports/P1a.md.
+[2026-11-27] P1b Trust layer (builder agent, branch feat/mvp-build, nothing committed): login by User + Membership (OWNER, FRONT_DESK)
+  + Invite replaces DOCTOR_PHONES (dev-only BOOTSTRAP_OWNER_PHONE; refused in production). Policy layer: server/policy.ts can(ctx,
+  action, resource), server/tenant.ts repo(ctx) (Prisma extension injecting clinicId), route files moved to server/http/ and an ESLint
+  rule (npm run lint) forbids them importing the raw db. Front desk lite sees T0 identity only (enforced server-side) and runs Today's
+  list. F2 fixed (no cross-clinic name, no auto sharing grant, messages scoped to clinic + sharing). F9 encryption incl. read-back;
+  F13 dev routes only with ENABLE_DEV_ROUTES=true, bind 0.0.0.0. AuditLog writes, redacting logger (server/log.ts), authorization-
+  matrix test that fails for an unlisted route. P1a review fixes: test DB defaults/.env, Message recipient (contact|user|phone),
+  retention/erasure path through the append-only triggers (server/retention.ts), no cross-clinic profile link/language rewrite,
+  consent in one transaction, forward-only delivery status, extra fields. 332 tests green (242 before). Report: scratchpad/build/reports/P1b.md.
+[2026-11-27] P2a Bot core (builder agent, branch feat/mvp-build, nothing committed): the patient WhatsApp bot. Templates in code
+  (packages/core/src/templates.ts: consent_request with the frozen text, plan_ready, dose_reminder, partner_invite, partner_check,
+  followup_reminder, plan_update, doctor_alert, otp; 5 languages; validator that fails instead of clipping; PILOT_LANGUAGES;
+  `npm run templates` writes docs/WHATSAPP_TEMPLATES.md). Outbox + webhook inbox + separate worker (`npm run worker`, node-cron,
+  overlap guard, FOR UPDATE SKIP LOCKED); the API never sends. Safety first for every sender and state (unknown, pending,
+  declined, STOP, active, course ended, erased): 108 line first, "sent to Dr X", honest clinic-closed line from OPD hours + time zone,
+  Tele-MANAS for self-harm, 108 on every media reply, voice note = P1 flag, overdose needs count >= 3 + qualifier; 307-message
+  labelled corpus scored in tests. Entry points (JOIN code, doctor opt-in tick, consent_request, nudge 24 h / flag 72 h / expire
+  7 d, unknown-number notice), consent buttons + wrong-number follow-up, identity (provisional profiles, "who is this for?",
+  merge by the phone holder only), STOP pauses / START resumes, 9-row menu and intents, delete my data (48 h) + retention jobs.
+  Report: scratchpad/build/reports/P2a.md.
+[2026-11-27] Build progress (same turn, agents): P1a done (Postgres + @prisma/adapter-pg, packages/core, MVP data model, seed);
+  P1b done (User/Membership/Invite login replaces DOCTOR_PHONES, can() + tenant repo + ESLint ban, authz matrix, front-desk T0,
+  F2/F9/F13, audit, log redaction); reviewer rounds P1a + P1b -> all majors fixed. Identity ruling: Profile = global person,
+  clinics create PROVISIONAL profiles, patient picks "who is this for?" on WhatsApp, never auto-match by name.
+  P2a done (9 templates x 5 langs + fail-not-clip validator, outbox + webhook inbox + `npm run worker`, safety-first 108 for every
+  sender/state, consent/JOIN code, STOP/START, menu/intents, delete-my-data, retention). 572 tests green. P2b started.
+  New env: TEST_DATABASE_URL, BOOTSTRAP_OWNER_PHONE (dev only), ENABLE_DEV_ROUTES, HOST, PILOT_LANGUAGES, PRIVACY_URL,
+  GRIEVANCE_CONTACT, WHATSAPP_DISPLAY_NUMBER, OUTBOX_SPACING_MS, WHATSAPP_MAX_PER_SECOND. All translations are drafts.
+[2026-11-27] P2b (reminders and plan lifecycle) built by the P2b agent. User said (via coordinator): "finish fast and use fewer tokens".
+  Grouped ReminderGroup cadence (T / +30 repeat / +45 partner / +120 silent miss, quiet hours 22-07, late "taken" to 12 h, routines, streak P2 flag
+  only while sharing, one retry then admin flag, 3-day unreachable, outage T+60 undelivered with one batched flag), IANA time zones (core zone.ts,
+  no process.env.TZ), new schedules in core (weekly, alternate days, every N hours; SOS/PRN/taper listed not reminded), partner approval and opt-in,
+  plan versioning (ItemSupersede table, "Replaces:" preview/409), plan_update, doctor stop/pause/deceased + routes, 10 s server-held undo
+  (cancel route), P0 escalation ladder + doctor_alert notifier + ops escalation table, away mode, follow-up reminder. New env: UNDO_HOLD_MS,
+  OPS_ALERT_PHONE. New template routine_reminder (needs owner sign-off). Report: scratchpad/build/reports/P2b.md.
+
+[2026-11-27] P3a Doctor app shell (builder agent)
+ User/coordinator asked: build phase P3a (app shell, login/onboarding, Today, Patients, Inbox with P0 interstitial, stop/pause/deceased UI, away mode, settings, front-desk lite, web push + PWA), then finish fast with fewer tokens.
+ Did: new React shell in src/app (hand-rolled router, tokens in index.css @theme, bottom nav + sidebar, owner and front-desk screens); old simulator kept as Practice mode (src/components/PracticeApp.tsx); "New prescription" is one mount point (src/app/screens/NewRx.tsx) over the old dictation flow; Mic test mount at /mic-test (src/app/screens/MicTest.tsx) for P3b.
+ Server: new route files server/http/{settings,inbox,overview,patientDetail,push}.ts, services server/{clinicSettings,flags,overview,patientDetail,push,quickReplies}.ts, 7 new policy actions, matrix rows, server/doctorApp.test.ts; PWA files in public/ (manifest, sw.js, icons).
+ Open: PIN/idle lock, sandbox send restriction, P2/P3 snooze, Hindi UI are not built; legacy dictation flow still keeps its draft in localStorage until P3b replaces it.
+[2026-11-27] Build finished (same turn; user asked mid-way to go faster and use fewer tokens -> 6 builders in parallel, final
+  review skipped). Built: P2a fixes (classifier rebuilt; 108 safety net on unrecognised text; retry no longer loses emergencies),
+  P2b (grouped reminders T/+30/+45/+120, quiet hours, streaks, new schedules weekly/alt-day/every-N-h, SOS listed-not-reminded,
+  partner approval + opt-in, ItemSupersede + "Replaces:", stop/pause/deceased, 10 s server undo, P0 escalation + web push),
+  P3a (doctor app shell: Today, Patients, Inbox + P0 interstitial, settings, away, front desk, PWA/push), P3b (Live Rx safety UX,
+  confirm only "confirm"/"confirm and send", undo, QR, mic test, POST /api/parse, server dictionary), P4 (admin console at
+  /admin/ + /admin-api, IAP, no-PHI tests), P5 (Dockerfile, compose, CI, health/metrics, docs/DEPLOY.md, docs/ENV.md, runbooks).
+  Final: 976 tests green, typecheck + lint clean. Fixed worker/API port clash (WORKER_HEALTH_PORT). Running locally:
+  web http://127.0.0.1:5173 (owner 9000000001, front desk 9000000002, code in API log), admin http://127.0.0.1:5173/admin/.
+  NOT reviewed by the reviewer agent: P2b, P3a, P3b, P4, P5 (skipped to save tokens). Docker image build unverified.
+  Open: all non-English strings are drafts (native review); consent text needs lawyer; new template routine_reminder needs sign-off;
+  medicines template var raised to 500 chars; feature flags not yet read by product code; template status entered by hand in admin;
+  PIN idle lock not built; DEPLOY.md gcloud commands untested. Nothing committed or pushed (branch feat/mvp-build).
+[2026-11-28] User: "is everything done?" -> MVP code done (976 tests green), but P2b/P3a/P3b/P4/P5 unreviewed, Docker image +
+  gcloud steps untested, owner tasks pending; templates sheet re-checked (matches code for en,hi; PRIVACY_URL placeholder remains).
+[2026-11-28] User: "whare do i keep the wisperflow api key for the audio to the text transcription".
+  Did: checked code: no Wispr Flow (or any server STT) integration exists; dictation uses Chrome Web Speech (no key). Wispr Flow
+  API is gated (enterprise approval) with REST + WebSocket. Answer: key would go server-side only (.env locally, Secret Manager in
+  prod), never in a VITE_ variable; needs an adapter first, and Wispr would be a sub-processor of patient audio (DPA, data location).
+  Open: owner to decide STT provider (plan: Chrome speech, fallback Google STT Mumbai; V1 Sarvam/Google bake-off).
+[2026-11-28] User: "this is foe the wisperflow x scaler hacthon so". Did: told user to put WISPR_API_KEY in .env (gitignored,
+  server-only); started one Sonnet builder to add Wispr Flow STT: server adapter + POST /api/transcribe (owner only, key never
+  sent to browser or logged), STT_PROVIDER=browser|wispr switch, Live Rx records utterances via MediaRecorder -> same parser and
+  safety rules, fallback to Chrome speech/typed, "Speech by Wispr Flow" label, tests, live smoke test only if a key is set.
+  Note: real-patient use later still needs a DPA with Wispr (patient audio).
+[2026-11-28] User: "and it shoule be able to transcribe the docters also". Read as: Wispr transcribes both doctors' dictation
+  and patients' WhatsApp voice notes. Added to the STT builder: voice note -> download media -> Wispr (patient language) ->
+  safety classifier first (108/P0 as text) -> fixed reply + P1 flag with labelled transcript; never a command; failure keeps old
+  fallback; transcript encrypted, 90-day retention, tier-hidden; dev route + practice "Record voice note" for the demo.
+  (Pulls the V1 "patient voice-note transcription" item forward for the hackathon, at the user's request.)
+[2026-11-28] STT builder (Wispr Flow, doctors + patient voice notes) finished. Server: server/stt/ (provider interface, Wispr REST adapter,
+  ffmpeg WAV conversion), POST /api/transcribe (owner only, action speech.transcribe, 60 s / 40 per minute, 503 stt_not_configured),
+  STT_PROVIDER / WISPR_API_KEY / WISPR_API_URL, /api/me carries doctor.speech (never the key). Voice notes: known patients only, words go
+  through classifySafety first (108 + P0 as text), else fixed sentToDoctor + 108 reply and a P1 voice flag labelled "Voice note ·
+  transcribed by Wispr Flow · may contain errors"; never a command; any failure keeps the old voiceReply + "please call" flag. No new
+  strings (reused sentToDoctor, emergency). Client: src/lib/wispr.ts (MediaRecorder, energy VAD, 16 kHz WAV), mic.ts fallback to Chrome
+  speech / typing, "Transcribing…" + "Speech by Wispr Flow", mic test in both modes, Inbox/FlagDetail show the label, live-mode phone
+  simulator "Record voice note". Dockerfile installs ffmpeg (voice notes only). Open: DPA with Wispr before real patient audio; a
+  client-token WebSocket route for live streaming was not built (REST per utterance only).
+[2026-11-28] STT build done: server/stt (provider interface + Wispr adapter, 16 kHz WAV), POST /api/transcribe (owner only),
+  Live Rx records utterances -> same parser/safety; patient WhatsApp voice notes -> Wispr -> safety classifier first -> P1 flag with
+  labelled transcript (never a command; fallback keeps old 108 reply). Needs ffmpeg on the server (added to Dockerfile).
+  Orchestrator fixes: tests no longer inherit a developer's .env (vite test env pins NODE_ENV=test, ENABLE_DEV_ROUTES=false;
+  removed NODE_ENV from local .env); made the "Remind later" scheduler test time-independent (failed in quiet hours).
+  1040 tests green, typecheck + lint clean. Local stack restarted. Live Wispr test NOT run yet: WISPR_API_KEY not in .env.
+[2026-11-28] User: "push to github and make the pr in the contributers claude should not be there".
+  Did: checked .env is ignored, scanned changed files for secrets (only a false positive in Prisma's generated schema blob),
+  committed on feat/mvp-build as the user's git identity with no AI co-author or "Generated with" lines (2 commits: plan docs,
+  MVP build), pushed feat/mvp-build and opened a PR into main. The PR also carries the docs/tasks-and-log commit (CLAUDE.md,
+  currentTask.md, log.txt) because this branch was cut from it.
+[2026-11-28] User sent a screenshot: CI gitleaks failed on PR #1 (DATA_KEY placeholder in docker-compose.yml line 9).
+  Did: removed the local-only DATA_KEY/HASH_KEY placeholders from docker-compose.yml (app uses its built-in dev key outside
+  production); added .gitleaksignore for that one historical finding (commit 45810f6) instead of rewriting pushed history;
+  committed and pushed to feat/mvp-build. The placeholder value is burned: never use it anywhere.

@@ -14,76 +14,166 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model Flag
- * 
+ * Something a human at the clinic must see. P0 emergencies must be acknowledged, then resolved with an outcome.
  */
 export type FlagModel = runtime.Types.Result.DefaultSelection<Prisma.$FlagPayload>
 
 export type AggregateFlag = {
   _count: FlagCountAggregateOutputType | null
+  _avg: FlagAvgAggregateOutputType | null
+  _sum: FlagSumAggregateOutputType | null
   _min: FlagMinAggregateOutputType | null
   _max: FlagMaxAggregateOutputType | null
 }
 
+export type FlagAvgAggregateOutputType = {
+  escalationLevel: number | null
+}
+
+export type FlagSumAggregateOutputType = {
+  escalationLevel: number | null
+}
+
 export type FlagMinAggregateOutputType = {
   id: string | null
-  kind: string | null
-  patientId: string | null
-  doctorId: string | null
-  text: string | null
-  at: Date | null
-  resolved: boolean | null
+  clinicId: string | null
+  clinicPatientId: string | null
+  priority: $Enums.FlagPriority | null
+  kind: $Enums.FlagKind | null
+  textEnc: string | null
+  messageId: string | null
+  assigneeUserId: string | null
+  createdAt: Date | null
+  acknowledgedAt: Date | null
+  acknowledgedByUserId: string | null
+  resolvedAt: Date | null
+  resolvedByUserId: string | null
+  outcome: $Enums.FlagOutcome | null
+  outcomeNoteEnc: string | null
+  snoozedUntil: Date | null
+  escalationLevel: number | null
+  nextEscalationAt: Date | null
+  incidentKey: string | null
 }
 
 export type FlagMaxAggregateOutputType = {
   id: string | null
-  kind: string | null
-  patientId: string | null
-  doctorId: string | null
-  text: string | null
-  at: Date | null
-  resolved: boolean | null
+  clinicId: string | null
+  clinicPatientId: string | null
+  priority: $Enums.FlagPriority | null
+  kind: $Enums.FlagKind | null
+  textEnc: string | null
+  messageId: string | null
+  assigneeUserId: string | null
+  createdAt: Date | null
+  acknowledgedAt: Date | null
+  acknowledgedByUserId: string | null
+  resolvedAt: Date | null
+  resolvedByUserId: string | null
+  outcome: $Enums.FlagOutcome | null
+  outcomeNoteEnc: string | null
+  snoozedUntil: Date | null
+  escalationLevel: number | null
+  nextEscalationAt: Date | null
+  incidentKey: string | null
 }
 
 export type FlagCountAggregateOutputType = {
   id: number
+  clinicId: number
+  clinicPatientId: number
+  priority: number
   kind: number
-  patientId: number
-  doctorId: number
-  text: number
-  at: number
-  resolved: number
+  textEnc: number
+  messageId: number
+  assigneeUserId: number
+  createdAt: number
+  acknowledgedAt: number
+  acknowledgedByUserId: number
+  resolvedAt: number
+  resolvedByUserId: number
+  outcome: number
+  outcomeNoteEnc: number
+  snoozedUntil: number
+  escalationLevel: number
+  nextEscalationAt: number
+  incidentKey: number
   _all: number
 }
 
 
+export type FlagAvgAggregateInputType = {
+  escalationLevel?: true
+}
+
+export type FlagSumAggregateInputType = {
+  escalationLevel?: true
+}
+
 export type FlagMinAggregateInputType = {
   id?: true
+  clinicId?: true
+  clinicPatientId?: true
+  priority?: true
   kind?: true
-  patientId?: true
-  doctorId?: true
-  text?: true
-  at?: true
-  resolved?: true
+  textEnc?: true
+  messageId?: true
+  assigneeUserId?: true
+  createdAt?: true
+  acknowledgedAt?: true
+  acknowledgedByUserId?: true
+  resolvedAt?: true
+  resolvedByUserId?: true
+  outcome?: true
+  outcomeNoteEnc?: true
+  snoozedUntil?: true
+  escalationLevel?: true
+  nextEscalationAt?: true
+  incidentKey?: true
 }
 
 export type FlagMaxAggregateInputType = {
   id?: true
+  clinicId?: true
+  clinicPatientId?: true
+  priority?: true
   kind?: true
-  patientId?: true
-  doctorId?: true
-  text?: true
-  at?: true
-  resolved?: true
+  textEnc?: true
+  messageId?: true
+  assigneeUserId?: true
+  createdAt?: true
+  acknowledgedAt?: true
+  acknowledgedByUserId?: true
+  resolvedAt?: true
+  resolvedByUserId?: true
+  outcome?: true
+  outcomeNoteEnc?: true
+  snoozedUntil?: true
+  escalationLevel?: true
+  nextEscalationAt?: true
+  incidentKey?: true
 }
 
 export type FlagCountAggregateInputType = {
   id?: true
+  clinicId?: true
+  clinicPatientId?: true
+  priority?: true
   kind?: true
-  patientId?: true
-  doctorId?: true
-  text?: true
-  at?: true
-  resolved?: true
+  textEnc?: true
+  messageId?: true
+  assigneeUserId?: true
+  createdAt?: true
+  acknowledgedAt?: true
+  acknowledgedByUserId?: true
+  resolvedAt?: true
+  resolvedByUserId?: true
+  outcome?: true
+  outcomeNoteEnc?: true
+  snoozedUntil?: true
+  escalationLevel?: true
+  nextEscalationAt?: true
+  incidentKey?: true
   _all?: true
 }
 
@@ -125,6 +215,18 @@ export type FlagAggregateArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: FlagAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: FlagSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: FlagMinAggregateInputType
@@ -155,19 +257,35 @@ export type FlagGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
   take?: number
   skip?: number
   _count?: FlagCountAggregateInputType | true
+  _avg?: FlagAvgAggregateInputType
+  _sum?: FlagSumAggregateInputType
   _min?: FlagMinAggregateInputType
   _max?: FlagMaxAggregateInputType
 }
 
 export type FlagGroupByOutputType = {
   id: string
-  kind: string
-  patientId: string
-  doctorId: string | null
-  text: string
-  at: Date
-  resolved: boolean
+  clinicId: string
+  clinicPatientId: string | null
+  priority: $Enums.FlagPriority
+  kind: $Enums.FlagKind
+  textEnc: string | null
+  messageId: string | null
+  assigneeUserId: string | null
+  createdAt: Date
+  acknowledgedAt: Date | null
+  acknowledgedByUserId: string | null
+  resolvedAt: Date | null
+  resolvedByUserId: string | null
+  outcome: $Enums.FlagOutcome | null
+  outcomeNoteEnc: string | null
+  snoozedUntil: Date | null
+  escalationLevel: number
+  nextEscalationAt: Date | null
+  incidentKey: string | null
   _count: FlagCountAggregateOutputType | null
+  _avg: FlagAvgAggregateOutputType | null
+  _sum: FlagSumAggregateOutputType | null
   _min: FlagMinAggregateOutputType | null
   _max: FlagMaxAggregateOutputType | null
 }
@@ -192,26 +310,50 @@ export type FlagWhereInput = {
   OR?: Prisma.FlagWhereInput[]
   NOT?: Prisma.FlagWhereInput | Prisma.FlagWhereInput[]
   id?: Prisma.StringFilter<"Flag"> | string
-  kind?: Prisma.StringFilter<"Flag"> | string
-  patientId?: Prisma.StringFilter<"Flag"> | string
-  doctorId?: Prisma.StringNullableFilter<"Flag"> | string | null
-  text?: Prisma.StringFilter<"Flag"> | string
-  at?: Prisma.DateTimeFilter<"Flag"> | Date | string
-  resolved?: Prisma.BoolFilter<"Flag"> | boolean
-  patient?: Prisma.XOR<Prisma.PatientScalarRelationFilter, Prisma.PatientWhereInput>
-  doctor?: Prisma.XOR<Prisma.DoctorNullableScalarRelationFilter, Prisma.DoctorWhereInput> | null
+  clinicId?: Prisma.StringFilter<"Flag"> | string
+  clinicPatientId?: Prisma.StringNullableFilter<"Flag"> | string | null
+  priority?: Prisma.EnumFlagPriorityFilter<"Flag"> | $Enums.FlagPriority
+  kind?: Prisma.EnumFlagKindFilter<"Flag"> | $Enums.FlagKind
+  textEnc?: Prisma.StringNullableFilter<"Flag"> | string | null
+  messageId?: Prisma.StringNullableFilter<"Flag"> | string | null
+  assigneeUserId?: Prisma.StringNullableFilter<"Flag"> | string | null
+  createdAt?: Prisma.DateTimeFilter<"Flag"> | Date | string
+  acknowledgedAt?: Prisma.DateTimeNullableFilter<"Flag"> | Date | string | null
+  acknowledgedByUserId?: Prisma.StringNullableFilter<"Flag"> | string | null
+  resolvedAt?: Prisma.DateTimeNullableFilter<"Flag"> | Date | string | null
+  resolvedByUserId?: Prisma.StringNullableFilter<"Flag"> | string | null
+  outcome?: Prisma.EnumFlagOutcomeNullableFilter<"Flag"> | $Enums.FlagOutcome | null
+  outcomeNoteEnc?: Prisma.StringNullableFilter<"Flag"> | string | null
+  snoozedUntil?: Prisma.DateTimeNullableFilter<"Flag"> | Date | string | null
+  escalationLevel?: Prisma.IntFilter<"Flag"> | number
+  nextEscalationAt?: Prisma.DateTimeNullableFilter<"Flag"> | Date | string | null
+  incidentKey?: Prisma.StringNullableFilter<"Flag"> | string | null
+  clinic?: Prisma.XOR<Prisma.ClinicScalarRelationFilter, Prisma.ClinicWhereInput>
+  clinicPatient?: Prisma.XOR<Prisma.ClinicPatientNullableScalarRelationFilter, Prisma.ClinicPatientWhereInput> | null
 }
 
 export type FlagOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  clinicId?: Prisma.SortOrder
+  clinicPatientId?: Prisma.SortOrderInput | Prisma.SortOrder
+  priority?: Prisma.SortOrder
   kind?: Prisma.SortOrder
-  patientId?: Prisma.SortOrder
-  doctorId?: Prisma.SortOrderInput | Prisma.SortOrder
-  text?: Prisma.SortOrder
-  at?: Prisma.SortOrder
-  resolved?: Prisma.SortOrder
-  patient?: Prisma.PatientOrderByWithRelationInput
-  doctor?: Prisma.DoctorOrderByWithRelationInput
+  textEnc?: Prisma.SortOrderInput | Prisma.SortOrder
+  messageId?: Prisma.SortOrderInput | Prisma.SortOrder
+  assigneeUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  acknowledgedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  acknowledgedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  resolvedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  resolvedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  outcome?: Prisma.SortOrderInput | Prisma.SortOrder
+  outcomeNoteEnc?: Prisma.SortOrderInput | Prisma.SortOrder
+  snoozedUntil?: Prisma.SortOrderInput | Prisma.SortOrder
+  escalationLevel?: Prisma.SortOrder
+  nextEscalationAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  incidentKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  clinic?: Prisma.ClinicOrderByWithRelationInput
+  clinicPatient?: Prisma.ClinicPatientOrderByWithRelationInput
 }
 
 export type FlagWhereUniqueInput = Prisma.AtLeast<{
@@ -219,27 +361,53 @@ export type FlagWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.FlagWhereInput | Prisma.FlagWhereInput[]
   OR?: Prisma.FlagWhereInput[]
   NOT?: Prisma.FlagWhereInput | Prisma.FlagWhereInput[]
-  kind?: Prisma.StringFilter<"Flag"> | string
-  patientId?: Prisma.StringFilter<"Flag"> | string
-  doctorId?: Prisma.StringNullableFilter<"Flag"> | string | null
-  text?: Prisma.StringFilter<"Flag"> | string
-  at?: Prisma.DateTimeFilter<"Flag"> | Date | string
-  resolved?: Prisma.BoolFilter<"Flag"> | boolean
-  patient?: Prisma.XOR<Prisma.PatientScalarRelationFilter, Prisma.PatientWhereInput>
-  doctor?: Prisma.XOR<Prisma.DoctorNullableScalarRelationFilter, Prisma.DoctorWhereInput> | null
+  clinicId?: Prisma.StringFilter<"Flag"> | string
+  clinicPatientId?: Prisma.StringNullableFilter<"Flag"> | string | null
+  priority?: Prisma.EnumFlagPriorityFilter<"Flag"> | $Enums.FlagPriority
+  kind?: Prisma.EnumFlagKindFilter<"Flag"> | $Enums.FlagKind
+  textEnc?: Prisma.StringNullableFilter<"Flag"> | string | null
+  messageId?: Prisma.StringNullableFilter<"Flag"> | string | null
+  assigneeUserId?: Prisma.StringNullableFilter<"Flag"> | string | null
+  createdAt?: Prisma.DateTimeFilter<"Flag"> | Date | string
+  acknowledgedAt?: Prisma.DateTimeNullableFilter<"Flag"> | Date | string | null
+  acknowledgedByUserId?: Prisma.StringNullableFilter<"Flag"> | string | null
+  resolvedAt?: Prisma.DateTimeNullableFilter<"Flag"> | Date | string | null
+  resolvedByUserId?: Prisma.StringNullableFilter<"Flag"> | string | null
+  outcome?: Prisma.EnumFlagOutcomeNullableFilter<"Flag"> | $Enums.FlagOutcome | null
+  outcomeNoteEnc?: Prisma.StringNullableFilter<"Flag"> | string | null
+  snoozedUntil?: Prisma.DateTimeNullableFilter<"Flag"> | Date | string | null
+  escalationLevel?: Prisma.IntFilter<"Flag"> | number
+  nextEscalationAt?: Prisma.DateTimeNullableFilter<"Flag"> | Date | string | null
+  incidentKey?: Prisma.StringNullableFilter<"Flag"> | string | null
+  clinic?: Prisma.XOR<Prisma.ClinicScalarRelationFilter, Prisma.ClinicWhereInput>
+  clinicPatient?: Prisma.XOR<Prisma.ClinicPatientNullableScalarRelationFilter, Prisma.ClinicPatientWhereInput> | null
 }, "id">
 
 export type FlagOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  clinicId?: Prisma.SortOrder
+  clinicPatientId?: Prisma.SortOrderInput | Prisma.SortOrder
+  priority?: Prisma.SortOrder
   kind?: Prisma.SortOrder
-  patientId?: Prisma.SortOrder
-  doctorId?: Prisma.SortOrderInput | Prisma.SortOrder
-  text?: Prisma.SortOrder
-  at?: Prisma.SortOrder
-  resolved?: Prisma.SortOrder
+  textEnc?: Prisma.SortOrderInput | Prisma.SortOrder
+  messageId?: Prisma.SortOrderInput | Prisma.SortOrder
+  assigneeUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  acknowledgedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  acknowledgedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  resolvedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  resolvedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  outcome?: Prisma.SortOrderInput | Prisma.SortOrder
+  outcomeNoteEnc?: Prisma.SortOrderInput | Prisma.SortOrder
+  snoozedUntil?: Prisma.SortOrderInput | Prisma.SortOrder
+  escalationLevel?: Prisma.SortOrder
+  nextEscalationAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  incidentKey?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.FlagCountOrderByAggregateInput
+  _avg?: Prisma.FlagAvgOrderByAggregateInput
   _max?: Prisma.FlagMaxOrderByAggregateInput
   _min?: Prisma.FlagMinOrderByAggregateInput
+  _sum?: Prisma.FlagSumOrderByAggregateInput
 }
 
 export type FlagScalarWhereWithAggregatesInput = {
@@ -247,80 +415,176 @@ export type FlagScalarWhereWithAggregatesInput = {
   OR?: Prisma.FlagScalarWhereWithAggregatesInput[]
   NOT?: Prisma.FlagScalarWhereWithAggregatesInput | Prisma.FlagScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Flag"> | string
-  kind?: Prisma.StringWithAggregatesFilter<"Flag"> | string
-  patientId?: Prisma.StringWithAggregatesFilter<"Flag"> | string
-  doctorId?: Prisma.StringNullableWithAggregatesFilter<"Flag"> | string | null
-  text?: Prisma.StringWithAggregatesFilter<"Flag"> | string
-  at?: Prisma.DateTimeWithAggregatesFilter<"Flag"> | Date | string
-  resolved?: Prisma.BoolWithAggregatesFilter<"Flag"> | boolean
+  clinicId?: Prisma.StringWithAggregatesFilter<"Flag"> | string
+  clinicPatientId?: Prisma.StringNullableWithAggregatesFilter<"Flag"> | string | null
+  priority?: Prisma.EnumFlagPriorityWithAggregatesFilter<"Flag"> | $Enums.FlagPriority
+  kind?: Prisma.EnumFlagKindWithAggregatesFilter<"Flag"> | $Enums.FlagKind
+  textEnc?: Prisma.StringNullableWithAggregatesFilter<"Flag"> | string | null
+  messageId?: Prisma.StringNullableWithAggregatesFilter<"Flag"> | string | null
+  assigneeUserId?: Prisma.StringNullableWithAggregatesFilter<"Flag"> | string | null
+  createdAt?: Prisma.DateTimeWithAggregatesFilter<"Flag"> | Date | string
+  acknowledgedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Flag"> | Date | string | null
+  acknowledgedByUserId?: Prisma.StringNullableWithAggregatesFilter<"Flag"> | string | null
+  resolvedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Flag"> | Date | string | null
+  resolvedByUserId?: Prisma.StringNullableWithAggregatesFilter<"Flag"> | string | null
+  outcome?: Prisma.EnumFlagOutcomeNullableWithAggregatesFilter<"Flag"> | $Enums.FlagOutcome | null
+  outcomeNoteEnc?: Prisma.StringNullableWithAggregatesFilter<"Flag"> | string | null
+  snoozedUntil?: Prisma.DateTimeNullableWithAggregatesFilter<"Flag"> | Date | string | null
+  escalationLevel?: Prisma.IntWithAggregatesFilter<"Flag"> | number
+  nextEscalationAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Flag"> | Date | string | null
+  incidentKey?: Prisma.StringNullableWithAggregatesFilter<"Flag"> | string | null
 }
 
 export type FlagCreateInput = {
   id?: string
-  kind: string
-  text: string
-  at?: Date | string
-  resolved?: boolean
-  patient: Prisma.PatientCreateNestedOneWithoutFlagsInput
-  doctor?: Prisma.DoctorCreateNestedOneWithoutFlagsInput
+  priority: $Enums.FlagPriority
+  kind: $Enums.FlagKind
+  textEnc?: string | null
+  messageId?: string | null
+  assigneeUserId?: string | null
+  createdAt?: Date | string
+  acknowledgedAt?: Date | string | null
+  acknowledgedByUserId?: string | null
+  resolvedAt?: Date | string | null
+  resolvedByUserId?: string | null
+  outcome?: $Enums.FlagOutcome | null
+  outcomeNoteEnc?: string | null
+  snoozedUntil?: Date | string | null
+  escalationLevel?: number
+  nextEscalationAt?: Date | string | null
+  incidentKey?: string | null
+  clinic: Prisma.ClinicCreateNestedOneWithoutFlagsInput
+  clinicPatient?: Prisma.ClinicPatientCreateNestedOneWithoutFlagsInput
 }
 
 export type FlagUncheckedCreateInput = {
   id?: string
-  kind: string
-  patientId: string
-  doctorId?: string | null
-  text: string
-  at?: Date | string
-  resolved?: boolean
+  clinicId: string
+  clinicPatientId?: string | null
+  priority: $Enums.FlagPriority
+  kind: $Enums.FlagKind
+  textEnc?: string | null
+  messageId?: string | null
+  assigneeUserId?: string | null
+  createdAt?: Date | string
+  acknowledgedAt?: Date | string | null
+  acknowledgedByUserId?: string | null
+  resolvedAt?: Date | string | null
+  resolvedByUserId?: string | null
+  outcome?: $Enums.FlagOutcome | null
+  outcomeNoteEnc?: string | null
+  snoozedUntil?: Date | string | null
+  escalationLevel?: number
+  nextEscalationAt?: Date | string | null
+  incidentKey?: string | null
 }
 
 export type FlagUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  kind?: Prisma.StringFieldUpdateOperationsInput | string
-  text?: Prisma.StringFieldUpdateOperationsInput | string
-  at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  resolved?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  patient?: Prisma.PatientUpdateOneRequiredWithoutFlagsNestedInput
-  doctor?: Prisma.DoctorUpdateOneWithoutFlagsNestedInput
+  priority?: Prisma.EnumFlagPriorityFieldUpdateOperationsInput | $Enums.FlagPriority
+  kind?: Prisma.EnumFlagKindFieldUpdateOperationsInput | $Enums.FlagKind
+  textEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assigneeUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resolvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcome?: Prisma.NullableEnumFlagOutcomeFieldUpdateOperationsInput | $Enums.FlagOutcome | null
+  outcomeNoteEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  snoozedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  escalationLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  nextEscalationAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  incidentKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clinic?: Prisma.ClinicUpdateOneRequiredWithoutFlagsNestedInput
+  clinicPatient?: Prisma.ClinicPatientUpdateOneWithoutFlagsNestedInput
 }
 
 export type FlagUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  kind?: Prisma.StringFieldUpdateOperationsInput | string
-  patientId?: Prisma.StringFieldUpdateOperationsInput | string
-  doctorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  text?: Prisma.StringFieldUpdateOperationsInput | string
-  at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  resolved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  clinicId?: Prisma.StringFieldUpdateOperationsInput | string
+  clinicPatientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  priority?: Prisma.EnumFlagPriorityFieldUpdateOperationsInput | $Enums.FlagPriority
+  kind?: Prisma.EnumFlagKindFieldUpdateOperationsInput | $Enums.FlagKind
+  textEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assigneeUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resolvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcome?: Prisma.NullableEnumFlagOutcomeFieldUpdateOperationsInput | $Enums.FlagOutcome | null
+  outcomeNoteEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  snoozedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  escalationLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  nextEscalationAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  incidentKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type FlagCreateManyInput = {
   id?: string
-  kind: string
-  patientId: string
-  doctorId?: string | null
-  text: string
-  at?: Date | string
-  resolved?: boolean
+  clinicId: string
+  clinicPatientId?: string | null
+  priority: $Enums.FlagPriority
+  kind: $Enums.FlagKind
+  textEnc?: string | null
+  messageId?: string | null
+  assigneeUserId?: string | null
+  createdAt?: Date | string
+  acknowledgedAt?: Date | string | null
+  acknowledgedByUserId?: string | null
+  resolvedAt?: Date | string | null
+  resolvedByUserId?: string | null
+  outcome?: $Enums.FlagOutcome | null
+  outcomeNoteEnc?: string | null
+  snoozedUntil?: Date | string | null
+  escalationLevel?: number
+  nextEscalationAt?: Date | string | null
+  incidentKey?: string | null
 }
 
 export type FlagUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  kind?: Prisma.StringFieldUpdateOperationsInput | string
-  text?: Prisma.StringFieldUpdateOperationsInput | string
-  at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  resolved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  priority?: Prisma.EnumFlagPriorityFieldUpdateOperationsInput | $Enums.FlagPriority
+  kind?: Prisma.EnumFlagKindFieldUpdateOperationsInput | $Enums.FlagKind
+  textEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assigneeUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resolvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcome?: Prisma.NullableEnumFlagOutcomeFieldUpdateOperationsInput | $Enums.FlagOutcome | null
+  outcomeNoteEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  snoozedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  escalationLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  nextEscalationAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  incidentKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type FlagUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  kind?: Prisma.StringFieldUpdateOperationsInput | string
-  patientId?: Prisma.StringFieldUpdateOperationsInput | string
-  doctorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  text?: Prisma.StringFieldUpdateOperationsInput | string
-  at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  resolved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  clinicId?: Prisma.StringFieldUpdateOperationsInput | string
+  clinicPatientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  priority?: Prisma.EnumFlagPriorityFieldUpdateOperationsInput | $Enums.FlagPriority
+  kind?: Prisma.EnumFlagKindFieldUpdateOperationsInput | $Enums.FlagKind
+  textEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assigneeUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resolvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcome?: Prisma.NullableEnumFlagOutcomeFieldUpdateOperationsInput | $Enums.FlagOutcome | null
+  outcomeNoteEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  snoozedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  escalationLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  nextEscalationAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  incidentKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type FlagListRelationFilter = {
@@ -335,159 +599,240 @@ export type FlagOrderByRelationAggregateInput = {
 
 export type FlagCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  clinicId?: Prisma.SortOrder
+  clinicPatientId?: Prisma.SortOrder
+  priority?: Prisma.SortOrder
   kind?: Prisma.SortOrder
-  patientId?: Prisma.SortOrder
-  doctorId?: Prisma.SortOrder
-  text?: Prisma.SortOrder
-  at?: Prisma.SortOrder
-  resolved?: Prisma.SortOrder
+  textEnc?: Prisma.SortOrder
+  messageId?: Prisma.SortOrder
+  assigneeUserId?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  acknowledgedAt?: Prisma.SortOrder
+  acknowledgedByUserId?: Prisma.SortOrder
+  resolvedAt?: Prisma.SortOrder
+  resolvedByUserId?: Prisma.SortOrder
+  outcome?: Prisma.SortOrder
+  outcomeNoteEnc?: Prisma.SortOrder
+  snoozedUntil?: Prisma.SortOrder
+  escalationLevel?: Prisma.SortOrder
+  nextEscalationAt?: Prisma.SortOrder
+  incidentKey?: Prisma.SortOrder
+}
+
+export type FlagAvgOrderByAggregateInput = {
+  escalationLevel?: Prisma.SortOrder
 }
 
 export type FlagMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  clinicId?: Prisma.SortOrder
+  clinicPatientId?: Prisma.SortOrder
+  priority?: Prisma.SortOrder
   kind?: Prisma.SortOrder
-  patientId?: Prisma.SortOrder
-  doctorId?: Prisma.SortOrder
-  text?: Prisma.SortOrder
-  at?: Prisma.SortOrder
-  resolved?: Prisma.SortOrder
+  textEnc?: Prisma.SortOrder
+  messageId?: Prisma.SortOrder
+  assigneeUserId?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  acknowledgedAt?: Prisma.SortOrder
+  acknowledgedByUserId?: Prisma.SortOrder
+  resolvedAt?: Prisma.SortOrder
+  resolvedByUserId?: Prisma.SortOrder
+  outcome?: Prisma.SortOrder
+  outcomeNoteEnc?: Prisma.SortOrder
+  snoozedUntil?: Prisma.SortOrder
+  escalationLevel?: Prisma.SortOrder
+  nextEscalationAt?: Prisma.SortOrder
+  incidentKey?: Prisma.SortOrder
 }
 
 export type FlagMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  clinicId?: Prisma.SortOrder
+  clinicPatientId?: Prisma.SortOrder
+  priority?: Prisma.SortOrder
   kind?: Prisma.SortOrder
-  patientId?: Prisma.SortOrder
-  doctorId?: Prisma.SortOrder
-  text?: Prisma.SortOrder
-  at?: Prisma.SortOrder
-  resolved?: Prisma.SortOrder
+  textEnc?: Prisma.SortOrder
+  messageId?: Prisma.SortOrder
+  assigneeUserId?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  acknowledgedAt?: Prisma.SortOrder
+  acknowledgedByUserId?: Prisma.SortOrder
+  resolvedAt?: Prisma.SortOrder
+  resolvedByUserId?: Prisma.SortOrder
+  outcome?: Prisma.SortOrder
+  outcomeNoteEnc?: Prisma.SortOrder
+  snoozedUntil?: Prisma.SortOrder
+  escalationLevel?: Prisma.SortOrder
+  nextEscalationAt?: Prisma.SortOrder
+  incidentKey?: Prisma.SortOrder
 }
 
-export type FlagCreateNestedManyWithoutDoctorInput = {
-  create?: Prisma.XOR<Prisma.FlagCreateWithoutDoctorInput, Prisma.FlagUncheckedCreateWithoutDoctorInput> | Prisma.FlagCreateWithoutDoctorInput[] | Prisma.FlagUncheckedCreateWithoutDoctorInput[]
-  connectOrCreate?: Prisma.FlagCreateOrConnectWithoutDoctorInput | Prisma.FlagCreateOrConnectWithoutDoctorInput[]
-  createMany?: Prisma.FlagCreateManyDoctorInputEnvelope
+export type FlagSumOrderByAggregateInput = {
+  escalationLevel?: Prisma.SortOrder
+}
+
+export type FlagCreateNestedManyWithoutClinicInput = {
+  create?: Prisma.XOR<Prisma.FlagCreateWithoutClinicInput, Prisma.FlagUncheckedCreateWithoutClinicInput> | Prisma.FlagCreateWithoutClinicInput[] | Prisma.FlagUncheckedCreateWithoutClinicInput[]
+  connectOrCreate?: Prisma.FlagCreateOrConnectWithoutClinicInput | Prisma.FlagCreateOrConnectWithoutClinicInput[]
+  createMany?: Prisma.FlagCreateManyClinicInputEnvelope
   connect?: Prisma.FlagWhereUniqueInput | Prisma.FlagWhereUniqueInput[]
 }
 
-export type FlagUncheckedCreateNestedManyWithoutDoctorInput = {
-  create?: Prisma.XOR<Prisma.FlagCreateWithoutDoctorInput, Prisma.FlagUncheckedCreateWithoutDoctorInput> | Prisma.FlagCreateWithoutDoctorInput[] | Prisma.FlagUncheckedCreateWithoutDoctorInput[]
-  connectOrCreate?: Prisma.FlagCreateOrConnectWithoutDoctorInput | Prisma.FlagCreateOrConnectWithoutDoctorInput[]
-  createMany?: Prisma.FlagCreateManyDoctorInputEnvelope
+export type FlagUncheckedCreateNestedManyWithoutClinicInput = {
+  create?: Prisma.XOR<Prisma.FlagCreateWithoutClinicInput, Prisma.FlagUncheckedCreateWithoutClinicInput> | Prisma.FlagCreateWithoutClinicInput[] | Prisma.FlagUncheckedCreateWithoutClinicInput[]
+  connectOrCreate?: Prisma.FlagCreateOrConnectWithoutClinicInput | Prisma.FlagCreateOrConnectWithoutClinicInput[]
+  createMany?: Prisma.FlagCreateManyClinicInputEnvelope
   connect?: Prisma.FlagWhereUniqueInput | Prisma.FlagWhereUniqueInput[]
 }
 
-export type FlagUpdateManyWithoutDoctorNestedInput = {
-  create?: Prisma.XOR<Prisma.FlagCreateWithoutDoctorInput, Prisma.FlagUncheckedCreateWithoutDoctorInput> | Prisma.FlagCreateWithoutDoctorInput[] | Prisma.FlagUncheckedCreateWithoutDoctorInput[]
-  connectOrCreate?: Prisma.FlagCreateOrConnectWithoutDoctorInput | Prisma.FlagCreateOrConnectWithoutDoctorInput[]
-  upsert?: Prisma.FlagUpsertWithWhereUniqueWithoutDoctorInput | Prisma.FlagUpsertWithWhereUniqueWithoutDoctorInput[]
-  createMany?: Prisma.FlagCreateManyDoctorInputEnvelope
+export type FlagUpdateManyWithoutClinicNestedInput = {
+  create?: Prisma.XOR<Prisma.FlagCreateWithoutClinicInput, Prisma.FlagUncheckedCreateWithoutClinicInput> | Prisma.FlagCreateWithoutClinicInput[] | Prisma.FlagUncheckedCreateWithoutClinicInput[]
+  connectOrCreate?: Prisma.FlagCreateOrConnectWithoutClinicInput | Prisma.FlagCreateOrConnectWithoutClinicInput[]
+  upsert?: Prisma.FlagUpsertWithWhereUniqueWithoutClinicInput | Prisma.FlagUpsertWithWhereUniqueWithoutClinicInput[]
+  createMany?: Prisma.FlagCreateManyClinicInputEnvelope
   set?: Prisma.FlagWhereUniqueInput | Prisma.FlagWhereUniqueInput[]
   disconnect?: Prisma.FlagWhereUniqueInput | Prisma.FlagWhereUniqueInput[]
   delete?: Prisma.FlagWhereUniqueInput | Prisma.FlagWhereUniqueInput[]
   connect?: Prisma.FlagWhereUniqueInput | Prisma.FlagWhereUniqueInput[]
-  update?: Prisma.FlagUpdateWithWhereUniqueWithoutDoctorInput | Prisma.FlagUpdateWithWhereUniqueWithoutDoctorInput[]
-  updateMany?: Prisma.FlagUpdateManyWithWhereWithoutDoctorInput | Prisma.FlagUpdateManyWithWhereWithoutDoctorInput[]
+  update?: Prisma.FlagUpdateWithWhereUniqueWithoutClinicInput | Prisma.FlagUpdateWithWhereUniqueWithoutClinicInput[]
+  updateMany?: Prisma.FlagUpdateManyWithWhereWithoutClinicInput | Prisma.FlagUpdateManyWithWhereWithoutClinicInput[]
   deleteMany?: Prisma.FlagScalarWhereInput | Prisma.FlagScalarWhereInput[]
 }
 
-export type FlagUncheckedUpdateManyWithoutDoctorNestedInput = {
-  create?: Prisma.XOR<Prisma.FlagCreateWithoutDoctorInput, Prisma.FlagUncheckedCreateWithoutDoctorInput> | Prisma.FlagCreateWithoutDoctorInput[] | Prisma.FlagUncheckedCreateWithoutDoctorInput[]
-  connectOrCreate?: Prisma.FlagCreateOrConnectWithoutDoctorInput | Prisma.FlagCreateOrConnectWithoutDoctorInput[]
-  upsert?: Prisma.FlagUpsertWithWhereUniqueWithoutDoctorInput | Prisma.FlagUpsertWithWhereUniqueWithoutDoctorInput[]
-  createMany?: Prisma.FlagCreateManyDoctorInputEnvelope
+export type FlagUncheckedUpdateManyWithoutClinicNestedInput = {
+  create?: Prisma.XOR<Prisma.FlagCreateWithoutClinicInput, Prisma.FlagUncheckedCreateWithoutClinicInput> | Prisma.FlagCreateWithoutClinicInput[] | Prisma.FlagUncheckedCreateWithoutClinicInput[]
+  connectOrCreate?: Prisma.FlagCreateOrConnectWithoutClinicInput | Prisma.FlagCreateOrConnectWithoutClinicInput[]
+  upsert?: Prisma.FlagUpsertWithWhereUniqueWithoutClinicInput | Prisma.FlagUpsertWithWhereUniqueWithoutClinicInput[]
+  createMany?: Prisma.FlagCreateManyClinicInputEnvelope
   set?: Prisma.FlagWhereUniqueInput | Prisma.FlagWhereUniqueInput[]
   disconnect?: Prisma.FlagWhereUniqueInput | Prisma.FlagWhereUniqueInput[]
   delete?: Prisma.FlagWhereUniqueInput | Prisma.FlagWhereUniqueInput[]
   connect?: Prisma.FlagWhereUniqueInput | Prisma.FlagWhereUniqueInput[]
-  update?: Prisma.FlagUpdateWithWhereUniqueWithoutDoctorInput | Prisma.FlagUpdateWithWhereUniqueWithoutDoctorInput[]
-  updateMany?: Prisma.FlagUpdateManyWithWhereWithoutDoctorInput | Prisma.FlagUpdateManyWithWhereWithoutDoctorInput[]
+  update?: Prisma.FlagUpdateWithWhereUniqueWithoutClinicInput | Prisma.FlagUpdateWithWhereUniqueWithoutClinicInput[]
+  updateMany?: Prisma.FlagUpdateManyWithWhereWithoutClinicInput | Prisma.FlagUpdateManyWithWhereWithoutClinicInput[]
   deleteMany?: Prisma.FlagScalarWhereInput | Prisma.FlagScalarWhereInput[]
 }
 
-export type FlagCreateNestedManyWithoutPatientInput = {
-  create?: Prisma.XOR<Prisma.FlagCreateWithoutPatientInput, Prisma.FlagUncheckedCreateWithoutPatientInput> | Prisma.FlagCreateWithoutPatientInput[] | Prisma.FlagUncheckedCreateWithoutPatientInput[]
-  connectOrCreate?: Prisma.FlagCreateOrConnectWithoutPatientInput | Prisma.FlagCreateOrConnectWithoutPatientInput[]
-  createMany?: Prisma.FlagCreateManyPatientInputEnvelope
+export type FlagCreateNestedManyWithoutClinicPatientInput = {
+  create?: Prisma.XOR<Prisma.FlagCreateWithoutClinicPatientInput, Prisma.FlagUncheckedCreateWithoutClinicPatientInput> | Prisma.FlagCreateWithoutClinicPatientInput[] | Prisma.FlagUncheckedCreateWithoutClinicPatientInput[]
+  connectOrCreate?: Prisma.FlagCreateOrConnectWithoutClinicPatientInput | Prisma.FlagCreateOrConnectWithoutClinicPatientInput[]
+  createMany?: Prisma.FlagCreateManyClinicPatientInputEnvelope
   connect?: Prisma.FlagWhereUniqueInput | Prisma.FlagWhereUniqueInput[]
 }
 
-export type FlagUncheckedCreateNestedManyWithoutPatientInput = {
-  create?: Prisma.XOR<Prisma.FlagCreateWithoutPatientInput, Prisma.FlagUncheckedCreateWithoutPatientInput> | Prisma.FlagCreateWithoutPatientInput[] | Prisma.FlagUncheckedCreateWithoutPatientInput[]
-  connectOrCreate?: Prisma.FlagCreateOrConnectWithoutPatientInput | Prisma.FlagCreateOrConnectWithoutPatientInput[]
-  createMany?: Prisma.FlagCreateManyPatientInputEnvelope
+export type FlagUncheckedCreateNestedManyWithoutClinicPatientInput = {
+  create?: Prisma.XOR<Prisma.FlagCreateWithoutClinicPatientInput, Prisma.FlagUncheckedCreateWithoutClinicPatientInput> | Prisma.FlagCreateWithoutClinicPatientInput[] | Prisma.FlagUncheckedCreateWithoutClinicPatientInput[]
+  connectOrCreate?: Prisma.FlagCreateOrConnectWithoutClinicPatientInput | Prisma.FlagCreateOrConnectWithoutClinicPatientInput[]
+  createMany?: Prisma.FlagCreateManyClinicPatientInputEnvelope
   connect?: Prisma.FlagWhereUniqueInput | Prisma.FlagWhereUniqueInput[]
 }
 
-export type FlagUpdateManyWithoutPatientNestedInput = {
-  create?: Prisma.XOR<Prisma.FlagCreateWithoutPatientInput, Prisma.FlagUncheckedCreateWithoutPatientInput> | Prisma.FlagCreateWithoutPatientInput[] | Prisma.FlagUncheckedCreateWithoutPatientInput[]
-  connectOrCreate?: Prisma.FlagCreateOrConnectWithoutPatientInput | Prisma.FlagCreateOrConnectWithoutPatientInput[]
-  upsert?: Prisma.FlagUpsertWithWhereUniqueWithoutPatientInput | Prisma.FlagUpsertWithWhereUniqueWithoutPatientInput[]
-  createMany?: Prisma.FlagCreateManyPatientInputEnvelope
+export type FlagUpdateManyWithoutClinicPatientNestedInput = {
+  create?: Prisma.XOR<Prisma.FlagCreateWithoutClinicPatientInput, Prisma.FlagUncheckedCreateWithoutClinicPatientInput> | Prisma.FlagCreateWithoutClinicPatientInput[] | Prisma.FlagUncheckedCreateWithoutClinicPatientInput[]
+  connectOrCreate?: Prisma.FlagCreateOrConnectWithoutClinicPatientInput | Prisma.FlagCreateOrConnectWithoutClinicPatientInput[]
+  upsert?: Prisma.FlagUpsertWithWhereUniqueWithoutClinicPatientInput | Prisma.FlagUpsertWithWhereUniqueWithoutClinicPatientInput[]
+  createMany?: Prisma.FlagCreateManyClinicPatientInputEnvelope
   set?: Prisma.FlagWhereUniqueInput | Prisma.FlagWhereUniqueInput[]
   disconnect?: Prisma.FlagWhereUniqueInput | Prisma.FlagWhereUniqueInput[]
   delete?: Prisma.FlagWhereUniqueInput | Prisma.FlagWhereUniqueInput[]
   connect?: Prisma.FlagWhereUniqueInput | Prisma.FlagWhereUniqueInput[]
-  update?: Prisma.FlagUpdateWithWhereUniqueWithoutPatientInput | Prisma.FlagUpdateWithWhereUniqueWithoutPatientInput[]
-  updateMany?: Prisma.FlagUpdateManyWithWhereWithoutPatientInput | Prisma.FlagUpdateManyWithWhereWithoutPatientInput[]
+  update?: Prisma.FlagUpdateWithWhereUniqueWithoutClinicPatientInput | Prisma.FlagUpdateWithWhereUniqueWithoutClinicPatientInput[]
+  updateMany?: Prisma.FlagUpdateManyWithWhereWithoutClinicPatientInput | Prisma.FlagUpdateManyWithWhereWithoutClinicPatientInput[]
   deleteMany?: Prisma.FlagScalarWhereInput | Prisma.FlagScalarWhereInput[]
 }
 
-export type FlagUncheckedUpdateManyWithoutPatientNestedInput = {
-  create?: Prisma.XOR<Prisma.FlagCreateWithoutPatientInput, Prisma.FlagUncheckedCreateWithoutPatientInput> | Prisma.FlagCreateWithoutPatientInput[] | Prisma.FlagUncheckedCreateWithoutPatientInput[]
-  connectOrCreate?: Prisma.FlagCreateOrConnectWithoutPatientInput | Prisma.FlagCreateOrConnectWithoutPatientInput[]
-  upsert?: Prisma.FlagUpsertWithWhereUniqueWithoutPatientInput | Prisma.FlagUpsertWithWhereUniqueWithoutPatientInput[]
-  createMany?: Prisma.FlagCreateManyPatientInputEnvelope
+export type FlagUncheckedUpdateManyWithoutClinicPatientNestedInput = {
+  create?: Prisma.XOR<Prisma.FlagCreateWithoutClinicPatientInput, Prisma.FlagUncheckedCreateWithoutClinicPatientInput> | Prisma.FlagCreateWithoutClinicPatientInput[] | Prisma.FlagUncheckedCreateWithoutClinicPatientInput[]
+  connectOrCreate?: Prisma.FlagCreateOrConnectWithoutClinicPatientInput | Prisma.FlagCreateOrConnectWithoutClinicPatientInput[]
+  upsert?: Prisma.FlagUpsertWithWhereUniqueWithoutClinicPatientInput | Prisma.FlagUpsertWithWhereUniqueWithoutClinicPatientInput[]
+  createMany?: Prisma.FlagCreateManyClinicPatientInputEnvelope
   set?: Prisma.FlagWhereUniqueInput | Prisma.FlagWhereUniqueInput[]
   disconnect?: Prisma.FlagWhereUniqueInput | Prisma.FlagWhereUniqueInput[]
   delete?: Prisma.FlagWhereUniqueInput | Prisma.FlagWhereUniqueInput[]
   connect?: Prisma.FlagWhereUniqueInput | Prisma.FlagWhereUniqueInput[]
-  update?: Prisma.FlagUpdateWithWhereUniqueWithoutPatientInput | Prisma.FlagUpdateWithWhereUniqueWithoutPatientInput[]
-  updateMany?: Prisma.FlagUpdateManyWithWhereWithoutPatientInput | Prisma.FlagUpdateManyWithWhereWithoutPatientInput[]
+  update?: Prisma.FlagUpdateWithWhereUniqueWithoutClinicPatientInput | Prisma.FlagUpdateWithWhereUniqueWithoutClinicPatientInput[]
+  updateMany?: Prisma.FlagUpdateManyWithWhereWithoutClinicPatientInput | Prisma.FlagUpdateManyWithWhereWithoutClinicPatientInput[]
   deleteMany?: Prisma.FlagScalarWhereInput | Prisma.FlagScalarWhereInput[]
 }
 
-export type FlagCreateWithoutDoctorInput = {
+export type EnumFlagPriorityFieldUpdateOperationsInput = {
+  set?: $Enums.FlagPriority
+}
+
+export type EnumFlagKindFieldUpdateOperationsInput = {
+  set?: $Enums.FlagKind
+}
+
+export type NullableEnumFlagOutcomeFieldUpdateOperationsInput = {
+  set?: $Enums.FlagOutcome | null
+}
+
+export type FlagCreateWithoutClinicInput = {
   id?: string
-  kind: string
-  text: string
-  at?: Date | string
-  resolved?: boolean
-  patient: Prisma.PatientCreateNestedOneWithoutFlagsInput
+  priority: $Enums.FlagPriority
+  kind: $Enums.FlagKind
+  textEnc?: string | null
+  messageId?: string | null
+  assigneeUserId?: string | null
+  createdAt?: Date | string
+  acknowledgedAt?: Date | string | null
+  acknowledgedByUserId?: string | null
+  resolvedAt?: Date | string | null
+  resolvedByUserId?: string | null
+  outcome?: $Enums.FlagOutcome | null
+  outcomeNoteEnc?: string | null
+  snoozedUntil?: Date | string | null
+  escalationLevel?: number
+  nextEscalationAt?: Date | string | null
+  incidentKey?: string | null
+  clinicPatient?: Prisma.ClinicPatientCreateNestedOneWithoutFlagsInput
 }
 
-export type FlagUncheckedCreateWithoutDoctorInput = {
+export type FlagUncheckedCreateWithoutClinicInput = {
   id?: string
-  kind: string
-  patientId: string
-  text: string
-  at?: Date | string
-  resolved?: boolean
+  clinicPatientId?: string | null
+  priority: $Enums.FlagPriority
+  kind: $Enums.FlagKind
+  textEnc?: string | null
+  messageId?: string | null
+  assigneeUserId?: string | null
+  createdAt?: Date | string
+  acknowledgedAt?: Date | string | null
+  acknowledgedByUserId?: string | null
+  resolvedAt?: Date | string | null
+  resolvedByUserId?: string | null
+  outcome?: $Enums.FlagOutcome | null
+  outcomeNoteEnc?: string | null
+  snoozedUntil?: Date | string | null
+  escalationLevel?: number
+  nextEscalationAt?: Date | string | null
+  incidentKey?: string | null
 }
 
-export type FlagCreateOrConnectWithoutDoctorInput = {
+export type FlagCreateOrConnectWithoutClinicInput = {
   where: Prisma.FlagWhereUniqueInput
-  create: Prisma.XOR<Prisma.FlagCreateWithoutDoctorInput, Prisma.FlagUncheckedCreateWithoutDoctorInput>
+  create: Prisma.XOR<Prisma.FlagCreateWithoutClinicInput, Prisma.FlagUncheckedCreateWithoutClinicInput>
 }
 
-export type FlagCreateManyDoctorInputEnvelope = {
-  data: Prisma.FlagCreateManyDoctorInput | Prisma.FlagCreateManyDoctorInput[]
+export type FlagCreateManyClinicInputEnvelope = {
+  data: Prisma.FlagCreateManyClinicInput | Prisma.FlagCreateManyClinicInput[]
+  skipDuplicates?: boolean
 }
 
-export type FlagUpsertWithWhereUniqueWithoutDoctorInput = {
+export type FlagUpsertWithWhereUniqueWithoutClinicInput = {
   where: Prisma.FlagWhereUniqueInput
-  update: Prisma.XOR<Prisma.FlagUpdateWithoutDoctorInput, Prisma.FlagUncheckedUpdateWithoutDoctorInput>
-  create: Prisma.XOR<Prisma.FlagCreateWithoutDoctorInput, Prisma.FlagUncheckedCreateWithoutDoctorInput>
+  update: Prisma.XOR<Prisma.FlagUpdateWithoutClinicInput, Prisma.FlagUncheckedUpdateWithoutClinicInput>
+  create: Prisma.XOR<Prisma.FlagCreateWithoutClinicInput, Prisma.FlagUncheckedCreateWithoutClinicInput>
 }
 
-export type FlagUpdateWithWhereUniqueWithoutDoctorInput = {
+export type FlagUpdateWithWhereUniqueWithoutClinicInput = {
   where: Prisma.FlagWhereUniqueInput
-  data: Prisma.XOR<Prisma.FlagUpdateWithoutDoctorInput, Prisma.FlagUncheckedUpdateWithoutDoctorInput>
+  data: Prisma.XOR<Prisma.FlagUpdateWithoutClinicInput, Prisma.FlagUncheckedUpdateWithoutClinicInput>
 }
 
-export type FlagUpdateManyWithWhereWithoutDoctorInput = {
+export type FlagUpdateManyWithWhereWithoutClinicInput = {
   where: Prisma.FlagScalarWhereInput
-  data: Prisma.XOR<Prisma.FlagUpdateManyMutationInput, Prisma.FlagUncheckedUpdateManyWithoutDoctorInput>
+  data: Prisma.XOR<Prisma.FlagUpdateManyMutationInput, Prisma.FlagUncheckedUpdateManyWithoutClinicInput>
 }
 
 export type FlagScalarWhereInput = {
@@ -495,208 +840,413 @@ export type FlagScalarWhereInput = {
   OR?: Prisma.FlagScalarWhereInput[]
   NOT?: Prisma.FlagScalarWhereInput | Prisma.FlagScalarWhereInput[]
   id?: Prisma.StringFilter<"Flag"> | string
-  kind?: Prisma.StringFilter<"Flag"> | string
-  patientId?: Prisma.StringFilter<"Flag"> | string
-  doctorId?: Prisma.StringNullableFilter<"Flag"> | string | null
-  text?: Prisma.StringFilter<"Flag"> | string
-  at?: Prisma.DateTimeFilter<"Flag"> | Date | string
-  resolved?: Prisma.BoolFilter<"Flag"> | boolean
+  clinicId?: Prisma.StringFilter<"Flag"> | string
+  clinicPatientId?: Prisma.StringNullableFilter<"Flag"> | string | null
+  priority?: Prisma.EnumFlagPriorityFilter<"Flag"> | $Enums.FlagPriority
+  kind?: Prisma.EnumFlagKindFilter<"Flag"> | $Enums.FlagKind
+  textEnc?: Prisma.StringNullableFilter<"Flag"> | string | null
+  messageId?: Prisma.StringNullableFilter<"Flag"> | string | null
+  assigneeUserId?: Prisma.StringNullableFilter<"Flag"> | string | null
+  createdAt?: Prisma.DateTimeFilter<"Flag"> | Date | string
+  acknowledgedAt?: Prisma.DateTimeNullableFilter<"Flag"> | Date | string | null
+  acknowledgedByUserId?: Prisma.StringNullableFilter<"Flag"> | string | null
+  resolvedAt?: Prisma.DateTimeNullableFilter<"Flag"> | Date | string | null
+  resolvedByUserId?: Prisma.StringNullableFilter<"Flag"> | string | null
+  outcome?: Prisma.EnumFlagOutcomeNullableFilter<"Flag"> | $Enums.FlagOutcome | null
+  outcomeNoteEnc?: Prisma.StringNullableFilter<"Flag"> | string | null
+  snoozedUntil?: Prisma.DateTimeNullableFilter<"Flag"> | Date | string | null
+  escalationLevel?: Prisma.IntFilter<"Flag"> | number
+  nextEscalationAt?: Prisma.DateTimeNullableFilter<"Flag"> | Date | string | null
+  incidentKey?: Prisma.StringNullableFilter<"Flag"> | string | null
 }
 
-export type FlagCreateWithoutPatientInput = {
+export type FlagCreateWithoutClinicPatientInput = {
   id?: string
-  kind: string
-  text: string
-  at?: Date | string
-  resolved?: boolean
-  doctor?: Prisma.DoctorCreateNestedOneWithoutFlagsInput
+  priority: $Enums.FlagPriority
+  kind: $Enums.FlagKind
+  textEnc?: string | null
+  messageId?: string | null
+  assigneeUserId?: string | null
+  createdAt?: Date | string
+  acknowledgedAt?: Date | string | null
+  acknowledgedByUserId?: string | null
+  resolvedAt?: Date | string | null
+  resolvedByUserId?: string | null
+  outcome?: $Enums.FlagOutcome | null
+  outcomeNoteEnc?: string | null
+  snoozedUntil?: Date | string | null
+  escalationLevel?: number
+  nextEscalationAt?: Date | string | null
+  incidentKey?: string | null
+  clinic: Prisma.ClinicCreateNestedOneWithoutFlagsInput
 }
 
-export type FlagUncheckedCreateWithoutPatientInput = {
+export type FlagUncheckedCreateWithoutClinicPatientInput = {
   id?: string
-  kind: string
-  doctorId?: string | null
-  text: string
-  at?: Date | string
-  resolved?: boolean
+  clinicId: string
+  priority: $Enums.FlagPriority
+  kind: $Enums.FlagKind
+  textEnc?: string | null
+  messageId?: string | null
+  assigneeUserId?: string | null
+  createdAt?: Date | string
+  acknowledgedAt?: Date | string | null
+  acknowledgedByUserId?: string | null
+  resolvedAt?: Date | string | null
+  resolvedByUserId?: string | null
+  outcome?: $Enums.FlagOutcome | null
+  outcomeNoteEnc?: string | null
+  snoozedUntil?: Date | string | null
+  escalationLevel?: number
+  nextEscalationAt?: Date | string | null
+  incidentKey?: string | null
 }
 
-export type FlagCreateOrConnectWithoutPatientInput = {
+export type FlagCreateOrConnectWithoutClinicPatientInput = {
   where: Prisma.FlagWhereUniqueInput
-  create: Prisma.XOR<Prisma.FlagCreateWithoutPatientInput, Prisma.FlagUncheckedCreateWithoutPatientInput>
+  create: Prisma.XOR<Prisma.FlagCreateWithoutClinicPatientInput, Prisma.FlagUncheckedCreateWithoutClinicPatientInput>
 }
 
-export type FlagCreateManyPatientInputEnvelope = {
-  data: Prisma.FlagCreateManyPatientInput | Prisma.FlagCreateManyPatientInput[]
+export type FlagCreateManyClinicPatientInputEnvelope = {
+  data: Prisma.FlagCreateManyClinicPatientInput | Prisma.FlagCreateManyClinicPatientInput[]
+  skipDuplicates?: boolean
 }
 
-export type FlagUpsertWithWhereUniqueWithoutPatientInput = {
+export type FlagUpsertWithWhereUniqueWithoutClinicPatientInput = {
   where: Prisma.FlagWhereUniqueInput
-  update: Prisma.XOR<Prisma.FlagUpdateWithoutPatientInput, Prisma.FlagUncheckedUpdateWithoutPatientInput>
-  create: Prisma.XOR<Prisma.FlagCreateWithoutPatientInput, Prisma.FlagUncheckedCreateWithoutPatientInput>
+  update: Prisma.XOR<Prisma.FlagUpdateWithoutClinicPatientInput, Prisma.FlagUncheckedUpdateWithoutClinicPatientInput>
+  create: Prisma.XOR<Prisma.FlagCreateWithoutClinicPatientInput, Prisma.FlagUncheckedCreateWithoutClinicPatientInput>
 }
 
-export type FlagUpdateWithWhereUniqueWithoutPatientInput = {
+export type FlagUpdateWithWhereUniqueWithoutClinicPatientInput = {
   where: Prisma.FlagWhereUniqueInput
-  data: Prisma.XOR<Prisma.FlagUpdateWithoutPatientInput, Prisma.FlagUncheckedUpdateWithoutPatientInput>
+  data: Prisma.XOR<Prisma.FlagUpdateWithoutClinicPatientInput, Prisma.FlagUncheckedUpdateWithoutClinicPatientInput>
 }
 
-export type FlagUpdateManyWithWhereWithoutPatientInput = {
+export type FlagUpdateManyWithWhereWithoutClinicPatientInput = {
   where: Prisma.FlagScalarWhereInput
-  data: Prisma.XOR<Prisma.FlagUpdateManyMutationInput, Prisma.FlagUncheckedUpdateManyWithoutPatientInput>
+  data: Prisma.XOR<Prisma.FlagUpdateManyMutationInput, Prisma.FlagUncheckedUpdateManyWithoutClinicPatientInput>
 }
 
-export type FlagCreateManyDoctorInput = {
+export type FlagCreateManyClinicInput = {
   id?: string
-  kind: string
-  patientId: string
-  text: string
-  at?: Date | string
-  resolved?: boolean
+  clinicPatientId?: string | null
+  priority: $Enums.FlagPriority
+  kind: $Enums.FlagKind
+  textEnc?: string | null
+  messageId?: string | null
+  assigneeUserId?: string | null
+  createdAt?: Date | string
+  acknowledgedAt?: Date | string | null
+  acknowledgedByUserId?: string | null
+  resolvedAt?: Date | string | null
+  resolvedByUserId?: string | null
+  outcome?: $Enums.FlagOutcome | null
+  outcomeNoteEnc?: string | null
+  snoozedUntil?: Date | string | null
+  escalationLevel?: number
+  nextEscalationAt?: Date | string | null
+  incidentKey?: string | null
 }
 
-export type FlagUpdateWithoutDoctorInput = {
+export type FlagUpdateWithoutClinicInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  kind?: Prisma.StringFieldUpdateOperationsInput | string
-  text?: Prisma.StringFieldUpdateOperationsInput | string
-  at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  resolved?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  patient?: Prisma.PatientUpdateOneRequiredWithoutFlagsNestedInput
+  priority?: Prisma.EnumFlagPriorityFieldUpdateOperationsInput | $Enums.FlagPriority
+  kind?: Prisma.EnumFlagKindFieldUpdateOperationsInput | $Enums.FlagKind
+  textEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assigneeUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resolvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcome?: Prisma.NullableEnumFlagOutcomeFieldUpdateOperationsInput | $Enums.FlagOutcome | null
+  outcomeNoteEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  snoozedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  escalationLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  nextEscalationAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  incidentKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clinicPatient?: Prisma.ClinicPatientUpdateOneWithoutFlagsNestedInput
 }
 
-export type FlagUncheckedUpdateWithoutDoctorInput = {
+export type FlagUncheckedUpdateWithoutClinicInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  kind?: Prisma.StringFieldUpdateOperationsInput | string
-  patientId?: Prisma.StringFieldUpdateOperationsInput | string
-  text?: Prisma.StringFieldUpdateOperationsInput | string
-  at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  resolved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  clinicPatientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  priority?: Prisma.EnumFlagPriorityFieldUpdateOperationsInput | $Enums.FlagPriority
+  kind?: Prisma.EnumFlagKindFieldUpdateOperationsInput | $Enums.FlagKind
+  textEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assigneeUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resolvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcome?: Prisma.NullableEnumFlagOutcomeFieldUpdateOperationsInput | $Enums.FlagOutcome | null
+  outcomeNoteEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  snoozedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  escalationLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  nextEscalationAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  incidentKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
-export type FlagUncheckedUpdateManyWithoutDoctorInput = {
+export type FlagUncheckedUpdateManyWithoutClinicInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  kind?: Prisma.StringFieldUpdateOperationsInput | string
-  patientId?: Prisma.StringFieldUpdateOperationsInput | string
-  text?: Prisma.StringFieldUpdateOperationsInput | string
-  at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  resolved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  clinicPatientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  priority?: Prisma.EnumFlagPriorityFieldUpdateOperationsInput | $Enums.FlagPriority
+  kind?: Prisma.EnumFlagKindFieldUpdateOperationsInput | $Enums.FlagKind
+  textEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assigneeUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resolvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcome?: Prisma.NullableEnumFlagOutcomeFieldUpdateOperationsInput | $Enums.FlagOutcome | null
+  outcomeNoteEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  snoozedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  escalationLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  nextEscalationAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  incidentKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
-export type FlagCreateManyPatientInput = {
+export type FlagCreateManyClinicPatientInput = {
   id?: string
-  kind: string
-  doctorId?: string | null
-  text: string
-  at?: Date | string
-  resolved?: boolean
+  clinicId: string
+  priority: $Enums.FlagPriority
+  kind: $Enums.FlagKind
+  textEnc?: string | null
+  messageId?: string | null
+  assigneeUserId?: string | null
+  createdAt?: Date | string
+  acknowledgedAt?: Date | string | null
+  acknowledgedByUserId?: string | null
+  resolvedAt?: Date | string | null
+  resolvedByUserId?: string | null
+  outcome?: $Enums.FlagOutcome | null
+  outcomeNoteEnc?: string | null
+  snoozedUntil?: Date | string | null
+  escalationLevel?: number
+  nextEscalationAt?: Date | string | null
+  incidentKey?: string | null
 }
 
-export type FlagUpdateWithoutPatientInput = {
+export type FlagUpdateWithoutClinicPatientInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  kind?: Prisma.StringFieldUpdateOperationsInput | string
-  text?: Prisma.StringFieldUpdateOperationsInput | string
-  at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  resolved?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  doctor?: Prisma.DoctorUpdateOneWithoutFlagsNestedInput
+  priority?: Prisma.EnumFlagPriorityFieldUpdateOperationsInput | $Enums.FlagPriority
+  kind?: Prisma.EnumFlagKindFieldUpdateOperationsInput | $Enums.FlagKind
+  textEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assigneeUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resolvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcome?: Prisma.NullableEnumFlagOutcomeFieldUpdateOperationsInput | $Enums.FlagOutcome | null
+  outcomeNoteEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  snoozedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  escalationLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  nextEscalationAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  incidentKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clinic?: Prisma.ClinicUpdateOneRequiredWithoutFlagsNestedInput
 }
 
-export type FlagUncheckedUpdateWithoutPatientInput = {
+export type FlagUncheckedUpdateWithoutClinicPatientInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  kind?: Prisma.StringFieldUpdateOperationsInput | string
-  doctorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  text?: Prisma.StringFieldUpdateOperationsInput | string
-  at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  resolved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  clinicId?: Prisma.StringFieldUpdateOperationsInput | string
+  priority?: Prisma.EnumFlagPriorityFieldUpdateOperationsInput | $Enums.FlagPriority
+  kind?: Prisma.EnumFlagKindFieldUpdateOperationsInput | $Enums.FlagKind
+  textEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assigneeUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resolvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcome?: Prisma.NullableEnumFlagOutcomeFieldUpdateOperationsInput | $Enums.FlagOutcome | null
+  outcomeNoteEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  snoozedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  escalationLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  nextEscalationAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  incidentKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
-export type FlagUncheckedUpdateManyWithoutPatientInput = {
+export type FlagUncheckedUpdateManyWithoutClinicPatientInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  kind?: Prisma.StringFieldUpdateOperationsInput | string
-  doctorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  text?: Prisma.StringFieldUpdateOperationsInput | string
-  at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  resolved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  clinicId?: Prisma.StringFieldUpdateOperationsInput | string
+  priority?: Prisma.EnumFlagPriorityFieldUpdateOperationsInput | $Enums.FlagPriority
+  kind?: Prisma.EnumFlagKindFieldUpdateOperationsInput | $Enums.FlagKind
+  textEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assigneeUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resolvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcome?: Prisma.NullableEnumFlagOutcomeFieldUpdateOperationsInput | $Enums.FlagOutcome | null
+  outcomeNoteEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  snoozedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  escalationLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  nextEscalationAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  incidentKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
 
 export type FlagSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  clinicId?: boolean
+  clinicPatientId?: boolean
+  priority?: boolean
   kind?: boolean
-  patientId?: boolean
-  doctorId?: boolean
-  text?: boolean
-  at?: boolean
-  resolved?: boolean
-  patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
-  doctor?: boolean | Prisma.Flag$doctorArgs<ExtArgs>
+  textEnc?: boolean
+  messageId?: boolean
+  assigneeUserId?: boolean
+  createdAt?: boolean
+  acknowledgedAt?: boolean
+  acknowledgedByUserId?: boolean
+  resolvedAt?: boolean
+  resolvedByUserId?: boolean
+  outcome?: boolean
+  outcomeNoteEnc?: boolean
+  snoozedUntil?: boolean
+  escalationLevel?: boolean
+  nextEscalationAt?: boolean
+  incidentKey?: boolean
+  clinic?: boolean | Prisma.ClinicDefaultArgs<ExtArgs>
+  clinicPatient?: boolean | Prisma.Flag$clinicPatientArgs<ExtArgs>
 }, ExtArgs["result"]["flag"]>
 
 export type FlagSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  clinicId?: boolean
+  clinicPatientId?: boolean
+  priority?: boolean
   kind?: boolean
-  patientId?: boolean
-  doctorId?: boolean
-  text?: boolean
-  at?: boolean
-  resolved?: boolean
-  patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
-  doctor?: boolean | Prisma.Flag$doctorArgs<ExtArgs>
+  textEnc?: boolean
+  messageId?: boolean
+  assigneeUserId?: boolean
+  createdAt?: boolean
+  acknowledgedAt?: boolean
+  acknowledgedByUserId?: boolean
+  resolvedAt?: boolean
+  resolvedByUserId?: boolean
+  outcome?: boolean
+  outcomeNoteEnc?: boolean
+  snoozedUntil?: boolean
+  escalationLevel?: boolean
+  nextEscalationAt?: boolean
+  incidentKey?: boolean
+  clinic?: boolean | Prisma.ClinicDefaultArgs<ExtArgs>
+  clinicPatient?: boolean | Prisma.Flag$clinicPatientArgs<ExtArgs>
 }, ExtArgs["result"]["flag"]>
 
 export type FlagSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  clinicId?: boolean
+  clinicPatientId?: boolean
+  priority?: boolean
   kind?: boolean
-  patientId?: boolean
-  doctorId?: boolean
-  text?: boolean
-  at?: boolean
-  resolved?: boolean
-  patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
-  doctor?: boolean | Prisma.Flag$doctorArgs<ExtArgs>
+  textEnc?: boolean
+  messageId?: boolean
+  assigneeUserId?: boolean
+  createdAt?: boolean
+  acknowledgedAt?: boolean
+  acknowledgedByUserId?: boolean
+  resolvedAt?: boolean
+  resolvedByUserId?: boolean
+  outcome?: boolean
+  outcomeNoteEnc?: boolean
+  snoozedUntil?: boolean
+  escalationLevel?: boolean
+  nextEscalationAt?: boolean
+  incidentKey?: boolean
+  clinic?: boolean | Prisma.ClinicDefaultArgs<ExtArgs>
+  clinicPatient?: boolean | Prisma.Flag$clinicPatientArgs<ExtArgs>
 }, ExtArgs["result"]["flag"]>
 
 export type FlagSelectScalar = {
   id?: boolean
+  clinicId?: boolean
+  clinicPatientId?: boolean
+  priority?: boolean
   kind?: boolean
-  patientId?: boolean
-  doctorId?: boolean
-  text?: boolean
-  at?: boolean
-  resolved?: boolean
+  textEnc?: boolean
+  messageId?: boolean
+  assigneeUserId?: boolean
+  createdAt?: boolean
+  acknowledgedAt?: boolean
+  acknowledgedByUserId?: boolean
+  resolvedAt?: boolean
+  resolvedByUserId?: boolean
+  outcome?: boolean
+  outcomeNoteEnc?: boolean
+  snoozedUntil?: boolean
+  escalationLevel?: boolean
+  nextEscalationAt?: boolean
+  incidentKey?: boolean
 }
 
-export type FlagOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "kind" | "patientId" | "doctorId" | "text" | "at" | "resolved", ExtArgs["result"]["flag"]>
+export type FlagOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clinicId" | "clinicPatientId" | "priority" | "kind" | "textEnc" | "messageId" | "assigneeUserId" | "createdAt" | "acknowledgedAt" | "acknowledgedByUserId" | "resolvedAt" | "resolvedByUserId" | "outcome" | "outcomeNoteEnc" | "snoozedUntil" | "escalationLevel" | "nextEscalationAt" | "incidentKey", ExtArgs["result"]["flag"]>
 export type FlagInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
-  doctor?: boolean | Prisma.Flag$doctorArgs<ExtArgs>
+  clinic?: boolean | Prisma.ClinicDefaultArgs<ExtArgs>
+  clinicPatient?: boolean | Prisma.Flag$clinicPatientArgs<ExtArgs>
 }
 export type FlagIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
-  doctor?: boolean | Prisma.Flag$doctorArgs<ExtArgs>
+  clinic?: boolean | Prisma.ClinicDefaultArgs<ExtArgs>
+  clinicPatient?: boolean | Prisma.Flag$clinicPatientArgs<ExtArgs>
 }
 export type FlagIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
-  doctor?: boolean | Prisma.Flag$doctorArgs<ExtArgs>
+  clinic?: boolean | Prisma.ClinicDefaultArgs<ExtArgs>
+  clinicPatient?: boolean | Prisma.Flag$clinicPatientArgs<ExtArgs>
 }
 
 export type $FlagPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Flag"
   objects: {
-    patient: Prisma.$PatientPayload<ExtArgs>
-    doctor: Prisma.$DoctorPayload<ExtArgs> | null
+    clinic: Prisma.$ClinicPayload<ExtArgs>
+    clinicPatient: Prisma.$ClinicPatientPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
+    clinicId: string
+    clinicPatientId: string | null
+    priority: $Enums.FlagPriority
+    kind: $Enums.FlagKind
     /**
-     * missed | question | emergency
+     * Null once the retention job has blanked it.
      */
-    kind: string
-    patientId: string
-    doctorId: string | null
-    text: string
-    at: Date
-    resolved: boolean
+    textEnc: string | null
+    /**
+     * The inbound message that raised the flag, if any.
+     */
+    messageId: string | null
+    assigneeUserId: string | null
+    createdAt: Date
+    acknowledgedAt: Date | null
+    acknowledgedByUserId: string | null
+    resolvedAt: Date | null
+    resolvedByUserId: string | null
+    outcome: $Enums.FlagOutcome | null
+    outcomeNoteEnc: string | null
+    snoozedUntil: Date | null
+    /**
+     * P0 SLA ladder (section 9): how many steps have run (0 none, 1 first alert, 2 re-alert at 5 min, 3 at 10 min, 4 everyone at 15 min, 5 ops at 30 min).
+     */
+    escalationLevel: number
+    /**
+     * When the next step is due; null when there is none (acknowledged, resolved, or the ladder is complete).
+     */
+    nextEscalationAt: Date | null
+    /**
+     * Groups one incident into one flag (a batched outage flag per clinic, one streak flag per streak, one unreachable flag per run of failures).
+     */
+    incidentKey: string | null
   }, ExtArgs["result"]["flag"]>
   composites: {}
 }
@@ -1091,8 +1641,8 @@ readonly fields: FlagFieldRefs;
  */
 export interface Prisma__FlagClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  patient<T extends Prisma.PatientDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PatientDefaultArgs<ExtArgs>>): Prisma.Prisma__PatientClient<runtime.Types.Result.GetResult<Prisma.$PatientPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  doctor<T extends Prisma.Flag$doctorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Flag$doctorArgs<ExtArgs>>): Prisma.Prisma__DoctorClient<runtime.Types.Result.GetResult<Prisma.$DoctorPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  clinic<T extends Prisma.ClinicDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClinicDefaultArgs<ExtArgs>>): Prisma.Prisma__ClinicClient<runtime.Types.Result.GetResult<Prisma.$ClinicPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  clinicPatient<T extends Prisma.Flag$clinicPatientArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Flag$clinicPatientArgs<ExtArgs>>): Prisma.Prisma__ClinicPatientClient<runtime.Types.Result.GetResult<Prisma.$ClinicPatientPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1123,12 +1673,24 @@ export interface Prisma__FlagClient<T, Null = never, ExtArgs extends runtime.Typ
  */
 export interface FlagFieldRefs {
   readonly id: Prisma.FieldRef<"Flag", 'String'>
-  readonly kind: Prisma.FieldRef<"Flag", 'String'>
-  readonly patientId: Prisma.FieldRef<"Flag", 'String'>
-  readonly doctorId: Prisma.FieldRef<"Flag", 'String'>
-  readonly text: Prisma.FieldRef<"Flag", 'String'>
-  readonly at: Prisma.FieldRef<"Flag", 'DateTime'>
-  readonly resolved: Prisma.FieldRef<"Flag", 'Boolean'>
+  readonly clinicId: Prisma.FieldRef<"Flag", 'String'>
+  readonly clinicPatientId: Prisma.FieldRef<"Flag", 'String'>
+  readonly priority: Prisma.FieldRef<"Flag", 'FlagPriority'>
+  readonly kind: Prisma.FieldRef<"Flag", 'FlagKind'>
+  readonly textEnc: Prisma.FieldRef<"Flag", 'String'>
+  readonly messageId: Prisma.FieldRef<"Flag", 'String'>
+  readonly assigneeUserId: Prisma.FieldRef<"Flag", 'String'>
+  readonly createdAt: Prisma.FieldRef<"Flag", 'DateTime'>
+  readonly acknowledgedAt: Prisma.FieldRef<"Flag", 'DateTime'>
+  readonly acknowledgedByUserId: Prisma.FieldRef<"Flag", 'String'>
+  readonly resolvedAt: Prisma.FieldRef<"Flag", 'DateTime'>
+  readonly resolvedByUserId: Prisma.FieldRef<"Flag", 'String'>
+  readonly outcome: Prisma.FieldRef<"Flag", 'FlagOutcome'>
+  readonly outcomeNoteEnc: Prisma.FieldRef<"Flag", 'String'>
+  readonly snoozedUntil: Prisma.FieldRef<"Flag", 'DateTime'>
+  readonly escalationLevel: Prisma.FieldRef<"Flag", 'Int'>
+  readonly nextEscalationAt: Prisma.FieldRef<"Flag", 'DateTime'>
+  readonly incidentKey: Prisma.FieldRef<"Flag", 'String'>
 }
     
 
@@ -1363,6 +1925,7 @@ export type FlagCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * The data used to create many Flags.
    */
   data: Prisma.FlagCreateManyInput | Prisma.FlagCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -1381,6 +1944,7 @@ export type FlagCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions
    * The data used to create many Flags.
    */
   data: Prisma.FlagCreateManyInput | Prisma.FlagCreateManyInput[]
+  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */
@@ -1528,22 +2092,22 @@ export type FlagDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
 }
 
 /**
- * Flag.doctor
+ * Flag.clinicPatient
  */
-export type Flag$doctorArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type Flag$clinicPatientArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the Doctor
+   * Select specific fields to fetch from the ClinicPatient
    */
-  select?: Prisma.DoctorSelect<ExtArgs> | null
+  select?: Prisma.ClinicPatientSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the Doctor
+   * Omit specific fields from the ClinicPatient
    */
-  omit?: Prisma.DoctorOmit<ExtArgs> | null
+  omit?: Prisma.ClinicPatientOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.DoctorInclude<ExtArgs> | null
-  where?: Prisma.DoctorWhereInput
+  include?: Prisma.ClinicPatientInclude<ExtArgs> | null
+  where?: Prisma.ClinicPatientWhereInput
 }
 
 /**

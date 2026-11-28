@@ -1,12 +1,16 @@
-import { T, fill, planLine } from '../src/lib/i18n';
-import { buildDoseDrafts } from '../src/lib/schedule';
-import type { Lang } from '../src/types';
+import { T, bareDoctorName, fill, planLine } from '@rem/core';
+import { clinicLabel } from './bot/sender';
+import { ttsConfigured } from './tts';
 import { db } from './db';
-import type { Doctor, Patient, Visit } from './generated/client';
-import { itemsOf, partnerLanguage } from './helpers';
-import { deliver, sendAudioNote } from './messaging';
-import { S } from './strings';
-import { synthesize } from './tts';
+import { grantSharing, recordConsent } from './consent';
+import type { User, Visit } from './generated/client';
+import { firstName, patientLanguage, patientName, visitItems } from './helpers';
+import { sendTo, windowOpen } from './outbox';
+import { afterPlanSent } from './partner';
+import { createSchedule } from './schedule';
+import { applySupersede } from './supersede';
+import { loadPatient, type PatientRec } from './people';
+import { render } from './templates';
 
 const CHUNK = 850;
 
@@ -26,55 +30,83 @@ export function planChunks(greeting: string, lines: string[], footer: string): s
   return chunks;
 }
 
-export async function sendConsentRequest(p: Patient, d: Doctor) {
-  const lang = p.language as Lang;
-  let text = fill(S[lang].consent, { doctor: d.name, clinic: d.clinic || d.name });
-  if (p.companionOn && p.companionName) text += ' ' + fill(S[lang].consentPartner, { partner: p.companionName });
-  await deliver(p, 'patient', {
-    template: 'consent',
-    text,
+/** The consent request (PRODUCT_PLAN 5.6, frozen text): sent as the `consent_request` template, or as the same text with buttons inside the window. */
+export async function sendConsentRequest(p: PatientRec, d: User, kind: 'first' | 'nudge' = 'first', key?: string) {
+  const lang = patientLanguage(p);
+  const r = render('consent_request', lang, { doctor: bareDoctorName(d.name), clinic: clinicLabel(p), name: firstName(patientName(p)) });
+  await sendTo(p, 'patient', {
+    class: 'consent', text: r.text, template: { name: 'consent_request', params: r.params },
     buttons: [
-      { id: `consent:${p.id}:yes`, title: S[lang].agree },
-      { id: `consent:${p.id}:no`, title: S[lang].decline },
+      { id: `consent:${p.id}:yes`, title: r.buttons[0] },
+      { id: `consent:${p.id}:no`, title: r.buttons[1] },
+      { id: `consent:${p.id}:listen`, title: r.buttons[2] },
     ],
+    idempotencyKey: key ?? `consent:${p.id}:${kind}:${p.consentRequestedAt?.getTime() ?? 'first'}`,
   });
+  await db.clinicPatient.update({ where: { id: p.id }, data: kind === 'first' ? { consentRequestedAt: new Date(), consentNudgedAt: null, consentFlaggedAt: null } : { consentNudgedAt: new Date() } });
 }
 
-/** Greeting, numbered plan, voice note, partner intro, then the reminder schedule. Only after consent (rule 4). */
-export async function sendPlan(p: Patient, visit: Visit, d: Doctor) {
-  const lang = p.language as Lang;
+/** The full plan as messages in the patient's language: numbered lines (never cut), then a voice note when text-to-speech is set up. */
+export async function sendPlanMessages(p: PatientRec, visit: Visit, d: User, keyPrefix = `plan:${visit.id}`) {
+  const lang = patientLanguage(p);
   const s = T[lang];
-  const items = itemsOf(visit.items);
+  const items = visitItems(visit);
   const order = { medicine: 0, routine: 1, followup: 2 } as const;
   const sorted = [...items].sort((a, b) => order[a.type] - order[b.type]);
-  const greeting = fill(s.greeting, { patient: p.name, doctor: d.name });
+  const greeting = fill(s.greeting, { patient: patientName(p), doctor: d.name });
   const lines = sorted.map((it, i) => `${i + 1}. ${planLine(it, lang)}`);
   const footer = fill(s.planFooter, { taken: s.taken });
-  for (const text of planChunks(greeting, lines, footer)) await deliver(p, 'patient', { template: 'plan', text });
-
-  const voice = await synthesize([greeting, ...lines, footer].join('\n'), lang);
-  if (voice) await sendAudioNote(p, voice);
-
-  if (p.companionOn && p.companionName) {
-    const pl = partnerLanguage(p);
-    await deliver(p, 'partner', { template: 'partner_intro', text: fill(T[pl].partnerIntro, { partner: p.companionName, patient: p.name, doctor: d.name }) }, pl);
-  }
-
-  const now = Date.now();
-  await db.doseEvent.createMany({
-    data: buildDoseDrafts(items, now, now).map((x) => ({
-      itemId: x.itemId, visitId: visit.id, patientId: p.id, scheduledTime: new Date(x.scheduledTime), entry: x.entry as object, tracked: x.tracked,
-    })),
-  });
-  await db.visit.update({ where: { id: visit.id }, data: { planSent: true } });
+  const chunks = planChunks(greeting, lines, footer);
+  for (const [i, text] of chunks.entries()) await sendTo(p, 'patient', { class: 'plan', text, idempotencyKey: `${keyPrefix}:${i}` });
+  // The text goes to Google's text-to-speech, so it carries only what a non-reader needs to hear: the first name, the doctor and the plan.
+  const spoken = fill(s.greeting, { patient: firstName(patientName(p)), doctor: d.name });
+  if (ttsConfigured()) await sendTo(p, 'patient', { class: 'plan', text: [spoken, ...lines, footer].join('\n'), attachment: 'voice', idempotencyKey: `${keyPrefix}:voice` });
 }
 
-/** Patient tapped "I agree": grant this doctor access to history and send every held plan. */
-export async function onConsentGiven(p: Patient) {
-  const updated = await db.patient.update({ where: { id: p.id }, data: { consent: 'given', consentAt: new Date() } });
-  const held = await db.visit.findMany({ where: { patientId: p.id, planSent: false }, include: { doctor: true }, orderBy: { date: 'asc' } });
+/**
+ * Plan for a patient who has consented. Window open: the full plan now. Window closed: only the `plan_ready` template; the full plan
+ * follows when the patient taps "View plan" (sendHeldPlan). A plan that replaces earlier medicines (F14) goes out as `plan_update` instead:
+ * "Dr X has made a change to your medicine reminders", then the plan itself. Either way the schedule starts, and an approved partner flow
+ * begins once the patient's window is open (partner.ts): nobody but the patient is messaged before they agree.
+ */
+export async function sendPlan(p: PatientRec, visit: Visit, d: User) {
+  const lang = patientLanguage(p);
+  const open = windowOpen(p.profile.contact);
+  const replaced = (await applySupersede(visit.id)) > 0;
+  if (replaced) {
+    const r = render('plan_update', lang, { doctor: bareDoctorName(d.name), clinic: clinicLabel(p) });
+    if (open) {
+      await sendTo(p, 'patient', { class: 'info', text: r.text, idempotencyKey: `plan:${visit.id}:update` });
+      await sendPlanMessages(p, visit, d);
+    } else {
+      await sendTo(p, 'patient', { class: 'info', text: r.text, template: { name: 'plan_update', params: r.params }, buttons: [{ id: `plan:${visit.id}`, title: r.buttons[0] }], idempotencyKey: `plan:${visit.id}:update` });
+    }
+  } else if (open) {
+    await sendPlanMessages(p, visit, d);
+  } else {
+    const r = render('plan_ready', lang, { doctor: bareDoctorName(d.name), clinic: clinicLabel(p), name: firstName(patientName(p)) });
+    await sendTo(p, 'patient', { class: 'plan', text: r.text, template: { name: 'plan_ready', params: r.params }, buttons: [{ id: `plan:${visit.id}`, title: r.buttons[0] }], idempotencyKey: `plan:${visit.id}:ready` });
+  }
+  await createSchedule(p, visit);
+  await db.visit.update({ where: { id: visit.id }, data: { planSentAt: new Date() } });
+  if (open) await afterPlanSent(p);
+}
+
+/** The patient tapped "View plan" (or "View") on a template: the window is open now, so the full plan goes out. */
+export async function sendHeldPlan(p: PatientRec, visitId: string) {
+  const visit = await db.visit.findFirst({ where: { id: visitId, clinicPatientId: p.id }, include: { doctor: true } });
+  if (!visit) return;
+  await sendPlanMessages(p, visit, visit.doctor);
+  await afterPlanSent((await loadPatient(p.id))!);
+}
+
+/** Patient tapped "I agree": send every held plan (the patient's own agreement is what grants this clinic their history, rule 4). */
+export async function onConsentGiven(p: PatientRec, waMessageId?: string) {
+  await recordConsent({ profileId: p.profileId, clinicId: p.clinicId, purpose: 'MESSAGING', action: 'GIVEN', language: patientLanguage(p), channel: 'WHATSAPP_BUTTON', waMessageId });
+  const updated = (await loadPatient(p.id))!;
+  const held = await db.visit.findMany({ where: { clinicPatientId: p.id, planSentAt: null, status: 'active' }, include: { doctor: true }, orderBy: { date: 'asc' } });
   for (const v of held) {
-    await db.sharingGrant.upsert({ where: { patientId_doctorId: { patientId: p.id, doctorId: v.doctorId } }, create: { patientId: p.id, doctorId: v.doctorId }, update: {} });
+    await grantSharing(p.profileId, p.clinicId, 'CONSENT_BUTTON', patientLanguage(p), 'WHATSAPP_BUTTON');
     await sendPlan(updated, v, v.doctor);
   }
   return held.length;

@@ -51,15 +51,40 @@ export const AnyNull = runtime.AnyNull
 
 
 export const ModelName = {
-  Doctor: 'Doctor',
-  OtpCode: 'OtpCode',
+  Clinic: 'Clinic',
+  User: 'User',
+  Membership: 'Membership',
+  Invite: 'Invite',
+  AdminUser: 'AdminUser',
   AuthSession: 'AuthSession',
-  Patient: 'Patient',
+  OtpCode: 'OtpCode',
+  DeviceToken: 'DeviceToken',
+  Contact: 'Contact',
+  Profile: 'Profile',
+  ClinicPatient: 'ClinicPatient',
+  ConnectCode: 'ConnectCode',
+  ConsentText: 'ConsentText',
+  ConsentRecord: 'ConsentRecord',
   SharingGrant: 'SharingGrant',
   Visit: 'Visit',
+  ReminderGroup: 'ReminderGroup',
   DoseEvent: 'DoseEvent',
+  ItemSupersede: 'ItemSupersede',
+  PlanAction: 'PlanAction',
+  OpsEscalation: 'OpsEscalation',
+  Flag: 'Flag',
+  WhatsAppSender: 'WhatsAppSender',
+  MessageTemplate: 'MessageTemplate',
   Message: 'Message',
-  Flag: 'Flag'
+  WebhookEvent: 'WebhookEvent',
+  UsageRecord: 'UsageRecord',
+  AuditLog: 'AuditLog',
+  DataRequest: 'DataRequest',
+  ErasureTombstone: 'ErasureTombstone',
+  FeatureFlag: 'FeatureFlag',
+  ClinicVerification: 'ClinicVerification',
+  OpsAction: 'OpsAction',
+  SystemHeartbeat: 'SystemHeartbeat'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -69,24 +94,114 @@ export type ModelName = (typeof ModelName)[keyof typeof ModelName]
  */
 
 export const TransactionIsolationLevel = runtime.makeStrictEnum({
+  ReadUncommitted: 'ReadUncommitted',
+  ReadCommitted: 'ReadCommitted',
+  RepeatableRead: 'RepeatableRead',
   Serializable: 'Serializable'
 } as const)
 
 export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof typeof TransactionIsolationLevel]
 
 
-export const DoctorScalarFieldEnum = {
+export const ClinicScalarFieldEnum = {
   id: 'id',
   name: 'name',
-  clinic: 'clinic',
-  languageProfile: 'languageProfile',
+  displayName: 'displayName',
+  phone: 'phone',
+  address: 'address',
+  city: 'city',
+  timezone: 'timezone',
+  languages: 'languages',
+  opdHours: 'opdHours',
+  status: 'status',
+  senderId: 'senderId',
+  settings: 'settings',
+  awayFrom: 'awayFrom',
+  awayUntil: 'awayUntil',
+  awayDelegatePhoneEnc: 'awayDelegatePhoneEnc',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ClinicScalarFieldEnum = (typeof ClinicScalarFieldEnum)[keyof typeof ClinicScalarFieldEnum]
+
+
+export const UserScalarFieldEnum = {
+  id: 'id',
   phoneHash: 'phoneHash',
   phoneEnc: 'phoneEnc',
+  name: 'name',
+  email: 'email',
+  registrationNo: 'registrationNo',
+  languageProfile: 'languageProfile',
   personalDictionary: 'personalDictionary',
+  shareDictionary: 'shareDictionary',
+  afterHoursAlerts: 'afterHoursAlerts',
+  status: 'status',
+  lastLoginAt: 'lastLoginAt',
   createdAt: 'createdAt'
 } as const
 
-export type DoctorScalarFieldEnum = (typeof DoctorScalarFieldEnum)[keyof typeof DoctorScalarFieldEnum]
+export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const MembershipScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  clinicId: 'clinicId',
+  role: 'role',
+  status: 'status',
+  createdAt: 'createdAt',
+  removedAt: 'removedAt'
+} as const
+
+export type MembershipScalarFieldEnum = (typeof MembershipScalarFieldEnum)[keyof typeof MembershipScalarFieldEnum]
+
+
+export const InviteScalarFieldEnum = {
+  id: 'id',
+  clinicId: 'clinicId',
+  role: 'role',
+  phoneHash: 'phoneHash',
+  phoneEnc: 'phoneEnc',
+  tokenHash: 'tokenHash',
+  invitedByUserId: 'invitedByUserId',
+  invitedByAdminId: 'invitedByAdminId',
+  expiresAt: 'expiresAt',
+  acceptedAt: 'acceptedAt',
+  revokedAt: 'revokedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type InviteScalarFieldEnum = (typeof InviteScalarFieldEnum)[keyof typeof InviteScalarFieldEnum]
+
+
+export const AdminUserScalarFieldEnum = {
+  id: 'id',
+  email: 'email',
+  name: 'name',
+  role: 'role',
+  active: 'active',
+  lastLoginAt: 'lastLoginAt',
+  createdAt: 'createdAt'
+} as const
+
+export type AdminUserScalarFieldEnum = (typeof AdminUserScalarFieldEnum)[keyof typeof AdminUserScalarFieldEnum]
+
+
+export const AuthSessionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  clinicId: 'clinicId',
+  kind: 'kind',
+  deviceId: 'deviceId',
+  expiresAt: 'expiresAt',
+  lastSeenAt: 'lastSeenAt',
+  revokedAt: 'revokedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type AuthSessionScalarFieldEnum = (typeof AuthSessionScalarFieldEnum)[keyof typeof AuthSessionScalarFieldEnum]
 
 
 export const OtpCodeScalarFieldEnum = {
@@ -102,41 +217,140 @@ export const OtpCodeScalarFieldEnum = {
 export type OtpCodeScalarFieldEnum = (typeof OtpCodeScalarFieldEnum)[keyof typeof OtpCodeScalarFieldEnum]
 
 
-export const AuthSessionScalarFieldEnum = {
+export const DeviceTokenScalarFieldEnum = {
   id: 'id',
-  doctorId: 'doctorId',
-  expiresAt: 'expiresAt',
-  createdAt: 'createdAt'
+  userId: 'userId',
+  sessionId: 'sessionId',
+  platform: 'platform',
+  token: 'token',
+  createdAt: 'createdAt',
+  lastSeenAt: 'lastSeenAt',
+  revokedAt: 'revokedAt'
 } as const
 
-export type AuthSessionScalarFieldEnum = (typeof AuthSessionScalarFieldEnum)[keyof typeof AuthSessionScalarFieldEnum]
+export type DeviceTokenScalarFieldEnum = (typeof DeviceTokenScalarFieldEnum)[keyof typeof DeviceTokenScalarFieldEnum]
 
 
-export const PatientScalarFieldEnum = {
+export const ContactScalarFieldEnum = {
   id: 'id',
-  name: 'name',
   phoneHash: 'phoneHash',
   phoneEnc: 'phoneEnc',
-  language: 'language',
-  consent: 'consent',
-  consentAt: 'consentAt',
-  companionOn: 'companionOn',
-  companionName: 'companionName',
-  companionPhoneHash: 'companionPhoneHash',
-  companionPhoneEnc: 'companionPhoneEnc',
-  companionLanguage: 'companionLanguage',
+  optedOutAt: 'optedOutAt',
   lastInboundAt: 'lastInboundAt',
-  partnerInboundAt: 'partnerInboundAt',
+  erasedAt: 'erasedAt',
+  unreachableSince: 'unreachableSince',
+  unknownNoticeAt: 'unknownNoticeAt',
+  awaiting: 'awaiting',
+  awaitingAt: 'awaitingAt',
+  langDrift: 'langDrift',
+  langOffered: 'langOffered',
   createdAt: 'createdAt'
 } as const
 
-export type PatientScalarFieldEnum = (typeof PatientScalarFieldEnum)[keyof typeof PatientScalarFieldEnum]
+export type ContactScalarFieldEnum = (typeof ContactScalarFieldEnum)[keyof typeof ContactScalarFieldEnum]
+
+
+export const ProfileScalarFieldEnum = {
+  id: 'id',
+  contactId: 'contactId',
+  nameEnc: 'nameEnc',
+  language: 'language',
+  erasedAt: 'erasedAt',
+  status: 'status',
+  provisionalClinicId: 'provisionalClinicId',
+  mergedIntoId: 'mergedIntoId',
+  createdAt: 'createdAt'
+} as const
+
+export type ProfileScalarFieldEnum = (typeof ProfileScalarFieldEnum)[keyof typeof ProfileScalarFieldEnum]
+
+
+export const ClinicPatientScalarFieldEnum = {
+  id: 'id',
+  clinicId: 'clinicId',
+  profileId: 'profileId',
+  timezone: 'timezone',
+  messagingConsent: 'messagingConsent',
+  consentRequestedAt: 'consentRequestedAt',
+  consentNudgedAt: 'consentNudgedAt',
+  consentFlaggedAt: 'consentFlaggedAt',
+  numberLockedAt: 'numberLockedAt',
+  optInMethod: 'optInMethod',
+  optInAt: 'optInAt',
+  optInByUserId: 'optInByUserId',
+  canRead: 'canRead',
+  quietStart: 'quietStart',
+  quietEnd: 'quietEnd',
+  partnerStatus: 'partnerStatus',
+  partnerContactId: 'partnerContactId',
+  partnerNameEnc: 'partnerNameEnc',
+  partnerLanguage: 'partnerLanguage',
+  partnerOptInAt: 'partnerOptInAt',
+  partnerPrevContactId: 'partnerPrevContactId',
+  partnerPrevLanguage: 'partnerPrevLanguage',
+  pausedUntil: 'pausedUntil',
+  deceasedAt: 'deceasedAt',
+  archivedAt: 'archivedAt',
+  todayOn: 'todayOn',
+  createdAt: 'createdAt'
+} as const
+
+export type ClinicPatientScalarFieldEnum = (typeof ClinicPatientScalarFieldEnum)[keyof typeof ClinicPatientScalarFieldEnum]
+
+
+export const ConnectCodeScalarFieldEnum = {
+  id: 'id',
+  clinicId: 'clinicId',
+  clinicPatientId: 'clinicPatientId',
+  code: 'code',
+  createdByUserId: 'createdByUserId',
+  expiresAt: 'expiresAt',
+  usedAt: 'usedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type ConnectCodeScalarFieldEnum = (typeof ConnectCodeScalarFieldEnum)[keyof typeof ConnectCodeScalarFieldEnum]
+
+
+export const ConsentTextScalarFieldEnum = {
+  id: 'id',
+  key: 'key',
+  version: 'version',
+  language: 'language',
+  body: 'body',
+  templateName: 'templateName',
+  effectiveFrom: 'effectiveFrom',
+  retiredAt: 'retiredAt'
+} as const
+
+export type ConsentTextScalarFieldEnum = (typeof ConsentTextScalarFieldEnum)[keyof typeof ConsentTextScalarFieldEnum]
+
+
+export const ConsentRecordScalarFieldEnum = {
+  id: 'id',
+  profileId: 'profileId',
+  clinicId: 'clinicId',
+  purpose: 'purpose',
+  action: 'action',
+  consentTextId: 'consentTextId',
+  language: 'language',
+  channel: 'channel',
+  contactId: 'contactId',
+  waMessageId: 'waMessageId',
+  at: 'at'
+} as const
+
+export type ConsentRecordScalarFieldEnum = (typeof ConsentRecordScalarFieldEnum)[keyof typeof ConsentRecordScalarFieldEnum]
 
 
 export const SharingGrantScalarFieldEnum = {
-  patientId: 'patientId',
-  doctorId: 'doctorId',
-  createdAt: 'createdAt'
+  id: 'id',
+  profileId: 'profileId',
+  clinicId: 'clinicId',
+  scope: 'scope',
+  source: 'source',
+  createdAt: 'createdAt',
+  revokedAt: 'revokedAt'
 } as const
 
 export type SharingGrantScalarFieldEnum = (typeof SharingGrantScalarFieldEnum)[keyof typeof SharingGrantScalarFieldEnum]
@@ -144,68 +358,326 @@ export type SharingGrantScalarFieldEnum = (typeof SharingGrantScalarFieldEnum)[k
 
 export const VisitScalarFieldEnum = {
   id: 'id',
-  patientId: 'patientId',
-  doctorId: 'doctorId',
+  clinicId: 'clinicId',
+  clinicPatientId: 'clinicPatientId',
+  doctorUserId: 'doctorUserId',
   date: 'date',
   transcriptEnc: 'transcriptEnc',
-  items: 'items',
+  itemsEnc: 'itemsEnc',
+  readbackTextEnc: 'readbackTextEnc',
+  version: 'version',
+  supersedesId: 'supersedesId',
+  status: 'status',
+  remindersStoppedAt: 'remindersStoppedAt',
+  idempotencyKey: 'idempotencyKey',
   confirmedAt: 'confirmedAt',
-  planSent: 'planSent'
+  undoUntil: 'undoUntil',
+  planSentAt: 'planSentAt'
 } as const
 
 export type VisitScalarFieldEnum = (typeof VisitScalarFieldEnum)[keyof typeof VisitScalarFieldEnum]
 
 
+export const ReminderGroupScalarFieldEnum = {
+  id: 'id',
+  clinicId: 'clinicId',
+  clinicPatientId: 'clinicPatientId',
+  scheduledAt: 'scheduledAt',
+  kind: 'kind',
+  status: 'status',
+  remindersSent: 'remindersSent',
+  firstSentAt: 'firstSentAt',
+  snoozeUntil: 'snoozeUntil',
+  nextActionAt: 'nextActionAt',
+  partnerNextAt: 'partnerNextAt',
+  confirmedBy: 'confirmedBy',
+  createdAt: 'createdAt'
+} as const
+
+export type ReminderGroupScalarFieldEnum = (typeof ReminderGroupScalarFieldEnum)[keyof typeof ReminderGroupScalarFieldEnum]
+
+
 export const DoseEventScalarFieldEnum = {
   id: 'id',
-  itemId: 'itemId',
+  clinicId: 'clinicId',
+  clinicPatientId: 'clinicPatientId',
   visitId: 'visitId',
-  patientId: 'patientId',
+  groupId: 'groupId',
+  itemId: 'itemId',
   scheduledTime: 'scheduledTime',
   status: 'status',
   confirmedBy: 'confirmedBy',
+  confirmedAt: 'confirmedAt',
   remindersSent: 'remindersSent',
-  nextAt: 'nextAt',
-  partnerNextAt: 'partnerNextAt',
+  holdActionId: 'holdActionId',
   entry: 'entry',
-  tracked: 'tracked'
+  tracked: 'tracked',
+  createdAt: 'createdAt'
 } as const
 
 export type DoseEventScalarFieldEnum = (typeof DoseEventScalarFieldEnum)[keyof typeof DoseEventScalarFieldEnum]
 
 
+export const ItemSupersedeScalarFieldEnum = {
+  id: 'id',
+  clinicId: 'clinicId',
+  visitId: 'visitId',
+  itemId: 'itemId',
+  oldVisitId: 'oldVisitId',
+  oldItemId: 'oldItemId',
+  appliedAt: 'appliedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type ItemSupersedeScalarFieldEnum = (typeof ItemSupersedeScalarFieldEnum)[keyof typeof ItemSupersedeScalarFieldEnum]
+
+
+export const PlanActionScalarFieldEnum = {
+  id: 'id',
+  clinicId: 'clinicId',
+  clinicPatientId: 'clinicPatientId',
+  kind: 'kind',
+  targets: 'targets',
+  wholePlan: 'wholePlan',
+  pauseUntil: 'pauseUntil',
+  reasonEnc: 'reasonEnc',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt',
+  promptedAt: 'promptedAt',
+  resolvedAt: 'resolvedAt',
+  resolution: 'resolution'
+} as const
+
+export type PlanActionScalarFieldEnum = (typeof PlanActionScalarFieldEnum)[keyof typeof PlanActionScalarFieldEnum]
+
+
+export const OpsEscalationScalarFieldEnum = {
+  id: 'id',
+  clinicId: 'clinicId',
+  flagId: 'flagId',
+  afterHours: 'afterHours',
+  createdAt: 'createdAt',
+  resolvedAt: 'resolvedAt'
+} as const
+
+export type OpsEscalationScalarFieldEnum = (typeof OpsEscalationScalarFieldEnum)[keyof typeof OpsEscalationScalarFieldEnum]
+
+
+export const FlagScalarFieldEnum = {
+  id: 'id',
+  clinicId: 'clinicId',
+  clinicPatientId: 'clinicPatientId',
+  priority: 'priority',
+  kind: 'kind',
+  textEnc: 'textEnc',
+  messageId: 'messageId',
+  assigneeUserId: 'assigneeUserId',
+  createdAt: 'createdAt',
+  acknowledgedAt: 'acknowledgedAt',
+  acknowledgedByUserId: 'acknowledgedByUserId',
+  resolvedAt: 'resolvedAt',
+  resolvedByUserId: 'resolvedByUserId',
+  outcome: 'outcome',
+  outcomeNoteEnc: 'outcomeNoteEnc',
+  snoozedUntil: 'snoozedUntil',
+  escalationLevel: 'escalationLevel',
+  nextEscalationAt: 'nextEscalationAt',
+  incidentKey: 'incidentKey'
+} as const
+
+export type FlagScalarFieldEnum = (typeof FlagScalarFieldEnum)[keyof typeof FlagScalarFieldEnum]
+
+
+export const WhatsAppSenderScalarFieldEnum = {
+  id: 'id',
+  phoneNumberId: 'phoneNumberId',
+  wabaId: 'wabaId',
+  displayName: 'displayName',
+  tokenSecretRef: 'tokenSecretRef',
+  qualityRating: 'qualityRating',
+  messagingTier: 'messagingTier',
+  isShared: 'isShared',
+  status: 'status',
+  createdAt: 'createdAt'
+} as const
+
+export type WhatsAppSenderScalarFieldEnum = (typeof WhatsAppSenderScalarFieldEnum)[keyof typeof WhatsAppSenderScalarFieldEnum]
+
+
+export const MessageTemplateScalarFieldEnum = {
+  id: 'id',
+  wabaId: 'wabaId',
+  name: 'name',
+  language: 'language',
+  category: 'category',
+  version: 'version',
+  body: 'body',
+  params: 'params',
+  buttons: 'buttons',
+  metaTemplateId: 'metaTemplateId',
+  status: 'status',
+  rejectionReason: 'rejectionReason',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MessageTemplateScalarFieldEnum = (typeof MessageTemplateScalarFieldEnum)[keyof typeof MessageTemplateScalarFieldEnum]
+
+
 export const MessageScalarFieldEnum = {
   id: 'id',
-  patientId: 'patientId',
-  to: 'to',
+  seq: 'seq',
+  clinicId: 'clinicId',
+  contactId: 'contactId',
+  userId: 'userId',
+  recipientPhoneEnc: 'recipientPhoneEnc',
+  clinicPatientId: 'clinicPatientId',
+  senderId: 'senderId',
   direction: 'direction',
+  side: 'side',
+  kind: 'kind',
+  templateName: 'templateName',
   language: 'language',
-  text: 'text',
-  textEncrypted: 'textEncrypted',
-  audio: 'audio',
+  bodyEnc: 'bodyEnc',
   buttons: 'buttons',
   buttonActions: 'buttonActions',
-  doseEventId: 'doseEventId',
+  paramsEnc: 'paramsEnc',
+  attachment: 'attachment',
+  class: 'class',
   status: 'status',
+  mock: 'mock',
+  idempotencyKey: 'idempotencyKey',
+  attempts: 'attempts',
+  notBefore: 'notBefore',
+  expiresAt: 'expiresAt',
   waMessageId: 'waMessageId',
+  errorCode: 'errorCode',
   error: 'error',
+  pricingCategory: 'pricingCategory',
+  billable: 'billable',
+  doseEventId: 'doseEventId',
+  reminderGroupId: 'reminderGroupId',
+  createdAt: 'createdAt',
   sentAt: 'sentAt'
 } as const
 
 export type MessageScalarFieldEnum = (typeof MessageScalarFieldEnum)[keyof typeof MessageScalarFieldEnum]
 
 
-export const FlagScalarFieldEnum = {
+export const WebhookEventScalarFieldEnum = {
   id: 'id',
-  kind: 'kind',
-  patientId: 'patientId',
-  doctorId: 'doctorId',
-  text: 'text',
-  at: 'at',
-  resolved: 'resolved'
+  source: 'source',
+  externalId: 'externalId',
+  payloadEnc: 'payloadEnc',
+  receivedAt: 'receivedAt',
+  processedAt: 'processedAt',
+  attempts: 'attempts',
+  error: 'error'
 } as const
 
-export type FlagScalarFieldEnum = (typeof FlagScalarFieldEnum)[keyof typeof FlagScalarFieldEnum]
+export type WebhookEventScalarFieldEnum = (typeof WebhookEventScalarFieldEnum)[keyof typeof WebhookEventScalarFieldEnum]
+
+
+export const UsageRecordScalarFieldEnum = {
+  id: 'id',
+  clinicId: 'clinicId',
+  day: 'day',
+  metric: 'metric',
+  quantity: 'quantity',
+  costEstimatePaise: 'costEstimatePaise'
+} as const
+
+export type UsageRecordScalarFieldEnum = (typeof UsageRecordScalarFieldEnum)[keyof typeof UsageRecordScalarFieldEnum]
+
+
+export const AuditLogScalarFieldEnum = {
+  id: 'id',
+  at: 'at',
+  actorType: 'actorType',
+  actorId: 'actorId',
+  clinicId: 'clinicId',
+  action: 'action',
+  targetType: 'targetType',
+  targetId: 'targetId',
+  requestId: 'requestId',
+  ipHash: 'ipHash',
+  metadata: 'metadata'
+} as const
+
+export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typeof AuditLogScalarFieldEnum]
+
+
+export const DataRequestScalarFieldEnum = {
+  id: 'id',
+  contactId: 'contactId',
+  profileId: 'profileId',
+  clinicId: 'clinicId',
+  kind: 'kind',
+  channel: 'channel',
+  status: 'status',
+  receivedAt: 'receivedAt',
+  dueAt: 'dueAt',
+  completedAt: 'completedAt',
+  resolutionNote: 'resolutionNote',
+  handledByAdminId: 'handledByAdminId'
+} as const
+
+export type DataRequestScalarFieldEnum = (typeof DataRequestScalarFieldEnum)[keyof typeof DataRequestScalarFieldEnum]
+
+
+export const ErasureTombstoneScalarFieldEnum = {
+  id: 'id',
+  contactIdHash: 'contactIdHash',
+  erasedAt: 'erasedAt'
+} as const
+
+export type ErasureTombstoneScalarFieldEnum = (typeof ErasureTombstoneScalarFieldEnum)[keyof typeof ErasureTombstoneScalarFieldEnum]
+
+
+export const FeatureFlagScalarFieldEnum = {
+  id: 'id',
+  key: 'key',
+  clinicId: 'clinicId',
+  enabled: 'enabled'
+} as const
+
+export type FeatureFlagScalarFieldEnum = (typeof FeatureFlagScalarFieldEnum)[keyof typeof FeatureFlagScalarFieldEnum]
+
+
+export const ClinicVerificationScalarFieldEnum = {
+  id: 'id',
+  clinicId: 'clinicId',
+  doctorName: 'doctorName',
+  registrationNumber: 'registrationNumber',
+  council: 'council',
+  outcome: 'outcome',
+  checkedByAdminId: 'checkedByAdminId',
+  checkedAt: 'checkedAt',
+  notes: 'notes'
+} as const
+
+export type ClinicVerificationScalarFieldEnum = (typeof ClinicVerificationScalarFieldEnum)[keyof typeof ClinicVerificationScalarFieldEnum]
+
+
+export const OpsActionScalarFieldEnum = {
+  id: 'id',
+  flagId: 'flagId',
+  clinicId: 'clinicId',
+  adminId: 'adminId',
+  kind: 'kind',
+  note: 'note',
+  at: 'at'
+} as const
+
+export type OpsActionScalarFieldEnum = (typeof OpsActionScalarFieldEnum)[keyof typeof OpsActionScalarFieldEnum]
+
+
+export const SystemHeartbeatScalarFieldEnum = {
+  name: 'name',
+  beatAt: 'beatAt',
+  startedAt: 'startedAt'
+} as const
+
+export type SystemHeartbeatScalarFieldEnum = (typeof SystemHeartbeatScalarFieldEnum)[keyof typeof SystemHeartbeatScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -231,6 +703,14 @@ export const NullableJsonNullValueInput = {
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
 
 
+export const QueryMode = {
+  default: 'default',
+  insensitive: 'insensitive'
+} as const
+
+export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
+
+
 export const JsonNullValueFilter = {
   DbNull: DbNull,
   JsonNull: JsonNull,
@@ -238,14 +718,6 @@ export const JsonNullValueFilter = {
 } as const
 
 export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
-
-
-export const QueryMode = {
-  default: 'default',
-  insensitive: 'insensitive'
-} as const
-
-export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
 
 
 export const NullsOrder = {

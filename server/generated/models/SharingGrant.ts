@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model SharingGrant
- * The patient decides who can see their history (rule 4).
+ * Rule 4: the patient decides who sees their history. Per clinic, scoped to one Profile. revokedAt keeps the row for audit.
  */
 export type SharingGrantModel = runtime.Types.Result.DefaultSelection<Prisma.$SharingGrantPayload>
 
@@ -25,41 +25,65 @@ export type AggregateSharingGrant = {
 }
 
 export type SharingGrantMinAggregateOutputType = {
-  patientId: string | null
-  doctorId: string | null
+  id: string | null
+  profileId: string | null
+  clinicId: string | null
+  scope: $Enums.GrantScope | null
+  source: $Enums.GrantSource | null
   createdAt: Date | null
+  revokedAt: Date | null
 }
 
 export type SharingGrantMaxAggregateOutputType = {
-  patientId: string | null
-  doctorId: string | null
+  id: string | null
+  profileId: string | null
+  clinicId: string | null
+  scope: $Enums.GrantScope | null
+  source: $Enums.GrantSource | null
   createdAt: Date | null
+  revokedAt: Date | null
 }
 
 export type SharingGrantCountAggregateOutputType = {
-  patientId: number
-  doctorId: number
+  id: number
+  profileId: number
+  clinicId: number
+  scope: number
+  source: number
   createdAt: number
+  revokedAt: number
   _all: number
 }
 
 
 export type SharingGrantMinAggregateInputType = {
-  patientId?: true
-  doctorId?: true
+  id?: true
+  profileId?: true
+  clinicId?: true
+  scope?: true
+  source?: true
   createdAt?: true
+  revokedAt?: true
 }
 
 export type SharingGrantMaxAggregateInputType = {
-  patientId?: true
-  doctorId?: true
+  id?: true
+  profileId?: true
+  clinicId?: true
+  scope?: true
+  source?: true
   createdAt?: true
+  revokedAt?: true
 }
 
 export type SharingGrantCountAggregateInputType = {
-  patientId?: true
-  doctorId?: true
+  id?: true
+  profileId?: true
+  clinicId?: true
+  scope?: true
+  source?: true
   createdAt?: true
+  revokedAt?: true
   _all?: true
 }
 
@@ -136,9 +160,13 @@ export type SharingGrantGroupByArgs<ExtArgs extends runtime.Types.Extensions.Int
 }
 
 export type SharingGrantGroupByOutputType = {
-  patientId: string
-  doctorId: string
+  id: string
+  profileId: string
+  clinicId: string
+  scope: $Enums.GrantScope
+  source: $Enums.GrantSource
   createdAt: Date
+  revokedAt: Date | null
   _count: SharingGrantCountAggregateOutputType | null
   _min: SharingGrantMinAggregateOutputType | null
   _max: SharingGrantMaxAggregateOutputType | null
@@ -163,37 +191,53 @@ export type SharingGrantWhereInput = {
   AND?: Prisma.SharingGrantWhereInput | Prisma.SharingGrantWhereInput[]
   OR?: Prisma.SharingGrantWhereInput[]
   NOT?: Prisma.SharingGrantWhereInput | Prisma.SharingGrantWhereInput[]
-  patientId?: Prisma.StringFilter<"SharingGrant"> | string
-  doctorId?: Prisma.StringFilter<"SharingGrant"> | string
+  id?: Prisma.StringFilter<"SharingGrant"> | string
+  profileId?: Prisma.StringFilter<"SharingGrant"> | string
+  clinicId?: Prisma.StringFilter<"SharingGrant"> | string
+  scope?: Prisma.EnumGrantScopeFilter<"SharingGrant"> | $Enums.GrantScope
+  source?: Prisma.EnumGrantSourceFilter<"SharingGrant"> | $Enums.GrantSource
   createdAt?: Prisma.DateTimeFilter<"SharingGrant"> | Date | string
-  patient?: Prisma.XOR<Prisma.PatientScalarRelationFilter, Prisma.PatientWhereInput>
-  doctor?: Prisma.XOR<Prisma.DoctorScalarRelationFilter, Prisma.DoctorWhereInput>
+  revokedAt?: Prisma.DateTimeNullableFilter<"SharingGrant"> | Date | string | null
+  profile?: Prisma.XOR<Prisma.ProfileScalarRelationFilter, Prisma.ProfileWhereInput>
+  clinic?: Prisma.XOR<Prisma.ClinicScalarRelationFilter, Prisma.ClinicWhereInput>
 }
 
 export type SharingGrantOrderByWithRelationInput = {
-  patientId?: Prisma.SortOrder
-  doctorId?: Prisma.SortOrder
+  id?: Prisma.SortOrder
+  profileId?: Prisma.SortOrder
+  clinicId?: Prisma.SortOrder
+  scope?: Prisma.SortOrder
+  source?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
-  patient?: Prisma.PatientOrderByWithRelationInput
-  doctor?: Prisma.DoctorOrderByWithRelationInput
+  revokedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  profile?: Prisma.ProfileOrderByWithRelationInput
+  clinic?: Prisma.ClinicOrderByWithRelationInput
 }
 
 export type SharingGrantWhereUniqueInput = Prisma.AtLeast<{
-  patientId_doctorId?: Prisma.SharingGrantPatientIdDoctorIdCompoundUniqueInput
+  id?: string
+  profileId_clinicId?: Prisma.SharingGrantProfileIdClinicIdCompoundUniqueInput
   AND?: Prisma.SharingGrantWhereInput | Prisma.SharingGrantWhereInput[]
   OR?: Prisma.SharingGrantWhereInput[]
   NOT?: Prisma.SharingGrantWhereInput | Prisma.SharingGrantWhereInput[]
-  patientId?: Prisma.StringFilter<"SharingGrant"> | string
-  doctorId?: Prisma.StringFilter<"SharingGrant"> | string
+  profileId?: Prisma.StringFilter<"SharingGrant"> | string
+  clinicId?: Prisma.StringFilter<"SharingGrant"> | string
+  scope?: Prisma.EnumGrantScopeFilter<"SharingGrant"> | $Enums.GrantScope
+  source?: Prisma.EnumGrantSourceFilter<"SharingGrant"> | $Enums.GrantSource
   createdAt?: Prisma.DateTimeFilter<"SharingGrant"> | Date | string
-  patient?: Prisma.XOR<Prisma.PatientScalarRelationFilter, Prisma.PatientWhereInput>
-  doctor?: Prisma.XOR<Prisma.DoctorScalarRelationFilter, Prisma.DoctorWhereInput>
-}, "patientId_doctorId">
+  revokedAt?: Prisma.DateTimeNullableFilter<"SharingGrant"> | Date | string | null
+  profile?: Prisma.XOR<Prisma.ProfileScalarRelationFilter, Prisma.ProfileWhereInput>
+  clinic?: Prisma.XOR<Prisma.ClinicScalarRelationFilter, Prisma.ClinicWhereInput>
+}, "id" | "profileId_clinicId">
 
 export type SharingGrantOrderByWithAggregationInput = {
-  patientId?: Prisma.SortOrder
-  doctorId?: Prisma.SortOrder
+  id?: Prisma.SortOrder
+  profileId?: Prisma.SortOrder
+  clinicId?: Prisma.SortOrder
+  scope?: Prisma.SortOrder
+  source?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  revokedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.SharingGrantCountOrderByAggregateInput
   _max?: Prisma.SharingGrantMaxOrderByAggregateInput
   _min?: Prisma.SharingGrantMinOrderByAggregateInput
@@ -203,49 +247,81 @@ export type SharingGrantScalarWhereWithAggregatesInput = {
   AND?: Prisma.SharingGrantScalarWhereWithAggregatesInput | Prisma.SharingGrantScalarWhereWithAggregatesInput[]
   OR?: Prisma.SharingGrantScalarWhereWithAggregatesInput[]
   NOT?: Prisma.SharingGrantScalarWhereWithAggregatesInput | Prisma.SharingGrantScalarWhereWithAggregatesInput[]
-  patientId?: Prisma.StringWithAggregatesFilter<"SharingGrant"> | string
-  doctorId?: Prisma.StringWithAggregatesFilter<"SharingGrant"> | string
+  id?: Prisma.StringWithAggregatesFilter<"SharingGrant"> | string
+  profileId?: Prisma.StringWithAggregatesFilter<"SharingGrant"> | string
+  clinicId?: Prisma.StringWithAggregatesFilter<"SharingGrant"> | string
+  scope?: Prisma.EnumGrantScopeWithAggregatesFilter<"SharingGrant"> | $Enums.GrantScope
+  source?: Prisma.EnumGrantSourceWithAggregatesFilter<"SharingGrant"> | $Enums.GrantSource
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"SharingGrant"> | Date | string
+  revokedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"SharingGrant"> | Date | string | null
 }
 
 export type SharingGrantCreateInput = {
+  id?: string
+  scope?: $Enums.GrantScope
+  source: $Enums.GrantSource
   createdAt?: Date | string
-  patient: Prisma.PatientCreateNestedOneWithoutSharingInput
-  doctor: Prisma.DoctorCreateNestedOneWithoutSharingInput
+  revokedAt?: Date | string | null
+  profile: Prisma.ProfileCreateNestedOneWithoutSharingGrantsInput
+  clinic: Prisma.ClinicCreateNestedOneWithoutSharingGrantsInput
 }
 
 export type SharingGrantUncheckedCreateInput = {
-  patientId: string
-  doctorId: string
+  id?: string
+  profileId: string
+  clinicId: string
+  scope?: $Enums.GrantScope
+  source: $Enums.GrantSource
   createdAt?: Date | string
+  revokedAt?: Date | string | null
 }
 
 export type SharingGrantUpdateInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  scope?: Prisma.EnumGrantScopeFieldUpdateOperationsInput | $Enums.GrantScope
+  source?: Prisma.EnumGrantSourceFieldUpdateOperationsInput | $Enums.GrantSource
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  patient?: Prisma.PatientUpdateOneRequiredWithoutSharingNestedInput
-  doctor?: Prisma.DoctorUpdateOneRequiredWithoutSharingNestedInput
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  profile?: Prisma.ProfileUpdateOneRequiredWithoutSharingGrantsNestedInput
+  clinic?: Prisma.ClinicUpdateOneRequiredWithoutSharingGrantsNestedInput
 }
 
 export type SharingGrantUncheckedUpdateInput = {
-  patientId?: Prisma.StringFieldUpdateOperationsInput | string
-  doctorId?: Prisma.StringFieldUpdateOperationsInput | string
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  profileId?: Prisma.StringFieldUpdateOperationsInput | string
+  clinicId?: Prisma.StringFieldUpdateOperationsInput | string
+  scope?: Prisma.EnumGrantScopeFieldUpdateOperationsInput | $Enums.GrantScope
+  source?: Prisma.EnumGrantSourceFieldUpdateOperationsInput | $Enums.GrantSource
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type SharingGrantCreateManyInput = {
-  patientId: string
-  doctorId: string
+  id?: string
+  profileId: string
+  clinicId: string
+  scope?: $Enums.GrantScope
+  source: $Enums.GrantSource
   createdAt?: Date | string
+  revokedAt?: Date | string | null
 }
 
 export type SharingGrantUpdateManyMutationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  scope?: Prisma.EnumGrantScopeFieldUpdateOperationsInput | $Enums.GrantScope
+  source?: Prisma.EnumGrantSourceFieldUpdateOperationsInput | $Enums.GrantSource
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type SharingGrantUncheckedUpdateManyInput = {
-  patientId?: Prisma.StringFieldUpdateOperationsInput | string
-  doctorId?: Prisma.StringFieldUpdateOperationsInput | string
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  profileId?: Prisma.StringFieldUpdateOperationsInput | string
+  clinicId?: Prisma.StringFieldUpdateOperationsInput | string
+  scope?: Prisma.EnumGrantScopeFieldUpdateOperationsInput | $Enums.GrantScope
+  source?: Prisma.EnumGrantSourceFieldUpdateOperationsInput | $Enums.GrantSource
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type SharingGrantListRelationFilter = {
@@ -258,288 +334,382 @@ export type SharingGrantOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type SharingGrantPatientIdDoctorIdCompoundUniqueInput = {
-  patientId: string
-  doctorId: string
+export type SharingGrantProfileIdClinicIdCompoundUniqueInput = {
+  profileId: string
+  clinicId: string
 }
 
 export type SharingGrantCountOrderByAggregateInput = {
-  patientId?: Prisma.SortOrder
-  doctorId?: Prisma.SortOrder
+  id?: Prisma.SortOrder
+  profileId?: Prisma.SortOrder
+  clinicId?: Prisma.SortOrder
+  scope?: Prisma.SortOrder
+  source?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  revokedAt?: Prisma.SortOrder
 }
 
 export type SharingGrantMaxOrderByAggregateInput = {
-  patientId?: Prisma.SortOrder
-  doctorId?: Prisma.SortOrder
+  id?: Prisma.SortOrder
+  profileId?: Prisma.SortOrder
+  clinicId?: Prisma.SortOrder
+  scope?: Prisma.SortOrder
+  source?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  revokedAt?: Prisma.SortOrder
 }
 
 export type SharingGrantMinOrderByAggregateInput = {
-  patientId?: Prisma.SortOrder
-  doctorId?: Prisma.SortOrder
+  id?: Prisma.SortOrder
+  profileId?: Prisma.SortOrder
+  clinicId?: Prisma.SortOrder
+  scope?: Prisma.SortOrder
+  source?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  revokedAt?: Prisma.SortOrder
 }
 
-export type SharingGrantCreateNestedManyWithoutDoctorInput = {
-  create?: Prisma.XOR<Prisma.SharingGrantCreateWithoutDoctorInput, Prisma.SharingGrantUncheckedCreateWithoutDoctorInput> | Prisma.SharingGrantCreateWithoutDoctorInput[] | Prisma.SharingGrantUncheckedCreateWithoutDoctorInput[]
-  connectOrCreate?: Prisma.SharingGrantCreateOrConnectWithoutDoctorInput | Prisma.SharingGrantCreateOrConnectWithoutDoctorInput[]
-  createMany?: Prisma.SharingGrantCreateManyDoctorInputEnvelope
+export type SharingGrantCreateNestedManyWithoutClinicInput = {
+  create?: Prisma.XOR<Prisma.SharingGrantCreateWithoutClinicInput, Prisma.SharingGrantUncheckedCreateWithoutClinicInput> | Prisma.SharingGrantCreateWithoutClinicInput[] | Prisma.SharingGrantUncheckedCreateWithoutClinicInput[]
+  connectOrCreate?: Prisma.SharingGrantCreateOrConnectWithoutClinicInput | Prisma.SharingGrantCreateOrConnectWithoutClinicInput[]
+  createMany?: Prisma.SharingGrantCreateManyClinicInputEnvelope
   connect?: Prisma.SharingGrantWhereUniqueInput | Prisma.SharingGrantWhereUniqueInput[]
 }
 
-export type SharingGrantUncheckedCreateNestedManyWithoutDoctorInput = {
-  create?: Prisma.XOR<Prisma.SharingGrantCreateWithoutDoctorInput, Prisma.SharingGrantUncheckedCreateWithoutDoctorInput> | Prisma.SharingGrantCreateWithoutDoctorInput[] | Prisma.SharingGrantUncheckedCreateWithoutDoctorInput[]
-  connectOrCreate?: Prisma.SharingGrantCreateOrConnectWithoutDoctorInput | Prisma.SharingGrantCreateOrConnectWithoutDoctorInput[]
-  createMany?: Prisma.SharingGrantCreateManyDoctorInputEnvelope
+export type SharingGrantUncheckedCreateNestedManyWithoutClinicInput = {
+  create?: Prisma.XOR<Prisma.SharingGrantCreateWithoutClinicInput, Prisma.SharingGrantUncheckedCreateWithoutClinicInput> | Prisma.SharingGrantCreateWithoutClinicInput[] | Prisma.SharingGrantUncheckedCreateWithoutClinicInput[]
+  connectOrCreate?: Prisma.SharingGrantCreateOrConnectWithoutClinicInput | Prisma.SharingGrantCreateOrConnectWithoutClinicInput[]
+  createMany?: Prisma.SharingGrantCreateManyClinicInputEnvelope
   connect?: Prisma.SharingGrantWhereUniqueInput | Prisma.SharingGrantWhereUniqueInput[]
 }
 
-export type SharingGrantUpdateManyWithoutDoctorNestedInput = {
-  create?: Prisma.XOR<Prisma.SharingGrantCreateWithoutDoctorInput, Prisma.SharingGrantUncheckedCreateWithoutDoctorInput> | Prisma.SharingGrantCreateWithoutDoctorInput[] | Prisma.SharingGrantUncheckedCreateWithoutDoctorInput[]
-  connectOrCreate?: Prisma.SharingGrantCreateOrConnectWithoutDoctorInput | Prisma.SharingGrantCreateOrConnectWithoutDoctorInput[]
-  upsert?: Prisma.SharingGrantUpsertWithWhereUniqueWithoutDoctorInput | Prisma.SharingGrantUpsertWithWhereUniqueWithoutDoctorInput[]
-  createMany?: Prisma.SharingGrantCreateManyDoctorInputEnvelope
+export type SharingGrantUpdateManyWithoutClinicNestedInput = {
+  create?: Prisma.XOR<Prisma.SharingGrantCreateWithoutClinicInput, Prisma.SharingGrantUncheckedCreateWithoutClinicInput> | Prisma.SharingGrantCreateWithoutClinicInput[] | Prisma.SharingGrantUncheckedCreateWithoutClinicInput[]
+  connectOrCreate?: Prisma.SharingGrantCreateOrConnectWithoutClinicInput | Prisma.SharingGrantCreateOrConnectWithoutClinicInput[]
+  upsert?: Prisma.SharingGrantUpsertWithWhereUniqueWithoutClinicInput | Prisma.SharingGrantUpsertWithWhereUniqueWithoutClinicInput[]
+  createMany?: Prisma.SharingGrantCreateManyClinicInputEnvelope
   set?: Prisma.SharingGrantWhereUniqueInput | Prisma.SharingGrantWhereUniqueInput[]
   disconnect?: Prisma.SharingGrantWhereUniqueInput | Prisma.SharingGrantWhereUniqueInput[]
   delete?: Prisma.SharingGrantWhereUniqueInput | Prisma.SharingGrantWhereUniqueInput[]
   connect?: Prisma.SharingGrantWhereUniqueInput | Prisma.SharingGrantWhereUniqueInput[]
-  update?: Prisma.SharingGrantUpdateWithWhereUniqueWithoutDoctorInput | Prisma.SharingGrantUpdateWithWhereUniqueWithoutDoctorInput[]
-  updateMany?: Prisma.SharingGrantUpdateManyWithWhereWithoutDoctorInput | Prisma.SharingGrantUpdateManyWithWhereWithoutDoctorInput[]
+  update?: Prisma.SharingGrantUpdateWithWhereUniqueWithoutClinicInput | Prisma.SharingGrantUpdateWithWhereUniqueWithoutClinicInput[]
+  updateMany?: Prisma.SharingGrantUpdateManyWithWhereWithoutClinicInput | Prisma.SharingGrantUpdateManyWithWhereWithoutClinicInput[]
   deleteMany?: Prisma.SharingGrantScalarWhereInput | Prisma.SharingGrantScalarWhereInput[]
 }
 
-export type SharingGrantUncheckedUpdateManyWithoutDoctorNestedInput = {
-  create?: Prisma.XOR<Prisma.SharingGrantCreateWithoutDoctorInput, Prisma.SharingGrantUncheckedCreateWithoutDoctorInput> | Prisma.SharingGrantCreateWithoutDoctorInput[] | Prisma.SharingGrantUncheckedCreateWithoutDoctorInput[]
-  connectOrCreate?: Prisma.SharingGrantCreateOrConnectWithoutDoctorInput | Prisma.SharingGrantCreateOrConnectWithoutDoctorInput[]
-  upsert?: Prisma.SharingGrantUpsertWithWhereUniqueWithoutDoctorInput | Prisma.SharingGrantUpsertWithWhereUniqueWithoutDoctorInput[]
-  createMany?: Prisma.SharingGrantCreateManyDoctorInputEnvelope
+export type SharingGrantUncheckedUpdateManyWithoutClinicNestedInput = {
+  create?: Prisma.XOR<Prisma.SharingGrantCreateWithoutClinicInput, Prisma.SharingGrantUncheckedCreateWithoutClinicInput> | Prisma.SharingGrantCreateWithoutClinicInput[] | Prisma.SharingGrantUncheckedCreateWithoutClinicInput[]
+  connectOrCreate?: Prisma.SharingGrantCreateOrConnectWithoutClinicInput | Prisma.SharingGrantCreateOrConnectWithoutClinicInput[]
+  upsert?: Prisma.SharingGrantUpsertWithWhereUniqueWithoutClinicInput | Prisma.SharingGrantUpsertWithWhereUniqueWithoutClinicInput[]
+  createMany?: Prisma.SharingGrantCreateManyClinicInputEnvelope
   set?: Prisma.SharingGrantWhereUniqueInput | Prisma.SharingGrantWhereUniqueInput[]
   disconnect?: Prisma.SharingGrantWhereUniqueInput | Prisma.SharingGrantWhereUniqueInput[]
   delete?: Prisma.SharingGrantWhereUniqueInput | Prisma.SharingGrantWhereUniqueInput[]
   connect?: Prisma.SharingGrantWhereUniqueInput | Prisma.SharingGrantWhereUniqueInput[]
-  update?: Prisma.SharingGrantUpdateWithWhereUniqueWithoutDoctorInput | Prisma.SharingGrantUpdateWithWhereUniqueWithoutDoctorInput[]
-  updateMany?: Prisma.SharingGrantUpdateManyWithWhereWithoutDoctorInput | Prisma.SharingGrantUpdateManyWithWhereWithoutDoctorInput[]
+  update?: Prisma.SharingGrantUpdateWithWhereUniqueWithoutClinicInput | Prisma.SharingGrantUpdateWithWhereUniqueWithoutClinicInput[]
+  updateMany?: Prisma.SharingGrantUpdateManyWithWhereWithoutClinicInput | Prisma.SharingGrantUpdateManyWithWhereWithoutClinicInput[]
   deleteMany?: Prisma.SharingGrantScalarWhereInput | Prisma.SharingGrantScalarWhereInput[]
 }
 
-export type SharingGrantCreateNestedManyWithoutPatientInput = {
-  create?: Prisma.XOR<Prisma.SharingGrantCreateWithoutPatientInput, Prisma.SharingGrantUncheckedCreateWithoutPatientInput> | Prisma.SharingGrantCreateWithoutPatientInput[] | Prisma.SharingGrantUncheckedCreateWithoutPatientInput[]
-  connectOrCreate?: Prisma.SharingGrantCreateOrConnectWithoutPatientInput | Prisma.SharingGrantCreateOrConnectWithoutPatientInput[]
-  createMany?: Prisma.SharingGrantCreateManyPatientInputEnvelope
+export type SharingGrantCreateNestedManyWithoutProfileInput = {
+  create?: Prisma.XOR<Prisma.SharingGrantCreateWithoutProfileInput, Prisma.SharingGrantUncheckedCreateWithoutProfileInput> | Prisma.SharingGrantCreateWithoutProfileInput[] | Prisma.SharingGrantUncheckedCreateWithoutProfileInput[]
+  connectOrCreate?: Prisma.SharingGrantCreateOrConnectWithoutProfileInput | Prisma.SharingGrantCreateOrConnectWithoutProfileInput[]
+  createMany?: Prisma.SharingGrantCreateManyProfileInputEnvelope
   connect?: Prisma.SharingGrantWhereUniqueInput | Prisma.SharingGrantWhereUniqueInput[]
 }
 
-export type SharingGrantUncheckedCreateNestedManyWithoutPatientInput = {
-  create?: Prisma.XOR<Prisma.SharingGrantCreateWithoutPatientInput, Prisma.SharingGrantUncheckedCreateWithoutPatientInput> | Prisma.SharingGrantCreateWithoutPatientInput[] | Prisma.SharingGrantUncheckedCreateWithoutPatientInput[]
-  connectOrCreate?: Prisma.SharingGrantCreateOrConnectWithoutPatientInput | Prisma.SharingGrantCreateOrConnectWithoutPatientInput[]
-  createMany?: Prisma.SharingGrantCreateManyPatientInputEnvelope
+export type SharingGrantUncheckedCreateNestedManyWithoutProfileInput = {
+  create?: Prisma.XOR<Prisma.SharingGrantCreateWithoutProfileInput, Prisma.SharingGrantUncheckedCreateWithoutProfileInput> | Prisma.SharingGrantCreateWithoutProfileInput[] | Prisma.SharingGrantUncheckedCreateWithoutProfileInput[]
+  connectOrCreate?: Prisma.SharingGrantCreateOrConnectWithoutProfileInput | Prisma.SharingGrantCreateOrConnectWithoutProfileInput[]
+  createMany?: Prisma.SharingGrantCreateManyProfileInputEnvelope
   connect?: Prisma.SharingGrantWhereUniqueInput | Prisma.SharingGrantWhereUniqueInput[]
 }
 
-export type SharingGrantUpdateManyWithoutPatientNestedInput = {
-  create?: Prisma.XOR<Prisma.SharingGrantCreateWithoutPatientInput, Prisma.SharingGrantUncheckedCreateWithoutPatientInput> | Prisma.SharingGrantCreateWithoutPatientInput[] | Prisma.SharingGrantUncheckedCreateWithoutPatientInput[]
-  connectOrCreate?: Prisma.SharingGrantCreateOrConnectWithoutPatientInput | Prisma.SharingGrantCreateOrConnectWithoutPatientInput[]
-  upsert?: Prisma.SharingGrantUpsertWithWhereUniqueWithoutPatientInput | Prisma.SharingGrantUpsertWithWhereUniqueWithoutPatientInput[]
-  createMany?: Prisma.SharingGrantCreateManyPatientInputEnvelope
+export type SharingGrantUpdateManyWithoutProfileNestedInput = {
+  create?: Prisma.XOR<Prisma.SharingGrantCreateWithoutProfileInput, Prisma.SharingGrantUncheckedCreateWithoutProfileInput> | Prisma.SharingGrantCreateWithoutProfileInput[] | Prisma.SharingGrantUncheckedCreateWithoutProfileInput[]
+  connectOrCreate?: Prisma.SharingGrantCreateOrConnectWithoutProfileInput | Prisma.SharingGrantCreateOrConnectWithoutProfileInput[]
+  upsert?: Prisma.SharingGrantUpsertWithWhereUniqueWithoutProfileInput | Prisma.SharingGrantUpsertWithWhereUniqueWithoutProfileInput[]
+  createMany?: Prisma.SharingGrantCreateManyProfileInputEnvelope
   set?: Prisma.SharingGrantWhereUniqueInput | Prisma.SharingGrantWhereUniqueInput[]
   disconnect?: Prisma.SharingGrantWhereUniqueInput | Prisma.SharingGrantWhereUniqueInput[]
   delete?: Prisma.SharingGrantWhereUniqueInput | Prisma.SharingGrantWhereUniqueInput[]
   connect?: Prisma.SharingGrantWhereUniqueInput | Prisma.SharingGrantWhereUniqueInput[]
-  update?: Prisma.SharingGrantUpdateWithWhereUniqueWithoutPatientInput | Prisma.SharingGrantUpdateWithWhereUniqueWithoutPatientInput[]
-  updateMany?: Prisma.SharingGrantUpdateManyWithWhereWithoutPatientInput | Prisma.SharingGrantUpdateManyWithWhereWithoutPatientInput[]
+  update?: Prisma.SharingGrantUpdateWithWhereUniqueWithoutProfileInput | Prisma.SharingGrantUpdateWithWhereUniqueWithoutProfileInput[]
+  updateMany?: Prisma.SharingGrantUpdateManyWithWhereWithoutProfileInput | Prisma.SharingGrantUpdateManyWithWhereWithoutProfileInput[]
   deleteMany?: Prisma.SharingGrantScalarWhereInput | Prisma.SharingGrantScalarWhereInput[]
 }
 
-export type SharingGrantUncheckedUpdateManyWithoutPatientNestedInput = {
-  create?: Prisma.XOR<Prisma.SharingGrantCreateWithoutPatientInput, Prisma.SharingGrantUncheckedCreateWithoutPatientInput> | Prisma.SharingGrantCreateWithoutPatientInput[] | Prisma.SharingGrantUncheckedCreateWithoutPatientInput[]
-  connectOrCreate?: Prisma.SharingGrantCreateOrConnectWithoutPatientInput | Prisma.SharingGrantCreateOrConnectWithoutPatientInput[]
-  upsert?: Prisma.SharingGrantUpsertWithWhereUniqueWithoutPatientInput | Prisma.SharingGrantUpsertWithWhereUniqueWithoutPatientInput[]
-  createMany?: Prisma.SharingGrantCreateManyPatientInputEnvelope
+export type SharingGrantUncheckedUpdateManyWithoutProfileNestedInput = {
+  create?: Prisma.XOR<Prisma.SharingGrantCreateWithoutProfileInput, Prisma.SharingGrantUncheckedCreateWithoutProfileInput> | Prisma.SharingGrantCreateWithoutProfileInput[] | Prisma.SharingGrantUncheckedCreateWithoutProfileInput[]
+  connectOrCreate?: Prisma.SharingGrantCreateOrConnectWithoutProfileInput | Prisma.SharingGrantCreateOrConnectWithoutProfileInput[]
+  upsert?: Prisma.SharingGrantUpsertWithWhereUniqueWithoutProfileInput | Prisma.SharingGrantUpsertWithWhereUniqueWithoutProfileInput[]
+  createMany?: Prisma.SharingGrantCreateManyProfileInputEnvelope
   set?: Prisma.SharingGrantWhereUniqueInput | Prisma.SharingGrantWhereUniqueInput[]
   disconnect?: Prisma.SharingGrantWhereUniqueInput | Prisma.SharingGrantWhereUniqueInput[]
   delete?: Prisma.SharingGrantWhereUniqueInput | Prisma.SharingGrantWhereUniqueInput[]
   connect?: Prisma.SharingGrantWhereUniqueInput | Prisma.SharingGrantWhereUniqueInput[]
-  update?: Prisma.SharingGrantUpdateWithWhereUniqueWithoutPatientInput | Prisma.SharingGrantUpdateWithWhereUniqueWithoutPatientInput[]
-  updateMany?: Prisma.SharingGrantUpdateManyWithWhereWithoutPatientInput | Prisma.SharingGrantUpdateManyWithWhereWithoutPatientInput[]
+  update?: Prisma.SharingGrantUpdateWithWhereUniqueWithoutProfileInput | Prisma.SharingGrantUpdateWithWhereUniqueWithoutProfileInput[]
+  updateMany?: Prisma.SharingGrantUpdateManyWithWhereWithoutProfileInput | Prisma.SharingGrantUpdateManyWithWhereWithoutProfileInput[]
   deleteMany?: Prisma.SharingGrantScalarWhereInput | Prisma.SharingGrantScalarWhereInput[]
 }
 
-export type SharingGrantCreateWithoutDoctorInput = {
+export type EnumGrantScopeFieldUpdateOperationsInput = {
+  set?: $Enums.GrantScope
+}
+
+export type EnumGrantSourceFieldUpdateOperationsInput = {
+  set?: $Enums.GrantSource
+}
+
+export type SharingGrantCreateWithoutClinicInput = {
+  id?: string
+  scope?: $Enums.GrantScope
+  source: $Enums.GrantSource
   createdAt?: Date | string
-  patient: Prisma.PatientCreateNestedOneWithoutSharingInput
+  revokedAt?: Date | string | null
+  profile: Prisma.ProfileCreateNestedOneWithoutSharingGrantsInput
 }
 
-export type SharingGrantUncheckedCreateWithoutDoctorInput = {
-  patientId: string
+export type SharingGrantUncheckedCreateWithoutClinicInput = {
+  id?: string
+  profileId: string
+  scope?: $Enums.GrantScope
+  source: $Enums.GrantSource
   createdAt?: Date | string
+  revokedAt?: Date | string | null
 }
 
-export type SharingGrantCreateOrConnectWithoutDoctorInput = {
+export type SharingGrantCreateOrConnectWithoutClinicInput = {
   where: Prisma.SharingGrantWhereUniqueInput
-  create: Prisma.XOR<Prisma.SharingGrantCreateWithoutDoctorInput, Prisma.SharingGrantUncheckedCreateWithoutDoctorInput>
+  create: Prisma.XOR<Prisma.SharingGrantCreateWithoutClinicInput, Prisma.SharingGrantUncheckedCreateWithoutClinicInput>
 }
 
-export type SharingGrantCreateManyDoctorInputEnvelope = {
-  data: Prisma.SharingGrantCreateManyDoctorInput | Prisma.SharingGrantCreateManyDoctorInput[]
+export type SharingGrantCreateManyClinicInputEnvelope = {
+  data: Prisma.SharingGrantCreateManyClinicInput | Prisma.SharingGrantCreateManyClinicInput[]
+  skipDuplicates?: boolean
 }
 
-export type SharingGrantUpsertWithWhereUniqueWithoutDoctorInput = {
+export type SharingGrantUpsertWithWhereUniqueWithoutClinicInput = {
   where: Prisma.SharingGrantWhereUniqueInput
-  update: Prisma.XOR<Prisma.SharingGrantUpdateWithoutDoctorInput, Prisma.SharingGrantUncheckedUpdateWithoutDoctorInput>
-  create: Prisma.XOR<Prisma.SharingGrantCreateWithoutDoctorInput, Prisma.SharingGrantUncheckedCreateWithoutDoctorInput>
+  update: Prisma.XOR<Prisma.SharingGrantUpdateWithoutClinicInput, Prisma.SharingGrantUncheckedUpdateWithoutClinicInput>
+  create: Prisma.XOR<Prisma.SharingGrantCreateWithoutClinicInput, Prisma.SharingGrantUncheckedCreateWithoutClinicInput>
 }
 
-export type SharingGrantUpdateWithWhereUniqueWithoutDoctorInput = {
+export type SharingGrantUpdateWithWhereUniqueWithoutClinicInput = {
   where: Prisma.SharingGrantWhereUniqueInput
-  data: Prisma.XOR<Prisma.SharingGrantUpdateWithoutDoctorInput, Prisma.SharingGrantUncheckedUpdateWithoutDoctorInput>
+  data: Prisma.XOR<Prisma.SharingGrantUpdateWithoutClinicInput, Prisma.SharingGrantUncheckedUpdateWithoutClinicInput>
 }
 
-export type SharingGrantUpdateManyWithWhereWithoutDoctorInput = {
+export type SharingGrantUpdateManyWithWhereWithoutClinicInput = {
   where: Prisma.SharingGrantScalarWhereInput
-  data: Prisma.XOR<Prisma.SharingGrantUpdateManyMutationInput, Prisma.SharingGrantUncheckedUpdateManyWithoutDoctorInput>
+  data: Prisma.XOR<Prisma.SharingGrantUpdateManyMutationInput, Prisma.SharingGrantUncheckedUpdateManyWithoutClinicInput>
 }
 
 export type SharingGrantScalarWhereInput = {
   AND?: Prisma.SharingGrantScalarWhereInput | Prisma.SharingGrantScalarWhereInput[]
   OR?: Prisma.SharingGrantScalarWhereInput[]
   NOT?: Prisma.SharingGrantScalarWhereInput | Prisma.SharingGrantScalarWhereInput[]
-  patientId?: Prisma.StringFilter<"SharingGrant"> | string
-  doctorId?: Prisma.StringFilter<"SharingGrant"> | string
+  id?: Prisma.StringFilter<"SharingGrant"> | string
+  profileId?: Prisma.StringFilter<"SharingGrant"> | string
+  clinicId?: Prisma.StringFilter<"SharingGrant"> | string
+  scope?: Prisma.EnumGrantScopeFilter<"SharingGrant"> | $Enums.GrantScope
+  source?: Prisma.EnumGrantSourceFilter<"SharingGrant"> | $Enums.GrantSource
   createdAt?: Prisma.DateTimeFilter<"SharingGrant"> | Date | string
+  revokedAt?: Prisma.DateTimeNullableFilter<"SharingGrant"> | Date | string | null
 }
 
-export type SharingGrantCreateWithoutPatientInput = {
+export type SharingGrantCreateWithoutProfileInput = {
+  id?: string
+  scope?: $Enums.GrantScope
+  source: $Enums.GrantSource
   createdAt?: Date | string
-  doctor: Prisma.DoctorCreateNestedOneWithoutSharingInput
+  revokedAt?: Date | string | null
+  clinic: Prisma.ClinicCreateNestedOneWithoutSharingGrantsInput
 }
 
-export type SharingGrantUncheckedCreateWithoutPatientInput = {
-  doctorId: string
+export type SharingGrantUncheckedCreateWithoutProfileInput = {
+  id?: string
+  clinicId: string
+  scope?: $Enums.GrantScope
+  source: $Enums.GrantSource
   createdAt?: Date | string
+  revokedAt?: Date | string | null
 }
 
-export type SharingGrantCreateOrConnectWithoutPatientInput = {
+export type SharingGrantCreateOrConnectWithoutProfileInput = {
   where: Prisma.SharingGrantWhereUniqueInput
-  create: Prisma.XOR<Prisma.SharingGrantCreateWithoutPatientInput, Prisma.SharingGrantUncheckedCreateWithoutPatientInput>
+  create: Prisma.XOR<Prisma.SharingGrantCreateWithoutProfileInput, Prisma.SharingGrantUncheckedCreateWithoutProfileInput>
 }
 
-export type SharingGrantCreateManyPatientInputEnvelope = {
-  data: Prisma.SharingGrantCreateManyPatientInput | Prisma.SharingGrantCreateManyPatientInput[]
+export type SharingGrantCreateManyProfileInputEnvelope = {
+  data: Prisma.SharingGrantCreateManyProfileInput | Prisma.SharingGrantCreateManyProfileInput[]
+  skipDuplicates?: boolean
 }
 
-export type SharingGrantUpsertWithWhereUniqueWithoutPatientInput = {
+export type SharingGrantUpsertWithWhereUniqueWithoutProfileInput = {
   where: Prisma.SharingGrantWhereUniqueInput
-  update: Prisma.XOR<Prisma.SharingGrantUpdateWithoutPatientInput, Prisma.SharingGrantUncheckedUpdateWithoutPatientInput>
-  create: Prisma.XOR<Prisma.SharingGrantCreateWithoutPatientInput, Prisma.SharingGrantUncheckedCreateWithoutPatientInput>
+  update: Prisma.XOR<Prisma.SharingGrantUpdateWithoutProfileInput, Prisma.SharingGrantUncheckedUpdateWithoutProfileInput>
+  create: Prisma.XOR<Prisma.SharingGrantCreateWithoutProfileInput, Prisma.SharingGrantUncheckedCreateWithoutProfileInput>
 }
 
-export type SharingGrantUpdateWithWhereUniqueWithoutPatientInput = {
+export type SharingGrantUpdateWithWhereUniqueWithoutProfileInput = {
   where: Prisma.SharingGrantWhereUniqueInput
-  data: Prisma.XOR<Prisma.SharingGrantUpdateWithoutPatientInput, Prisma.SharingGrantUncheckedUpdateWithoutPatientInput>
+  data: Prisma.XOR<Prisma.SharingGrantUpdateWithoutProfileInput, Prisma.SharingGrantUncheckedUpdateWithoutProfileInput>
 }
 
-export type SharingGrantUpdateManyWithWhereWithoutPatientInput = {
+export type SharingGrantUpdateManyWithWhereWithoutProfileInput = {
   where: Prisma.SharingGrantScalarWhereInput
-  data: Prisma.XOR<Prisma.SharingGrantUpdateManyMutationInput, Prisma.SharingGrantUncheckedUpdateManyWithoutPatientInput>
+  data: Prisma.XOR<Prisma.SharingGrantUpdateManyMutationInput, Prisma.SharingGrantUncheckedUpdateManyWithoutProfileInput>
 }
 
-export type SharingGrantCreateManyDoctorInput = {
-  patientId: string
+export type SharingGrantCreateManyClinicInput = {
+  id?: string
+  profileId: string
+  scope?: $Enums.GrantScope
+  source: $Enums.GrantSource
   createdAt?: Date | string
+  revokedAt?: Date | string | null
 }
 
-export type SharingGrantUpdateWithoutDoctorInput = {
+export type SharingGrantUpdateWithoutClinicInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  scope?: Prisma.EnumGrantScopeFieldUpdateOperationsInput | $Enums.GrantScope
+  source?: Prisma.EnumGrantSourceFieldUpdateOperationsInput | $Enums.GrantSource
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  patient?: Prisma.PatientUpdateOneRequiredWithoutSharingNestedInput
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  profile?: Prisma.ProfileUpdateOneRequiredWithoutSharingGrantsNestedInput
 }
 
-export type SharingGrantUncheckedUpdateWithoutDoctorInput = {
-  patientId?: Prisma.StringFieldUpdateOperationsInput | string
+export type SharingGrantUncheckedUpdateWithoutClinicInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  profileId?: Prisma.StringFieldUpdateOperationsInput | string
+  scope?: Prisma.EnumGrantScopeFieldUpdateOperationsInput | $Enums.GrantScope
+  source?: Prisma.EnumGrantSourceFieldUpdateOperationsInput | $Enums.GrantSource
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
-export type SharingGrantUncheckedUpdateManyWithoutDoctorInput = {
-  patientId?: Prisma.StringFieldUpdateOperationsInput | string
+export type SharingGrantUncheckedUpdateManyWithoutClinicInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  profileId?: Prisma.StringFieldUpdateOperationsInput | string
+  scope?: Prisma.EnumGrantScopeFieldUpdateOperationsInput | $Enums.GrantScope
+  source?: Prisma.EnumGrantSourceFieldUpdateOperationsInput | $Enums.GrantSource
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
-export type SharingGrantCreateManyPatientInput = {
-  doctorId: string
+export type SharingGrantCreateManyProfileInput = {
+  id?: string
+  clinicId: string
+  scope?: $Enums.GrantScope
+  source: $Enums.GrantSource
   createdAt?: Date | string
+  revokedAt?: Date | string | null
 }
 
-export type SharingGrantUpdateWithoutPatientInput = {
+export type SharingGrantUpdateWithoutProfileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  scope?: Prisma.EnumGrantScopeFieldUpdateOperationsInput | $Enums.GrantScope
+  source?: Prisma.EnumGrantSourceFieldUpdateOperationsInput | $Enums.GrantSource
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  doctor?: Prisma.DoctorUpdateOneRequiredWithoutSharingNestedInput
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  clinic?: Prisma.ClinicUpdateOneRequiredWithoutSharingGrantsNestedInput
 }
 
-export type SharingGrantUncheckedUpdateWithoutPatientInput = {
-  doctorId?: Prisma.StringFieldUpdateOperationsInput | string
+export type SharingGrantUncheckedUpdateWithoutProfileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clinicId?: Prisma.StringFieldUpdateOperationsInput | string
+  scope?: Prisma.EnumGrantScopeFieldUpdateOperationsInput | $Enums.GrantScope
+  source?: Prisma.EnumGrantSourceFieldUpdateOperationsInput | $Enums.GrantSource
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
-export type SharingGrantUncheckedUpdateManyWithoutPatientInput = {
-  doctorId?: Prisma.StringFieldUpdateOperationsInput | string
+export type SharingGrantUncheckedUpdateManyWithoutProfileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clinicId?: Prisma.StringFieldUpdateOperationsInput | string
+  scope?: Prisma.EnumGrantScopeFieldUpdateOperationsInput | $Enums.GrantScope
+  source?: Prisma.EnumGrantSourceFieldUpdateOperationsInput | $Enums.GrantSource
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 
 
 export type SharingGrantSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
-  patientId?: boolean
-  doctorId?: boolean
+  id?: boolean
+  profileId?: boolean
+  clinicId?: boolean
+  scope?: boolean
+  source?: boolean
   createdAt?: boolean
-  patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
-  doctor?: boolean | Prisma.DoctorDefaultArgs<ExtArgs>
+  revokedAt?: boolean
+  profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
+  clinic?: boolean | Prisma.ClinicDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["sharingGrant"]>
 
 export type SharingGrantSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
-  patientId?: boolean
-  doctorId?: boolean
+  id?: boolean
+  profileId?: boolean
+  clinicId?: boolean
+  scope?: boolean
+  source?: boolean
   createdAt?: boolean
-  patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
-  doctor?: boolean | Prisma.DoctorDefaultArgs<ExtArgs>
+  revokedAt?: boolean
+  profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
+  clinic?: boolean | Prisma.ClinicDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["sharingGrant"]>
 
 export type SharingGrantSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
-  patientId?: boolean
-  doctorId?: boolean
+  id?: boolean
+  profileId?: boolean
+  clinicId?: boolean
+  scope?: boolean
+  source?: boolean
   createdAt?: boolean
-  patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
-  doctor?: boolean | Prisma.DoctorDefaultArgs<ExtArgs>
+  revokedAt?: boolean
+  profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
+  clinic?: boolean | Prisma.ClinicDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["sharingGrant"]>
 
 export type SharingGrantSelectScalar = {
-  patientId?: boolean
-  doctorId?: boolean
+  id?: boolean
+  profileId?: boolean
+  clinicId?: boolean
+  scope?: boolean
+  source?: boolean
   createdAt?: boolean
+  revokedAt?: boolean
 }
 
-export type SharingGrantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"patientId" | "doctorId" | "createdAt", ExtArgs["result"]["sharingGrant"]>
+export type SharingGrantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "profileId" | "clinicId" | "scope" | "source" | "createdAt" | "revokedAt", ExtArgs["result"]["sharingGrant"]>
 export type SharingGrantInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
-  doctor?: boolean | Prisma.DoctorDefaultArgs<ExtArgs>
+  profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
+  clinic?: boolean | Prisma.ClinicDefaultArgs<ExtArgs>
 }
 export type SharingGrantIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
-  doctor?: boolean | Prisma.DoctorDefaultArgs<ExtArgs>
+  profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
+  clinic?: boolean | Prisma.ClinicDefaultArgs<ExtArgs>
 }
 export type SharingGrantIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
-  doctor?: boolean | Prisma.DoctorDefaultArgs<ExtArgs>
+  profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
+  clinic?: boolean | Prisma.ClinicDefaultArgs<ExtArgs>
 }
 
 export type $SharingGrantPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "SharingGrant"
   objects: {
-    patient: Prisma.$PatientPayload<ExtArgs>
-    doctor: Prisma.$DoctorPayload<ExtArgs>
+    profile: Prisma.$ProfilePayload<ExtArgs>
+    clinic: Prisma.$ClinicPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
-    patientId: string
-    doctorId: string
+    id: string
+    profileId: string
+    clinicId: string
+    scope: $Enums.GrantScope
+    source: $Enums.GrantSource
     createdAt: Date
+    revokedAt: Date | null
   }, ExtArgs["result"]["sharingGrant"]>
   composites: {}
 }
@@ -623,8 +793,8 @@ export interface SharingGrantDelegate<ExtArgs extends runtime.Types.Extensions.I
    * // Get first 10 SharingGrants
    * const sharingGrants = await prisma.sharingGrant.findMany({ take: 10 })
    * 
-   * // Only select the `patientId`
-   * const sharingGrantWithPatientIdOnly = await prisma.sharingGrant.findMany({ select: { patientId: true } })
+   * // Only select the `id`
+   * const sharingGrantWithIdOnly = await prisma.sharingGrant.findMany({ select: { id: true } })
    * 
    */
   findMany<T extends SharingGrantFindManyArgs>(args?: Prisma.SelectSubset<T, SharingGrantFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SharingGrantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -668,9 +838,9 @@ export interface SharingGrantDelegate<ExtArgs extends runtime.Types.Extensions.I
    *   ]
    * })
    * 
-   * // Create many SharingGrants and only return the `patientId`
-   * const sharingGrantWithPatientIdOnly = await prisma.sharingGrant.createManyAndReturn({
-   *   select: { patientId: true },
+   * // Create many SharingGrants and only return the `id`
+   * const sharingGrantWithIdOnly = await prisma.sharingGrant.createManyAndReturn({
+   *   select: { id: true },
    *   data: [
    *     // ... provide data here
    *   ]
@@ -759,9 +929,9 @@ export interface SharingGrantDelegate<ExtArgs extends runtime.Types.Extensions.I
    *   ]
    * })
    * 
-   * // Update zero or more SharingGrants and only return the `patientId`
-   * const sharingGrantWithPatientIdOnly = await prisma.sharingGrant.updateManyAndReturn({
-   *   select: { patientId: true },
+   * // Update zero or more SharingGrants and only return the `id`
+   * const sharingGrantWithIdOnly = await prisma.sharingGrant.updateManyAndReturn({
+   *   select: { id: true },
    *   where: {
    *     // ... provide filter here
    *   },
@@ -934,8 +1104,8 @@ readonly fields: SharingGrantFieldRefs;
  */
 export interface Prisma__SharingGrantClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  patient<T extends Prisma.PatientDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PatientDefaultArgs<ExtArgs>>): Prisma.Prisma__PatientClient<runtime.Types.Result.GetResult<Prisma.$PatientPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  doctor<T extends Prisma.DoctorDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DoctorDefaultArgs<ExtArgs>>): Prisma.Prisma__DoctorClient<runtime.Types.Result.GetResult<Prisma.$DoctorPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  profile<T extends Prisma.ProfileDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProfileDefaultArgs<ExtArgs>>): Prisma.Prisma__ProfileClient<runtime.Types.Result.GetResult<Prisma.$ProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  clinic<T extends Prisma.ClinicDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClinicDefaultArgs<ExtArgs>>): Prisma.Prisma__ClinicClient<runtime.Types.Result.GetResult<Prisma.$ClinicPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -965,9 +1135,13 @@ export interface Prisma__SharingGrantClient<T, Null = never, ExtArgs extends run
  * Fields of the SharingGrant model
  */
 export interface SharingGrantFieldRefs {
-  readonly patientId: Prisma.FieldRef<"SharingGrant", 'String'>
-  readonly doctorId: Prisma.FieldRef<"SharingGrant", 'String'>
+  readonly id: Prisma.FieldRef<"SharingGrant", 'String'>
+  readonly profileId: Prisma.FieldRef<"SharingGrant", 'String'>
+  readonly clinicId: Prisma.FieldRef<"SharingGrant", 'String'>
+  readonly scope: Prisma.FieldRef<"SharingGrant", 'GrantScope'>
+  readonly source: Prisma.FieldRef<"SharingGrant", 'GrantSource'>
   readonly createdAt: Prisma.FieldRef<"SharingGrant", 'DateTime'>
+  readonly revokedAt: Prisma.FieldRef<"SharingGrant", 'DateTime'>
 }
     
 
@@ -1202,6 +1376,7 @@ export type SharingGrantCreateManyArgs<ExtArgs extends runtime.Types.Extensions.
    * The data used to create many SharingGrants.
    */
   data: Prisma.SharingGrantCreateManyInput | Prisma.SharingGrantCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -1220,6 +1395,7 @@ export type SharingGrantCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Ex
    * The data used to create many SharingGrants.
    */
   data: Prisma.SharingGrantCreateManyInput | Prisma.SharingGrantCreateManyInput[]
+  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */

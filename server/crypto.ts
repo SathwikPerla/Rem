@@ -1,12 +1,13 @@
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { env, isProd } from './config';
+import { log } from './log';
 
 // Development fallbacks keep the server runnable out of the box; production refuses to start without real keys (config.ts).
 const DEV_DATA_KEY = createHash('sha256').update('rem-dev-data-key').digest();
 const dataKey = env.DATA_KEY ? Buffer.from(env.DATA_KEY, 'base64') : DEV_DATA_KEY;
 if (dataKey.length !== 32) throw new Error('DATA_KEY must be 32 bytes, base64-encoded');
-const hashKey = env.HASH_KEY ?? 'rem-dev-hash-key';
-if (!env.DATA_KEY && !isProd) console.warn('[rem] DATA_KEY not set: using a development key. Do not use with real patient data.');
+const hashKey = env.HASH_KEY || 'rem-dev-hash-key';
+if (!env.DATA_KEY && !isProd) log.warn('data_key_missing', { detail: 'using a development key; do not use with real patient data' });
 
 /** AES-256-GCM. Output: v1.<iv>.<tag>.<ciphertext>, base64url. */
 export function encrypt(plain: string): string {

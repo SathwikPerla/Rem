@@ -134,14 +134,14 @@ export interface VisitPayload {
   transcript: string;
   confirmName?: boolean;
 }
-export type VisitResult = { ok: true; consent: string; planSent: boolean; patientId?: string } | { ok: false; message: string; needsConfirm?: boolean; existingName?: string };
+export type VisitResult = { ok: true; consent: string; planSent: boolean; patientId?: string; visitId?: string; undoUntil?: number } | { ok: false; message: string; needsConfirm?: boolean; existingName?: string };
 
 export async function sendVisit(p: VisitPayload): Promise<VisitResult> {
-  const r = await api<{ consent?: string; planSent?: boolean; patientId?: string; error?: string; existingName?: string; needsConfirm?: boolean }>('POST', '/api/visits', p);
+  const r = await api<{ consent?: string; planSent?: boolean; patientId?: string; visitId?: string; undoUntil?: string; error?: string; existingName?: string; needsConfirm?: boolean }>('POST', '/api/visits', p);
   if (r.ok) {
     if (r.data.patientId) await loadMessages(r.data.patientId);
     await loadDashboard();
-    return { ok: true, consent: r.data.consent ?? 'pending', planSent: !!r.data.planSent };
+    return { ok: true, consent: r.data.consent ?? 'pending', planSent: !!r.data.planSent, visitId: r.data.visitId, undoUntil: r.data.undoUntil ? Date.parse(r.data.undoUntil) : undefined };
   }
   if (r.status === 409) return { ok: false, needsConfirm: true, existingName: r.data.existingName, message: 'name_mismatch' };
   if (r.status === 401) {
@@ -152,8 +152,8 @@ export async function sendVisit(p: VisitPayload): Promise<VisitResult> {
   return { ok: false, message: r.status === 0 ? 'The server is not reachable.' : 'The server could not accept this prescription.' };
 }
 
-export async function devInbound(from: string, text: string, payload?: string) {
-  return api('POST', '/api/dev/inbound', { from, text, payload });
+export async function devInbound(from: string, text: string, payload?: string, audio?: string) {
+  return api('POST', '/api/dev/inbound', { from, text, payload, audio });
 }
 export async function devTick() {
   const r = await api('POST', '/api/dev/tick', {});

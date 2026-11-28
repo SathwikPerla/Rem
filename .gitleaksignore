@@ -1,0 +1,3 @@
+# Local-only placeholder DATA_KEY that sat in docker-compose.yml in this commit; it was never used with real data and was
+# removed in the next commit (the app now uses its built-in development key locally). Treat that value as burned.
+45810f65978bc8455c958cf206a1390c24ad0d5b:docker-compose.yml:generic-api-key:9

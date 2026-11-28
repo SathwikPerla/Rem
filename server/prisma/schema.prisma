@@ -1,6 +1,15 @@
-// Rem — Phase 2 data model. SQLite now; switch provider to "postgresql" for production.
-// Phone numbers and transcripts are stored encrypted (AES-256-GCM); *Hash columns are
-// keyed HMACs used only for lookup.
+// Rem MVP data model (PostgreSQL). See docs/PRODUCT_PLAN.md section 11.2 and docs/planning/03-architecture.md section 5.3,
+// with the critic's fixes applied (Profile, consent/grants/language per Profile, extra statuses, plan versioning).
+//
+// Conventions
+//  - Fields ending in `Enc` hold ciphertext (AES-256-GCM, see server/crypto.ts). Fields ending in `Hash` are keyed HMACs used for
+//    lookup only. Nothing else in this file may hold patient-identifying text.
+//  - All timestamps are UTC (Prisma stores timestamp(3) and the pg adapter reads/writes UTC). Dose times are computed per
+//    time zone in application code.
+//  - State and kind enums keep the lowercase values the API has always used (pending, taken, missed, patient...). Role, tier and
+//    priority enums are upper case (OWNER, P0, OWN).
+//  - Rules enforced by the database, not only by code: unique constraints below, at most 3 Profiles per Contact (trigger),
+//    ConsentRecord and AuditLog are append-only (triggers). Those triggers live in the baseline migration SQL.
 
 generator client {
   provider = "prisma-client"
@@ -8,22 +17,457 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
 }
 
-model Doctor {
-  id                 String         @id @default(cuid())
-  name               String
-  clinic             String         @default("")
-  languageProfile    String         @default("en-IN")
-  phoneHash          String         @unique
+// ───────────────────────────── Enums ─────────────────────────────
+
+enum Lang {
+  en
+  hi
+  te
+  ta
+  kn
+}
+
+enum ClinicStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+  OFFBOARDING
+  CLOSED
+}
+
+enum ClinicRole {
+  OWNER
+  FRONT_DESK
+}
+
+enum MemberStatus {
+  INVITED
+  ACTIVE
+  REMOVED
+}
+
+enum UserStatus {
+  ACTIVE
+  DISABLED
+}
+
+enum AdminRole {
+  SUPER_ADMIN
+  OPS
+  SUPPORT
+}
+
+enum SessionKind {
+  WEB
+  MOBILE
+}
+
+enum ConsentState {
+  pending
+  given
+  declined
+  withdrawn
+}
+
+enum ConsentPurpose {
+  MESSAGING
+  SHARING
+  PARTNER_ROLE
+}
+
+enum ConsentAction {
+  GIVEN
+  DECLINED
+  WITHDRAWN
+}
+
+enum ConsentChannel {
+  WHATSAPP_BUTTON
+  WHATSAPP_TEXT
+  QR_JOIN
+  DOCTOR_TICK
+}
+
+enum GrantScope {
+  OWN
+  FULL
+}
+
+enum GrantSource {
+  CONSENT_BUTTON
+  SHARE_COMMAND
+  MENU
+  QR_JOIN
+}
+
+enum OptInMethod {
+  QR_JOIN
+  DOCTOR_TICK
+}
+
+/// Where the partner link stands. P1a ports today's behaviour (doctor adds -> active); P2b adds the approval steps.
+enum PartnerStatus {
+  none
+  awaiting_patient
+  awaiting_partner
+  active
+  stopped
+}
+
+enum VisitStatus {
+  pending_send
+  active
+  stopped
+  superseded
+  completed
+  cancelled
+}
+
+enum DoseStatus {
+  pending
+  taken
+  taken_late
+  skipped
+  missed
+  paused
+  superseded
+  cancelled
+  /// WhatsApp could not deliver it (outage or unreachable phone): not a patient miss.
+  undelivered
+  /// A reminder that needs no answer and is finished: a follow-up reminder that was sent, or a routine nobody ticked. Never a miss.
+  closed
+}
+
+enum GroupKind {
+  medicine
+  /// Walk, diet...: one reminder with a Done button, no repeats, never flagged.
+  routine
+  followup
+}
+
+enum GroupStatus {
+  pending
+  taken
+  partial
+  missed
+  cancelled
+  /// Never delivered (outage, unreachable phone): not a patient miss.
+  undelivered
+  /// Routine or follow-up: sent, nothing more to do.
+  closed
+}
+
+/// What a doctor did to a plan from the app (PRODUCT_PLAN 4.2 stop / pause).
+enum PlanActionKind {
+  /// "Doctor stopped this medicine".
+  doctor_stopped
+  /// "Reminders only": the medicines are not changed.
+  reminders_only
+  paused
+  deceased
+}
+
+enum Side {
+  patient
+  partner
+  doctor
+}
+
+enum FlagPriority {
+  P0
+  P1
+  P2
+  P3
+}
+
+enum FlagKind {
+  emergency
+  self_harm
+  question
+  directed
+  voice
+  missed
+  streak
+  delivery
+  wrong_number
+  declined
+  opt_out
+  data_request
+  no_response
+  /// A pause reached its end date: the doctor decides "Resume or stop?".
+  pause_due
+}
+
+enum ProfileStatus {
+  /// Entered by one clinic, not yet confirmed by the phone holder. Does not count toward the 3-people cap.
+  PROVISIONAL
+  CONFIRMED
+  /// A provisional profile the holder said was an existing person (mergedIntoId points at that person).
+  MERGED
+}
+
+enum FlagOutcome {
+  called_patient
+  sent_quick_reply
+  asked_to_visit
+  already_handled
+  no_action
+  other
+}
+
+enum Direction {
+  out
+  in
+}
+
+enum MsgKind {
+  template
+  text
+  interactive
+  audio
+  document
+}
+
+/// Why a message exists. Drives cadence rules, expiry and cost reporting.
+enum MsgClass {
+  dose_first
+  dose_repeat
+  partner_check
+  plan
+  consent
+  info
+  alert
+  otp
+  /// 108 / Tele-MANAS replies: never rate limited, never held for any reason.
+  safety
+  /// A direct answer to something the person just sent (works while they have opted out).
+  reply
+}
+
+enum MsgStatus {
+  queued
+  sending
+  sent
+  delivered
+  read
+  failed
+  expired
+  skipped
+}
+
+enum WebhookSource {
+  whatsapp
+}
+
+enum SenderStatus {
+  active
+  standby
+  disabled
+}
+
+enum TemplateCategory {
+  UTILITY
+  AUTHENTICATION
+  MARKETING
+}
+
+enum TemplateStatus {
+  DRAFT
+  PENDING
+  APPROVED
+  REJECTED
+  PAUSED
+  DISABLED
+}
+
+enum DevicePlatform {
+  WEB
+  ANDROID
+  IOS
+}
+
+enum UsageMetric {
+  WA_UTILITY
+  WA_SERVICE
+  WA_AUTH
+  STT_SECONDS
+  LLM_IN_TOKENS
+  LLM_OUT_TOKENS
+  TTS_CHARS
+  ACTIVE_PATIENTS
+  VISITS
+}
+
+enum ActorType {
+  USER
+  ADMIN
+  SYSTEM
+  CONTACT
+}
+
+enum DataRequestKind {
+  ACCESS
+  CORRECTION
+  ERASURE
+  WITHDRAW_CONSENT
+  GRIEVANCE
+}
+
+enum DataRequestStatus {
+  RECEIVED
+  VERIFIED
+  IN_PROGRESS
+  COMPLETED
+  REJECTED
+  LEGAL_HOLD
+  CANCELLED
+}
+
+// ───────────────────── Platform, accounts and tenancy ─────────────────────
+
+/// The tenant. A solo doctor owns a one-doctor clinic.
+model Clinic {
+  id          String       @id @default(cuid())
+  name        String       @default("")
+  /// Shown to patients in messages (<= 30 characters).
+  displayName String       @default("")
+  phone       String?
+  address     String?
+  city        String?
+  timezone    String       @default("Asia/Kolkata")
+  /// Languages the clinic offers its patients.
+  languages   Lang[]       @default([en])
+  /// OPD hours per weekday: { "mon": [{ "open": "09:00", "close": "13:00" }, ...], ... }. Used for the honest "clinic closed" line and escalation.
+  opdHours    Json         @default("{}")
+  status      ClinicStatus @default(PENDING)
+  /// null = the shared Rem number.
+  senderId    String?
+  /// Reminder-policy overrides within platform limits.
+  settings    Json         @default("{}")
+  /// Away mode: urgent alerts go to the delegate while away.
+  awayFrom             DateTime?
+  awayUntil            DateTime?
+  awayDelegatePhoneEnc String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  sender         WhatsAppSender?  @relation(fields: [senderId], references: [id])
+  memberships    Membership[]
+  invites        Invite[]
+  patients       ClinicPatient[]
+  visits         Visit[]
+  doseEvents     DoseEvent[]
+  reminderGroups ReminderGroup[]
+  flags          Flag[]
+  messages       Message[]
+  sharingGrants  SharingGrant[]
+  consentRecords ConsentRecord[]
+  usage          UsageRecord[]
+  featureFlags   FeatureFlag[]
+  dataRequests   DataRequest[]
+  auditLogs      AuditLog[]
+  sessions       AuthSession[]
+
+  @@index([status])
+}
+
+/// The login identity (replaces Doctor). Doctors, owners and front desk are all Users with a Membership.
+model User {
+  id                 String     @id @default(cuid())
+  phoneHash          String     @unique
   phoneEnc           String
-  personalDictionary Json           @default("[]")
-  createdAt          DateTime       @default(now())
-  sessions           AuthSession[]
-  visits             Visit[]
-  sharing            SharingGrant[]
-  flags              Flag[]
+  name               String
+  email              String?
+  /// Medical council number (verification comes in V1).
+  registrationNo     String?
+  languageProfile    String     @default("en-IN")
+  personalDictionary Json       @default("[]")
+  /// "Help improve Rem's medicine list (anonymous)": off until the doctor turns it on.
+  shareDictionary    Boolean    @default(false)
+  /// Urgent alerts outside OPD hours (default on for the owner).
+  afterHoursAlerts   Boolean    @default(true)
+  status             UserStatus @default(ACTIVE)
+  lastLoginAt        DateTime?
+  createdAt          DateTime   @default(now())
+
+  memberships Membership[]
+  sessions    AuthSession[]
+  visits      Visit[]
+  devices     DeviceToken[]
+  messages    Message[]
+}
+
+model Membership {
+  id        String       @id @default(cuid())
+  userId    String
+  clinicId  String
+  role      ClinicRole
+  status    MemberStatus @default(ACTIVE)
+  createdAt DateTime     @default(now())
+  removedAt DateTime?
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clinic Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, clinicId])
+  @@index([clinicId, role])
+}
+
+/// Replaces DOCTOR_PHONES. An owner invites front desk by phone; the super admin invites an owner (clinicId null = "create your clinic").
+/// The token is shown once; only its hash is stored. Accepting needs the invitee's own phone OTP.
+model Invite {
+  id            String     @id @default(cuid())
+  clinicId      String?
+  role          ClinicRole
+  phoneHash     String
+  /// So the owner can see which number was invited. Ciphertext.
+  phoneEnc      String?
+  tokenHash     String     @unique
+  invitedByUserId  String?
+  invitedByAdminId String?
+  expiresAt     DateTime
+  acceptedAt    DateTime?
+  revokedAt     DateTime?
+  createdAt     DateTime   @default(now())
+
+  clinic Clinic? @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+
+  @@index([phoneHash])
+  @@index([clinicId])
+}
+
+/// Rem staff. A separate table: it cannot be used to log into the doctor app, and no patient data hangs off it.
+model AdminUser {
+  id          String    @id @default(cuid())
+  email       String    @unique
+  name        String
+  role        AdminRole
+  active      Boolean   @default(true)
+  lastLoginAt DateTime?
+  createdAt   DateTime  @default(now())
+}
+
+model AuthSession {
+  /// SHA-256 of the session token.
+  id         String      @id
+  userId     String
+  /// Active clinic for this session.
+  clinicId   String?
+  kind       SessionKind @default(WEB)
+  deviceId   String?
+  expiresAt  DateTime
+  lastSeenAt DateTime    @default(now())
+  revokedAt  DateTime?
+  createdAt  DateTime    @default(now())
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clinic Clinic? @relation(fields: [clinicId], references: [id], onDelete: SetNull)
+  devices DeviceToken[]
+
+  @@index([userId])
 }
 
 model OtpCode {
@@ -35,128 +479,654 @@ model OtpCode {
   consumed  Boolean  @default(false)
   createdAt DateTime @default(now())
 
-  @@index([phoneHash])
+  @@index([phoneHash, createdAt])
+  @@index([expiresAt])
 }
 
-model AuthSession {
-  id        String   @id // SHA-256 of the session token
-  doctorId  String
-  doctor    Doctor   @relation(fields: [doctorId], references: [id], onDelete: Cascade)
-  expiresAt DateTime
-  createdAt DateTime @default(now())
+model DeviceToken {
+  id         String         @id @default(cuid())
+  userId     String
+  sessionId  String
+  platform   DevicePlatform @default(WEB)
+  token      String
+  createdAt  DateTime       @default(now())
+  lastSeenAt DateTime       @default(now())
+  revokedAt  DateTime?
+
+  user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  session AuthSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, token])
+  @@index([userId])
 }
 
-model Patient {
-  id                 String         @id @default(cuid())
-  name               String
-  phoneHash          String         @unique
-  phoneEnc           String
-  language           String
-  /// pending | given | declined
-  consent            String         @default("pending")
-  consentAt          DateTime?
-  companionOn        Boolean        @default(false)
-  companionName      String?
-  companionPhoneHash String?
-  companionPhoneEnc  String?
-  companionLanguage  String?
-  /// Last inbound message time per side, for WhatsApp's 24-hour window.
-  lastInboundAt      DateTime?
-  partnerInboundAt   DateTime?
-  createdAt          DateTime       @default(now())
-  visits             Visit[]
-  sharing            SharingGrant[]
-  doseEvents         DoseEvent[]
-  messages           Message[]
-  flags              Flag[]
+// ───────────────────────── People on WhatsApp ─────────────────────────
 
-  @@index([companionPhoneHash])
+/// One phone number (patient's or partner's). Holds what is true per phone: STOP, the 24-hour WhatsApp window, erasure.
+model Contact {
+  id            String    @id @default(cuid())
+  phoneHash     String    @unique
+  /// Null after erasure.
+  phoneEnc      String?
+  /// STOP received on the shared number (all profiles on this phone).
+  optedOutAt    DateTime?
+  /// Last inbound message: opens WhatsApp's 24-hour free-form window.
+  lastInboundAt DateTime?
+  erasedAt      DateTime?
+  /// First failed delivery in a run of failures (3 days of them = unreachable, section 5.3). Cleared by any inbound message.
+  unreachableSince DateTime?
+  /// When the one-per-30-days "this number is not registered" notice was last sent to an unknown sender.
+  unknownNoticeAt  DateTime?
+  /// What the bot is waiting for from this phone: message:<clinicPatientId> (text for the doctor), name:<profileId> (a corrected name).
+  awaiting         String?
+  awaitingAt       DateTime?
+  /// Consecutive messages in another script than the person's language, and whether a language change was already offered.
+  langDrift        Int       @default(0)
+  langOffered      Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+
+  profiles         Profile[]
+  partnerLinks     ClinicPatient[] @relation("PartnerContact")
+  messages         Message[]
+  dataRequests     DataRequest[]
 }
 
-/// The patient decides who can see their history (rule 4).
+/// The person: at most 3 per Contact (a shared family phone). Name and language belong to the person (rule 5), not the phone.
+model Profile {
+  id        String    @id @default(cuid())
+  contactId String
+  /// Null after erasure (erasedAt set) or when a retention job has blanked it.
+  nameEnc   String?
+  language  Lang
+  erasedAt  DateTime?
+  status    ProfileStatus @default(CONFIRMED)
+  /// For a PROVISIONAL profile: the clinic that entered it.
+  provisionalClinicId String?
+  mergedIntoId        String?
+  createdAt DateTime  @default(now())
+
+  contact        Contact          @relation(fields: [contactId], references: [id])
+  mergedInto     Profile?         @relation("ProfileMerge", fields: [mergedIntoId], references: [id])
+  mergedFrom     Profile[]        @relation("ProfileMerge")
+  clinicPatients ClinicPatient[]
+  sharingGrants  SharingGrant[]
+  consentRecords ConsentRecord[]
+  dataRequests   DataRequest[]
+
+  @@index([contactId, status])
+}
+
+/// The patient as one clinic knows them (Clinic x Profile). All clinical data carries clinicId.
+model ClinicPatient {
+  id        String @id @default(cuid())
+  clinicId  String
+  profileId String
+  timezone  String @default("Asia/Kolkata")
+
+  /// Cache of the latest MESSAGING ConsentRecord for this clinic and profile.
+  messagingConsent  ConsentState @default(pending)
+  consentRequestedAt DateTime?
+  consentNudgedAt    DateTime?
+  /// The 72-hour "check this number" admin flag has been raised.
+  consentFlaggedAt   DateTime?
+  /// The phone holder said "wrong number": this number is locked for this clinic and name (nothing is ever sent to it for this patient).
+  numberLockedAt     DateTime?
+  /// How the recorded opt-in before the first message was captured.
+  optInMethod OptInMethod?
+  optInAt     DateTime?
+  /// The doctor who ticked "Patient agreed to get WhatsApp messages" (who, when).
+  optInByUserId String?
+
+  /// "Reads: No" -> the patient gets voice notes with every plan.
+  canRead Boolean @default(true)
+  quietStart String @default("22:00")
+  quietEnd   String @default("07:00")
+
+  /// Accountability partner (opt-in state machine arrives in P2b).
+  partnerStatus     PartnerStatus @default(none)
+  partnerContactId  String?
+  partnerNameEnc    String?
+  partnerLanguage   Lang?
+  partnerOptInAt    DateTime?
+  /// The previous partner, kept only until the neutral "you will no longer get messages" note has gone out (the doctor changed the partner).
+  partnerPrevContactId String?
+  partnerPrevLanguage  Lang?
+
+  pausedUntil DateTime?
+  deceasedAt  DateTime?
+  archivedAt  DateTime?
+  /// The clinic-local day the front desk put this patient on Today's list (null = not listed).
+  todayOn     DateTime? @db.Date
+  createdAt   DateTime  @default(now())
+
+  clinic         Clinic          @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  profile        Profile         @relation(fields: [profileId], references: [id])
+  partnerContact Contact?        @relation("PartnerContact", fields: [partnerContactId], references: [id])
+  visits         Visit[]
+  doseEvents     DoseEvent[]
+  reminderGroups ReminderGroup[]
+  flags          Flag[]
+  messages       Message[]
+  connectCodes   ConnectCode[]
+  planActions    PlanAction[]
+
+  @@unique([clinicId, profileId])
+  @@index([clinicId, todayOn])
+  @@index([profileId])
+  @@index([partnerContactId])
+  @@index([clinicId, messagingConsent])
+}
+
+/// "Scan to connect": the code in the QR the doctor shows the patient (wa.me/<number>?text=JOIN <code>). Single use, short lived.
+model ConnectCode {
+  id              String    @id @default(cuid())
+  clinicId        String
+  clinicPatientId String
+  code            String    @unique
+  createdByUserId String
+  expiresAt       DateTime
+  usedAt          DateTime?
+  createdAt       DateTime  @default(now())
+
+  clinicPatient ClinicPatient @relation(fields: [clinicPatientId], references: [id], onDelete: Cascade)
+
+  @@index([clinicPatientId])
+}
+
+/// Versioned legal text. A ConsentRecord points at the exact text the person saw.
+model ConsentText {
+  id            String    @id @default(cuid())
+  key           String
+  version       Int
+  language      Lang
+  body          String
+  templateName  String?
+  effectiveFrom DateTime  @default(now())
+  retiredAt     DateTime?
+
+  records ConsentRecord[]
+
+  @@unique([key, version, language])
+}
+
+/// Append-only (database trigger). One row per decision: Profile x Clinic x purpose. The latest row is the current state.
+model ConsentRecord {
+  id            String         @id @default(cuid())
+  profileId     String
+  clinicId      String
+  purpose       ConsentPurpose
+  action        ConsentAction
+  consentTextId String
+  language      Lang
+  channel       ConsentChannel
+  /// Set when the decision was given by someone other than the profile's own phone (the partner's opt-in).
+  contactId     String?
+  waMessageId   String?
+  at            DateTime       @default(now())
+
+  profile     Profile     @relation(fields: [profileId], references: [id])
+  clinic      Clinic      @relation(fields: [clinicId], references: [id])
+  consentText ConsentText @relation(fields: [consentTextId], references: [id])
+
+  @@index([profileId, clinicId, purpose, at])
+}
+
+/// Rule 4: the patient decides who sees their history. Per clinic, scoped to one Profile. revokedAt keeps the row for audit.
 model SharingGrant {
-  patientId String
-  doctorId  String
-  patient   Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
-  doctor    Doctor   @relation(fields: [doctorId], references: [id], onDelete: Cascade)
-  createdAt DateTime @default(now())
+  id        String      @id @default(cuid())
+  profileId String
+  clinicId  String
+  scope     GrantScope  @default(OWN)
+  source    GrantSource
+  createdAt DateTime    @default(now())
+  revokedAt DateTime?
 
-  @@id([patientId, doctorId])
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  clinic  Clinic  @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+
+  @@unique([profileId, clinicId])
+  @@index([clinicId])
 }
 
+// ───────────────────────────── Clinical ─────────────────────────────
+
+/// A confirmed prescription. A change is a new Visit that supersedes the old one (supersedesId), never an edit.
 model Visit {
-  id            String      @id @default(cuid())
-  patientId     String
-  doctorId      String
-  patient       Patient     @relation(fields: [patientId], references: [id], onDelete: Cascade)
-  doctor        Doctor      @relation(fields: [doctorId], references: [id])
-  date          DateTime    @default(now())
-  transcriptEnc String
-  items         Json
-  confirmedAt   DateTime    @default(now())
-  /// Plan is held until the patient consents on first contact.
-  planSent      Boolean     @default(false)
+  id              String      @id @default(cuid())
+  clinicId        String
+  clinicPatientId String
+  doctorUserId    String
+  date            DateTime    @default(now())
+  /// Null once the 90-day transcript retention job has run.
+  transcriptEnc   String?
+  itemsEnc        String
+  /// The exact read-back the doctor confirmed, including any "Replaces ..." lines.
+  readbackTextEnc String?
+  version         Int         @default(1)
+  supersedesId    String?
+  status          VisitStatus @default(active)
+  /// "Reminders only" stop (doctor_stopped_reminders): the plan stands, the reminders stop. A whole-plan stop sets status = stopped.
+  remindersStoppedAt DateTime?
+  /// Client-supplied key so a retried "confirm" never creates two prescriptions.
+  idempotencyKey  String?     @unique
+  confirmedAt     DateTime    @default(now())
+  /// Server-held undo window (P2b): the plan is not sent before this time.
+  undoUntil       DateTime?
+  /// Null until the plan has been sent to the patient (held until consent).
+  planSentAt      DateTime?
+
+  clinic       Clinic        @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  clinicPatient ClinicPatient @relation(fields: [clinicPatientId], references: [id], onDelete: Cascade)
+  doctor       User          @relation(fields: [doctorUserId], references: [id])
+  supersedes   Visit?        @relation("VisitVersions", fields: [supersedesId], references: [id])
+  supersededBy Visit[]       @relation("VisitVersions")
+  doseEvents   DoseEvent[]
+  replaces     ItemSupersede[] @relation("NewVisit")
+  replacedBy   ItemSupersede[] @relation("OldVisit")
+
+  @@index([clinicId, date])
+  @@index([clinicPatientId, date])
+  @@index([supersedesId])
+}
+
+/// One message cycle per clinic, patient and time slot (PRODUCT_PLAN 5.3). All times derive from scheduledAt (T): first reminder at T, one repeat
+/// at T+30, partner check at T+45, silently missed at T+120. The worker reads nextActionAt, nothing else.
+model ReminderGroup {
+  id              String      @id @default(cuid())
+  clinicId        String
+  clinicPatientId String
+  scheduledAt     DateTime
+  kind            GroupKind   @default(medicine)
+  status          GroupStatus @default(pending)
+  /// 0 = nothing sent yet, 1 = first reminder sent, 2 = the repeat was sent or is no longer due (quiet hours).
+  remindersSent   Int         @default(0)
+  firstSentAt     DateTime?
+  /// "Remind later": the repeat moves to here (once).
+  snoozeUntil     DateTime?
+  /// min(next reminder, partner check, missed-at); null once the group is finished.
+  nextActionAt    DateTime?
+  /// When the partner is due to be asked; null once asked, skipped or not applicable.
+  partnerNextAt   DateTime?
+  confirmedBy     Side?
+  createdAt       DateTime    @default(now())
+
+  clinic        Clinic        @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  clinicPatient ClinicPatient @relation(fields: [clinicPatientId], references: [id], onDelete: Cascade)
   doseEvents    DoseEvent[]
+
+  @@unique([clinicPatientId, scheduledAt, kind])
+  @@index([status, nextActionAt])
 }
 
 model DoseEvent {
-  id             String    @id @default(cuid())
-  itemId         String
-  visitId        String
-  patientId      String
-  visit          Visit     @relation(fields: [visitId], references: [id], onDelete: Cascade)
-  patient        Patient   @relation(fields: [patientId], references: [id], onDelete: Cascade)
-  scheduledTime  DateTime
-  /// pending | taken | missed
-  status         String    @default("pending")
+  id              String     @id @default(cuid())
+  clinicId        String
+  clinicPatientId String
+  visitId         String
+  groupId         String?
+  /// Id of the item inside the visit's items.
+  itemId          String
+  scheduledTime   DateTime
+  status          DoseStatus @default(pending)
   /// patient | partner
-  confirmedBy    String?
-  remindersSent  Int       @default(0)
-  nextAt         DateTime?
-  partnerNextAt  DateTime?
-  entry          Json
-  tracked        Boolean   @default(true)
+  confirmedBy     Side?
+  confirmedAt     DateTime?
+  /// How many reminders have gone out for the slot this dose belongs to (mirrors its group).
+  remindersSent   Int        @default(0)
+  /// Set while a doctor's pause holds this dose (status paused). STOP and START never touch a dose a doctor paused.
+  holdActionId    String?
+  /// Slot, time, food and quantity only. No medicine name.
+  entry           Json
+  tracked         Boolean    @default(true)
+  createdAt       DateTime   @default(now())
+
+  clinic        Clinic         @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  clinicPatient ClinicPatient  @relation(fields: [clinicPatientId], references: [id], onDelete: Cascade)
+  visit         Visit          @relation(fields: [visitId], references: [id], onDelete: Cascade)
+  group         ReminderGroup? @relation(fields: [groupId], references: [id], onDelete: SetNull)
 
   @@index([status, scheduledTime])
-  @@index([patientId, status])
+  @@index([clinicPatientId, status])
+  @@index([visitId])
+  @@index([groupId])
 }
 
-model Message {
-  id            String   @id @default(cuid())
-  patientId     String
-  patient       Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
-  /// patient | partner
-  to            String
-  /// out = from Rem, in = reply from the patient/partner
-  direction     String
-  language      String
-  /// Encrypted for inbound messages (may contain symptoms).
-  text          String
-  textEncrypted Boolean  @default(false)
-  audio         Boolean  @default(false)
-  buttons       Json?
-  buttonActions Json?
-  doseEventId   String?
-  /// queued | sent | delivered | read | failed | mock
-  status        String   @default("queued")
-  waMessageId   String?  @unique
-  error         String?
-  sentAt        DateTime @default(now())
+/// "This item of the new plan replaces that item of an earlier plan of the same clinic" (PRODUCT_PLAN F14). Ids only, no patient data, so it can be
+/// queried and audited without decrypting. Written when the doctor confirms (after seeing the "Replaces: ..." line); applied when the plan is released
+/// after the 10-second undo window (the old pending doses become superseded).
+model ItemSupersede {
+  id         String    @id @default(cuid())
+  clinicId   String
+  visitId    String
+  itemId     String
+  oldVisitId String
+  oldItemId  String
+  appliedAt  DateTime?
+  createdAt  DateTime  @default(now())
 
-  @@index([patientId, sentAt])
+  visit    Visit @relation("NewVisit", fields: [visitId], references: [id], onDelete: Cascade)
+  oldVisit Visit @relation("OldVisit", fields: [oldVisitId], references: [id], onDelete: Cascade)
+
+  @@unique([visitId, itemId, oldVisitId, oldItemId])
+  @@index([clinicId])
+  @@index([oldVisitId])
 }
 
+/// A doctor's stop, pause or "deceased" on a plan or on single medicines (PRODUCT_PLAN 4.2). The reason is never shown to the patient.
+model PlanAction {
+  id              String         @id @default(cuid())
+  clinicId        String
+  clinicPatientId String
+  kind            PlanActionKind
+  /// [{ visitId, itemId }]: the medicines it covers (all active ones for a whole-plan action). Ids only.
+  targets         Json
+  /// Whole plan or single medicines.
+  wholePlan       Boolean        @default(false)
+  pauseUntil      DateTime?
+  /// Optional, ciphertext, doctor-only.
+  reasonEnc       String?
+  createdByUserId String
+  createdAt       DateTime       @default(now())
+  /// The "Resume or stop?" prompt for a pause that has ended has been raised.
+  promptedAt      DateTime?
+  resolvedAt      DateTime?
+  /// resumed | stopped
+  resolution      String?
+
+  clinicPatient ClinicPatient @relation(fields: [clinicPatientId], references: [id], onDelete: Cascade)
+
+  @@index([clinicPatientId])
+  @@index([kind, pauseUntil, promptedAt])
+}
+
+/// A P0 nobody acknowledged within 30 minutes of clinic hours (PRODUCT_PLAN 9). The row the P4 safety board reads; it holds no patient data.
+model OpsEscalation {
+  id         String    @id @default(cuid())
+  clinicId   String
+  flagId     String    @unique
+  /// The clinic was closed when it was raised (the clock then starts at opening).
+  afterHours Boolean   @default(false)
+  createdAt  DateTime  @default(now())
+  resolvedAt DateTime?
+
+  @@index([clinicId, resolvedAt])
+}
+
+/// Something a human at the clinic must see. P0 emergencies must be acknowledged, then resolved with an outcome.
 model Flag {
-  id        String   @id @default(cuid())
-  /// missed | question | emergency
-  kind      String
-  patientId String
-  doctorId  String?
-  patient   Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
-  doctor    Doctor?  @relation(fields: [doctorId], references: [id])
-  text      String
-  at        DateTime @default(now())
-  resolved  Boolean  @default(false)
+  id                   String        @id @default(cuid())
+  clinicId             String
+  clinicPatientId      String?
+  priority             FlagPriority
+  kind                 FlagKind
+  /// Null once the retention job has blanked it.
+  textEnc              String?
+  /// The inbound message that raised the flag, if any.
+  messageId            String?
+  assigneeUserId       String?
+  createdAt            DateTime      @default(now())
+  acknowledgedAt       DateTime?
+  acknowledgedByUserId String?
+  resolvedAt           DateTime?
+  resolvedByUserId     String?
+  outcome              FlagOutcome?
+  outcomeNoteEnc       String?
+  snoozedUntil         DateTime?
+  /// P0 SLA ladder (section 9): how many steps have run (0 none, 1 first alert, 2 re-alert at 5 min, 3 at 10 min, 4 everyone at 15 min, 5 ops at 30 min).
+  escalationLevel      Int           @default(0)
+  /// When the next step is due; null when there is none (acknowledged, resolved, or the ladder is complete).
+  nextEscalationAt     DateTime?
+  /// Groups one incident into one flag (a batched outage flag per clinic, one streak flag per streak, one unreachable flag per run of failures).
+  incidentKey          String?
 
-  @@index([doctorId, resolved])
+  clinic        Clinic         @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  clinicPatient ClinicPatient? @relation(fields: [clinicPatientId], references: [id], onDelete: Cascade)
+
+  @@index([clinicId, resolvedAt, priority])
+  @@index([nextEscalationAt])
+  @@index([clinicPatientId])
+  @@index([clinicId, incidentKey])
+}
+
+// ───────────────────────────── Messaging ─────────────────────────────
+
+model WhatsAppSender {
+  id             String       @id @default(cuid())
+  phoneNumberId  String       @unique
+  wabaId         String
+  displayName    String
+  /// Secret Manager reference. Never the token itself.
+  tokenSecretRef String
+  qualityRating  String?
+  messagingTier  String?
+  isShared       Boolean      @default(true)
+  status         SenderStatus @default(active)
+  createdAt      DateTime     @default(now())
+
+  clinics  Clinic[]
+  messages Message[]
+}
+
+/// Registry mirrored from code, plus Meta's approval status.
+model MessageTemplate {
+  id              String           @id @default(cuid())
+  wabaId          String
+  name            String
+  language        Lang
+  category        TemplateCategory
+  version         Int              @default(1)
+  body            String
+  params          Json             @default("[]")
+  buttons         Json             @default("[]")
+  metaTemplateId  String?
+  status          TemplateStatus   @default(DRAFT)
+  rejectionReason String?
+  updatedAt       DateTime         @updatedAt
+
+  @@unique([wabaId, name, language])
+}
+
+/// Outbox and log. A row is written before sending; the worker sends and updates status.
+model Message {
+  id              String    @id @default(cuid())
+  /// Strict arrival order for a thread (timestamps can tie).
+  seq             BigInt    @default(autoincrement())
+  clinicId        String?
+  /// Exactly one of contactId (patient or partner), userId (a doctor or front-desk user: doctor_alert, OTP to a member)
+  /// or recipientPhoneEnc (a number with no row, e.g. the away delegate) is set. A CHECK in the migration enforces it.
+  contactId       String?
+  userId          String?
+  recipientPhoneEnc String?
+  clinicPatientId String?
+  senderId        String?
+  direction       Direction
+  /// Which side of the conversation the other party is: the patient, the partner or the doctor.
+  side            Side
+  kind            MsgKind   @default(text)
+  templateName    String?
+  language        Lang
+  /// Null once the 90-day outbound-text retention job has run.
+  bodyEnc         String?
+  /// Button titles shown, and the ids behind them (same order).
+  buttons         Json?
+  buttonActions   Json?
+  /// Ciphertext: the template parameters (JSON array) for sending outside the 24-hour window.
+  paramsEnc       String?
+  /// What the worker builds when it sends: voice (text-to-speech of bodyEnc), records_pdf, list (menu or picker).
+  attachment      String?
+  class           MsgClass  @default(info)
+  status          MsgStatus @default(queued)
+  /// True when WhatsApp was in mock mode: stored as sent, but nothing left the server.
+  mock            Boolean   @default(false)
+  /// Deduplicates retries: group:<id>:r<n>, dose:<id>:r<n>, ...
+  idempotencyKey  String    @unique @default(uuid())
+  attempts        Int       @default(0)
+  notBefore       DateTime  @default(now())
+  /// Dose reminders expire rather than arriving very late.
+  expiresAt       DateTime?
+  waMessageId     String?   @unique
+  errorCode       String?
+  error           String?
+  /// From the status webhook; feeds UsageRecord.
+  pricingCategory String?
+  billable        Boolean?
+  doseEventId     String?
+  reminderGroupId String?
+  createdAt       DateTime  @default(now())
+  sentAt          DateTime?
+
+  clinic        Clinic?         @relation(fields: [clinicId], references: [id], onDelete: SetNull)
+  contact       Contact?        @relation(fields: [contactId], references: [id], onDelete: Restrict)
+  user          User?           @relation(fields: [userId], references: [id], onDelete: Restrict)
+  clinicPatient ClinicPatient?  @relation(fields: [clinicPatientId], references: [id], onDelete: SetNull)
+  sender        WhatsAppSender? @relation(fields: [senderId], references: [id])
+
+  @@index([status, notBefore])
+  @@index([clinicPatientId, createdAt])
+  @@index([contactId, createdAt])
+  @@index([doseEventId])
+}
+
+/// Inbox: every webhook call is stored before the 200 is returned, then processed by the worker.
+model WebhookEvent {
+  id          String        @id @default(cuid())
+  source      WebhookSource @default(whatsapp)
+  /// WhatsApp message id, or status id + status, so redeliveries are ignored.
+  externalId  String?       @unique
+  payloadEnc  String
+  receivedAt  DateTime      @default(now())
+  processedAt DateTime?
+  attempts    Int           @default(0)
+  error       String?
+
+  @@index([processedAt, receivedAt])
+}
+
+// ──────────────────────── Usage, compliance, flags ────────────────────────
+
+model UsageRecord {
+  id                String      @id @default(cuid())
+  clinicId          String
+  day               DateTime    @db.Date
+  metric            UsageMetric
+  quantity          BigInt      @default(0)
+  costEstimatePaise BigInt      @default(0)
+
+  clinic Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+
+  @@unique([clinicId, day, metric])
+}
+
+/// Append-only (database trigger). Ids and counters only: never patient names, phones or message text.
+model AuditLog {
+  id         BigInt    @id @default(autoincrement())
+  at         DateTime  @default(now())
+  actorType  ActorType
+  actorId    String?
+  clinicId   String?
+  /// e.g. patient.history.read, visit.create, grant.revoke
+  action     String
+  targetType String?
+  targetId   String?
+  requestId  String?
+  ipHash     String?
+  metadata   Json      @default("{}")
+
+  clinic Clinic? @relation(fields: [clinicId], references: [id], onDelete: Restrict)
+
+  @@index([clinicId, at])
+  @@index([actorType, actorId, at])
+}
+
+/// DPDP requests (access, correction, erasure...). Handled manually by the DPO in the MVP.
+model DataRequest {
+  id             String            @id @default(cuid())
+  contactId      String
+  profileId      String?
+  clinicId       String?
+  kind           DataRequestKind
+  channel        String
+  status         DataRequestStatus @default(RECEIVED)
+  receivedAt     DateTime          @default(now())
+  dueAt          DateTime
+  completedAt    DateTime?
+  /// Never contains patient data.
+  resolutionNote String?
+  handledByAdminId String?
+
+  contact Contact  @relation(fields: [contactId], references: [id])
+  profile Profile? @relation(fields: [profileId], references: [id])
+  clinic  Clinic?  @relation(fields: [clinicId], references: [id], onDelete: SetNull)
+
+  @@index([status, dueAt])
+}
+
+/// Replayed after any backup restore so erased people stay erased.
+model ErasureTombstone {
+  id            String   @id @default(cuid())
+  contactIdHash String   @unique
+  erasedAt      DateTime
+}
+
+/// clinicId null = global default. A partial unique index (baseline migration) keeps one global row per key.
+model FeatureFlag {
+  id       String  @id @default(cuid())
+  key      String
+  clinicId String?
+  enabled  Boolean
+
+  clinic Clinic? @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+
+  @@unique([key, clinicId])
+}
+
+// ───────────────────────── Super admin console (P4) ─────────────────────────
+// Nothing below holds patient data. Ids are not foreign keys on purpose: these rows are records of what staff did and must outlive a clinic edit.
+
+enum VerificationOutcome {
+  VERIFIED
+  REJECTED
+}
+
+/// A human check of a doctor's medical registration against the public council register (PRODUCT_PLAN 7). Append-only history per clinic.
+model ClinicVerification {
+  id                 String              @id @default(cuid())
+  clinicId           String
+  doctorName         String
+  registrationNumber String
+  /// State medical council (or NMC) the number was checked against.
+  council            String
+  outcome            VerificationOutcome
+  checkedByAdminId   String
+  checkedAt          DateTime            @default(now())
+  notes              String              @default("")
+
+  @@index([clinicId, checkedAt])
+}
+
+enum OpsActionKind {
+  called_reached
+  called_no_answer
+  left_message
+  other
+}
+
+/// The on-call log for an unacknowledged P0: who called the clinic, and how it went. Never any patient detail.
+model OpsAction {
+  id      String        @id @default(cuid())
+  flagId  String
+  clinicId String
+  adminId String
+  kind    OpsActionKind
+  note    String        @default("")
+  at      DateTime      @default(now())
+
+  @@index([flagId, at])
+}
+
+/// One row per worker process name; the worker updates it every few seconds so the console can tell when it stopped.
+model SystemHeartbeat {
+  name      String   @id
+  beatAt    DateTime
+  startedAt DateTime
 }

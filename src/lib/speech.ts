@@ -40,7 +40,16 @@ export interface ListenerOpts {
   silenceMs?: number;
 }
 
-let active: Listener | null = null;
+/** The one running recognizer (browser or Wispr): speech synthesis pauses it so the app does not hear itself. */
+interface Hearing { stop(): void; pause(): void; resume(): void }
+let active: Hearing | null = null;
+export const claimActive = (l: Hearing) => {
+  if (active && active !== l) active.stop();
+  active = l;
+};
+export const releaseActive = (l: Hearing) => {
+  if (active === l) active = null;
+};
 
 export class Listener {
   private rec: SpeechRecognitionLike | null = null;
@@ -71,6 +80,7 @@ export class Listener {
     const C = ctor();
     if (!C) return;
     if (active && active !== this) active.stop();
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- the one running recognizer is tracked module-wide
     active = this;
     this.want = true;
     this.paused = false;

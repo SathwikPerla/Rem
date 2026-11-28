@@ -1,0 +1,13 @@
+node_modules
+dist
+server/generated
+.git
+.github
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+docs
+log.txt
+currentTask.md
+**/*.test.ts

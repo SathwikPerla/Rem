@@ -1,0 +1,267 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useSession } from '../app/session';
+import { useSearchParam } from '../app/router';
+import { Banner, Button, Card } from '../app/ui/kit';
+import { Icon } from '../app/ui/Icon';
+import { partnerLang, sessionPatient } from '../core';
+import { askField, cancel, handleDoctorText, readBack } from '../engine';
+import { LANG_NAME } from '../lib/i18n';
+import { itemStatus } from '../lib/item';
+import { hasNonEnglish, toEnglish } from '../lib/normalize';
+import { speechPath, voiceAvailable } from '../lib/wispr';
+import { setDoctorMicLang, toggleDoctorMic } from '../mic';
+import { emptySession, initialState, setPersistence, setUi, store, useStore } from '../state';
+import type { Patient } from '../types';
+import ConfirmSheet from './ConfirmSheet';
+import RxCard from './RxCard';
+import ShowToPatient from './ShowToPatient';
+import TypedComposer from './TypedComposer';
+import UndoBar from './UndoBar';
+import { attachEngine, ensurePatient, loadDictionary, openPatient, rxContext, saveDictionary } from './server';
+import { io } from '../core';
+import { speak } from '../lib/speech';
+
+const last4 = (p?: string) => (p ? p.slice(-4) : '');
+
+/**
+ * The prescription screen (PRODUCT_PLAN 4.2 "Prescribing", 02-design M11/M15/M16/M18). Voice and typed input are equals and feed the
+ * same engine. The draft lives in memory only. Mount it at `/new`; `patientId` pre-fills a patient the clinic already knows.
+ */
+export function LiveRx({ patientId, doctorName = 'your doctor', onDone }: { patientId?: string; doctorName?: string; onDone?: () => void }) {
+  const [ready, setReady] = useState(false);
+  const [serverId, setServerId] = useState<string | null>(patientId ?? null);
+  const [optedIn, setOptedIn] = useState(false);
+  const [consent, setConsent] = useState('pending');
+  const [mode, setMode] = useState<'voice' | 'type'>(voiceAvailable() ? 'voice' : 'type');
+  const [sheetClosed, setSheetClosed] = useState(false);
+  const [showPatient, setShowPatient] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+
+  const session = useStore((s) => s.session);
+  const ui = useStore((s) => s.ui);
+  useStore((s) => s.log);
+  const patient = sessionPatient();
+  const restore = useRef<ReturnType<typeof store.get> | null>(null);
+
+  // Live mode: server calls plugged into the engine, nothing saved in the browser, the doctor's dictionary loaded from the server.
+  useEffect(() => {
+    restore.current = store.get();
+    setPersistence(false);
+    const detach = attachEngine();
+    let live = true;
+    void (async () => {
+      const dict = await loadDictionary();
+      const fresh = initialState();
+      store.replace({ ...fresh, onboarded: true, demoMode: false, doctor: { ...restore.current!.doctor, personalDictionary: dict?.entries ?? [] }, patients: [], session: emptySession() });
+      if (patientId) {
+        const h = await openPatient(patientId);
+        if (!live) return;
+        if (!h) return void setProblem('That patient could not be opened.');
+        const p: Patient = { id: h.patient.id, name: h.patient.name, phone: h.patient.phone, language: h.patient.language, sharing: { allowedDoctorIds: [] }, ...(h.patient.companion ? { companion: h.patient.companion, companionOn: true } : {}) };
+        store.set({ patients: [p], session: { ...emptySession(), patientId: p.id, phase: 'dictating' } });
+        setOptedIn(h.optedIn);
+        setConsent(h.patient.consent);
+      }
+      if (live) setReady(true);
+    })();
+    return () => {
+      live = false;
+      detach();
+      io.interrupt();
+      if (store.get().ui.listening) toggleDoctorMic();
+      store.replace(restore.current!);
+      setPersistence(true);
+      rxContext.replacesSeen = [];
+      rxContext.optIn = false;
+    };
+  }, [patientId]);
+
+  // Type mode is silent: the OPD may be noisy, and nothing is spoken that the doctor cannot also read.
+  useEffect(() => {
+    io.speak = mode === 'voice' ? (t, l) => speak(t, l) : async () => false;
+    if (mode === 'type' && store.get().ui.listening) toggleDoctorMic();
+  }, [mode]);
+
+  // Words taught during this prescription are saved on the server, so they follow the doctor to any device.
+  const dictionary = useStore((st) => st.doctor.personalDictionary);
+  const synced = useRef<unknown>(null);
+  useEffect(() => {
+    if (!ready) return;
+    if (synced.current === null) synced.current = dictionary;
+    else if (synced.current !== dictionary) {
+      synced.current = dictionary;
+      void saveDictionary({ entries: dictionary });
+    }
+  }, [dictionary, ready]);
+
+  const items = session.items;
+  const hasProblem = items.some((i) => itemStatus(i) !== 'green');
+  const sheetOpen = session.phase === 'readback' && !hasProblem && !sheetClosed && !session.pending;
+  useEffect(() => { if (session.phase !== 'readback') setSheetClosed(false); }, [session.phase]);
+  useEffect(() => { if (session.phase === 'sent') window.scrollTo?.({ top: 0 }); }, [session.phase]);
+
+  const needing = items.filter((i) => itemStatus(i) !== 'green');
+  const showFirst = () => document.getElementById(`card-${needing[0].id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  // "Say again": listen only for that field, with the mic on.
+  const sayAgain = mode === 'voice'
+    ? (itemId: string, field: 'dose' | 'times' | 'duration') => {
+        void askField(itemId, field);
+        if (!store.get().ui.listening) toggleDoctorMic();
+      }
+    : undefined;
+
+  const ensureId = async () => {
+    if (serverId) return serverId;
+    if (!patient?.phone || !patient.language) return null;
+    const r = await ensurePatient({ name: patient.name, phone: patient.phone, language: patient.language });
+    if (r === 'name_mismatch' || !r) return null;
+    setServerId(r.id);
+    setConsent(r.consent);
+    return r.id;
+  };
+
+  const recipient = patient?.phone && patient.language
+    ? { name: patient.name, phone: patient.phone, language: patient.language, partner: patient.companionOn && patient.companion ? { name: patient.companion.name, phone: patient.companion.phone, language: partnerLang(patient) } : null }
+    : null;
+
+  if (problem) return <Banner tone="bad" icon="alert" role="alert">{problem}</Banner>;
+  if (!ready) return <p role="status" className="p-4 text-muted">Opening…</p>;
+
+  return (
+    <div className="mx-auto max-w-6xl pb-44 lg:pb-28">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-2xl font-semibold text-ink">New prescription</h1>
+        <div role="group" aria-label="How you enter the prescription" className="inline-flex rounded-lg border border-slate-300 bg-white p-1">
+          {(['voice', 'type'] as const).map((m) => (
+            <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)} disabled={m === 'voice' && !voiceAvailable()} className={`min-h-12 rounded-md px-4 text-base font-medium disabled:text-subtle ${mode === m ? 'bg-primary text-white' : 'text-ink'}`}>{m === 'voice' ? 'Voice' : 'Type'}</button>
+          ))}
+        </div>
+      </div>
+
+      {session.phase === 'sent' ? (
+        <div className="space-y-3">
+          <UndoBar name={patient?.name ?? 'the patient'} phone={patient?.phone} hold={session.hold} consent={consent} patientId={serverId} />
+          {!session.hold && <Button variant="primary" onClick={() => { store.set({ session: emptySession() }); setServerId(null); onDone?.(); }}>Next patient</Button>}
+          <div className="space-y-3">{items.map((it) => <RxCard key={it.id} item={it} readOnly onSay={sayAgain} />)}</div>
+        </div>
+      ) : (
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+          <div className="space-y-3">
+            <PatientStrip onShow={() => setShowPatient(true)} />
+            {mode === 'voice' && (
+              <div className="flex items-center gap-4">
+                <button
+                  type="button" onClick={() => { setDoctorMicLang(store.get().doctor.languageProfile); toggleDoctorMic(); }} aria-pressed={ui.listening}
+                  aria-label={ui.listening ? 'Stop listening' : 'Start listening'}
+                  className={`flex h-20 w-20 shrink-0 items-center justify-center rounded-full text-white shadow-md ${ui.listening ? 'mic-live bg-rose-600' : 'bg-primary hover:bg-primary-hover'}`}
+                ><Icon name="mic" className="h-9 w-9" /></button>
+                <div>
+                  <p className="text-base text-ink">{ui.micBlocked ? 'Mic blocked. Switch to Type.' : ui.transcribing ? 'Transcribing…' : ui.listening ? 'Listening… tap to pause' : 'Tap to speak'}</p>
+                  {speechPath() === 'wispr' && <p className="text-sm text-subtle">Speech by Wispr Flow</p>}
+                </div>
+              </div>
+            )}
+            {ui.banner && <Banner tone="warn" icon="alert" role="status">{ui.banner} <button type="button" className="font-medium underline" onClick={() => setMode('type')}>Type instead</button></Banner>}
+            <Transcript />
+            {mode === 'type' && patient && <TypedComposer />}
+            <FreeText />
+          </div>
+          <div className="space-y-3">
+            {items.length === 0 && <Card className="text-base text-muted">{patient ? 'Cards appear here as you dictate or type. Nothing is sent until you confirm the read-back.' : 'Start with the patient: type or say “New patient Ramesh Kumar, 9876543210, reminders in Telugu”.'}</Card>}
+            {items.map((it) => <RxCard key={session.flash?.itemId === it.id ? `${it.id}:${session.flash.n}` : it.id} item={it} readOnly={false} flashN={session.flash?.itemId === it.id ? session.flash.n : undefined} onSay={sayAgain} />)}
+          </div>
+        </div>
+      )}
+
+      {session.phase !== 'sent' && patient && (
+        <div className="fixed inset-x-0 bottom-[4.25rem] z-30 border-t border-line bg-surface/95 p-3 shadow-lg lg:bottom-0 lg:left-60">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3">
+            <Button variant="danger" onClick={() => void cancel()}>Cancel</Button>
+            {hasProblem && <button type="button" className="min-h-12 text-base font-medium text-amber-900 underline" onClick={showFirst}>{needing.length} card{needing.length === 1 ? '' : 's'} need{needing.length === 1 ? 's' : ''} you · Show</button>}
+            <div className="ml-auto">
+              {session.phase === 'readback' && !hasProblem ? <Button variant="primary" onClick={() => setSheetClosed(false)}>Open read-back</Button> : <Button variant="primary" disabled={!items.length} onClick={() => void readBack()}>Done · read back</Button>}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {sheetOpen && recipient && (
+        <ConfirmSheet
+          items={items} recipient={recipient} doctorName={doctorName} optedIn={optedIn} consentGiven={consent === 'given'}
+          readbackDone={!!session.readbackDone} onChange={() => setSheetClosed(true)} onClose={() => setSheetClosed(true)} onShowPatient={() => setShowPatient(true)}
+        />
+      )}
+      {showPatient && recipient && (
+        <ShowToPatient
+          name={recipient.name} phone={recipient.phone} language={recipient.language} partner={recipient.partner} patientId={serverId} ensureId={ensureId}
+          onCorrect={() => { setShowPatient(false); }} onWrong={() => { setShowPatient(false); setUi({ toast: null }); void handleDoctorText('repeat'); }} onClose={() => setShowPatient(false)}
+        />
+      )}
+    </div>
+  );
+}
+
+/** The `/new` screen: reads the signed-in doctor and the `?patient=<id>` the Patients screens link with. */
+export default function LiveRxScreen() {
+  const { me } = useSession();
+  const patient = useSearchParam('patient');
+  return <LiveRx key={patient} patientId={patient || undefined} doctorName={me?.doctor.name} />;
+}
+
+/** Name, number, language and partner. Tap the number to fix a misheard digit: the patient's own check is "Show to patient". */
+function PatientStrip({ onShow }: { onShow: () => void }) {
+  const p = sessionPatient();
+  const [edit, setEdit] = useState(false);
+  const [phone, setPhone] = useState('');
+  if (!p) return <Card className="text-base text-muted">No patient yet.</Card>;
+  return (
+    <Card aria-label="Patient">
+      <p className="text-lg font-semibold text-ink">{p.name}</p>
+      <p className="text-base text-muted">
+        {p.phone ? <>ending <span className="num font-medium text-ink">{last4(p.phone)}</span></> : <span className="text-rose-700">phone missing</span>} · {p.language ? LANG_NAME[p.language] : <span className="text-rose-700">language missing</span>}
+      </p>
+      {p.companionOn && p.companion && <p className="text-base text-muted">Partner {p.companion.name} · {LANG_NAME[partnerLang(p)]}{p.companion.phone ? '' : ' · phone missing'}</p>}
+      <div className="mt-2 flex flex-wrap gap-2">
+        <Button onClick={onShow} disabled={!p.phone || !p.language}>Show to patient</Button>
+        <Button variant="ghost" onClick={() => { setPhone(p.phone ?? ''); setEdit(!edit); }}>Fix number</Button>
+      </div>
+      {edit && (
+        <form className="mt-2 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (/^[6-9]\d{9}$/.test(phone)) { void handleDoctorText(`${p.name} number ${phone}`); setEdit(false); } }}>
+          <input aria-label="Correct phone number" inputMode="numeric" className="min-h-12 min-w-0 flex-1 rounded-lg border border-slate-300 px-3 text-base" value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))} />
+          <Button type="submit" variant="primary" disabled={!/^[6-9]\d{9}$/.test(phone)}>Save</Button>
+        </form>
+      )}
+    </Card>
+  );
+}
+
+function Transcript() {
+  const log = useStore((s) => s.log);
+  const interim = useStore((s) => s.ui.interim);
+  const ref = useRef<HTMLDivElement>(null);
+  const lines = useMemo(() => log.slice(-8), [log]);
+  useEffect(() => { ref.current?.scrollTo?.({ top: ref.current.scrollHeight }); }, [lines.length, interim]);
+  return (
+    <div ref={ref} aria-live="polite" aria-label="Transcript" className="max-h-60 min-h-24 space-y-2 overflow-y-auto rounded-xl border border-line bg-surface-muted p-3 text-base">
+      {!lines.length && !interim && <p className="text-muted">What you say or type appears here.</p>}
+      {lines.map((l) => l.role === 'doctor' ? (
+        <div key={l.id}><p className="text-ink">{l.text}</p>{hasNonEnglish(l.text) && <p className="text-sm text-muted">↳ {toEnglish(l.text)}</p>}</div>
+      ) : (
+        <p key={l.id} className="rounded-lg bg-primary-soft px-2 py-1 text-emerald-900"><span className="mr-1 text-sm font-semibold">Rem:</span>{l.text}</p>
+      ))}
+      {interim && <p className="italic text-muted">{interim}</p>}
+    </div>
+  );
+}
+
+/** The same input as the mic, in words: also how a patient is started, a routine or follow-up is added, or a card is corrected. */
+function FreeText() {
+  const [text, setText] = useState('');
+  return (
+    <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (text.trim()) { void handleDoctorText(text); setText(''); } }}>
+      <input aria-label="Type instead of speaking" className="min-h-12 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 text-base" placeholder="Type here, e.g. New patient Ramesh, 9876543210, in Telugu" value={text} onChange={(e) => setText(e.target.value)} />
+      <Button type="submit">Send</Button>
+    </form>
+  );
+}
+

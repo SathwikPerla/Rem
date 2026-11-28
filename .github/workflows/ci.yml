@@ -1,0 +1,130 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '24'
+
+jobs:
+  check:
+    name: typecheck, lint, tests, templates, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TEST_DATABASE_URL: postgresql://rem:rem@localhost:5432/rem_test
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: rem
+          POSTGRES_PASSWORD: rem
+          POSTGRES_DB: rem_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U rem -d rem_test" --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npm run typecheck
+      - run: npm run lint
+      # Includes the authorization matrix (a route missing from it fails), the template limits and the "no LLM text to patients" tests.
+      - run: npm test
+      # Validates every template in every language and rewrites the sheet; the committed sheet must already be current.
+      - run: npm run templates
+      - name: Templates sheet is up to date
+        run: git diff --exit-code docs/WHATSAPP_TEMPLATES.md
+      - run: npm run build
+
+  gitleaks:
+    name: gitleaks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Scan history for secrets
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.28.0/gitleaks_8.28.0_linux_x64.tar.gz | tar -xz gitleaks
+          ./gitleaks detect --source . --redact --verbose
+
+  audit:
+    name: npm audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      # Any advisory fails the job except the known Prisma CLI one listed in .github/audit-check.mjs (dev-only: the runtime image has no Prisma CLI).
+      # Never `npm audit fix --force`: it downgrades Prisma.
+      - run: node .github/audit-check.mjs
+
+  e2e:
+    name: Playwright end-to-end
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: rem
+          POSTGRES_PASSWORD: rem
+          POSTGRES_DB: rem_dev
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U rem -d rem_dev" --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://rem:rem@localhost:5432/rem_dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - name: Is there an e2e suite yet
+        id: has
+        run: |
+          if node -e "process.exit(require('./package.json').scripts?.e2e ? 0 : 1)"; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "No e2e script yet: skipping"; fi
+      - if: steps.has.outputs.run == 'true'
+        run: npm ci
+      - if: steps.has.outputs.run == 'true'
+        run: npx prisma generate && npx prisma migrate deploy
+      - if: steps.has.outputs.run == 'true'
+        run: npx playwright install --with-deps chromium
+      - if: steps.has.outputs.run == 'true'
+        run: npm run e2e
+      - if: steps.has.outputs.run == 'true' && failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          if-no-files-found: ignore
+
+  image:
+    name: container image builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - run: docker build --target runtime -t rem:ci .
+      - run: docker build --target migrate -t rem-migrate:ci .

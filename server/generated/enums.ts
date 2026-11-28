@@ -9,7 +9,422 @@
 * 🟢 You can import this file directly.
 */
 
+export const Lang = {
+  en: 'en',
+  hi: 'hi',
+  te: 'te',
+  ta: 'ta',
+  kn: 'kn'
+} as const
+
+export type Lang = (typeof Lang)[keyof typeof Lang]
 
 
-// This file is empty because there are no enums in the schema.
-export {}
+export const ClinicStatus = {
+  PENDING: 'PENDING',
+  ACTIVE: 'ACTIVE',
+  SUSPENDED: 'SUSPENDED',
+  OFFBOARDING: 'OFFBOARDING',
+  CLOSED: 'CLOSED'
+} as const
+
+export type ClinicStatus = (typeof ClinicStatus)[keyof typeof ClinicStatus]
+
+
+export const ClinicRole = {
+  OWNER: 'OWNER',
+  FRONT_DESK: 'FRONT_DESK'
+} as const
+
+export type ClinicRole = (typeof ClinicRole)[keyof typeof ClinicRole]
+
+
+export const MemberStatus = {
+  INVITED: 'INVITED',
+  ACTIVE: 'ACTIVE',
+  REMOVED: 'REMOVED'
+} as const
+
+export type MemberStatus = (typeof MemberStatus)[keyof typeof MemberStatus]
+
+
+export const UserStatus = {
+  ACTIVE: 'ACTIVE',
+  DISABLED: 'DISABLED'
+} as const
+
+export type UserStatus = (typeof UserStatus)[keyof typeof UserStatus]
+
+
+export const AdminRole = {
+  SUPER_ADMIN: 'SUPER_ADMIN',
+  OPS: 'OPS',
+  SUPPORT: 'SUPPORT'
+} as const
+
+export type AdminRole = (typeof AdminRole)[keyof typeof AdminRole]
+
+
+export const SessionKind = {
+  WEB: 'WEB',
+  MOBILE: 'MOBILE'
+} as const
+
+export type SessionKind = (typeof SessionKind)[keyof typeof SessionKind]
+
+
+export const ConsentState = {
+  pending: 'pending',
+  given: 'given',
+  declined: 'declined',
+  withdrawn: 'withdrawn'
+} as const
+
+export type ConsentState = (typeof ConsentState)[keyof typeof ConsentState]
+
+
+export const ConsentPurpose = {
+  MESSAGING: 'MESSAGING',
+  SHARING: 'SHARING',
+  PARTNER_ROLE: 'PARTNER_ROLE'
+} as const
+
+export type ConsentPurpose = (typeof ConsentPurpose)[keyof typeof ConsentPurpose]
+
+
+export const ConsentAction = {
+  GIVEN: 'GIVEN',
+  DECLINED: 'DECLINED',
+  WITHDRAWN: 'WITHDRAWN'
+} as const
+
+export type ConsentAction = (typeof ConsentAction)[keyof typeof ConsentAction]
+
+
+export const ConsentChannel = {
+  WHATSAPP_BUTTON: 'WHATSAPP_BUTTON',
+  WHATSAPP_TEXT: 'WHATSAPP_TEXT',
+  QR_JOIN: 'QR_JOIN',
+  DOCTOR_TICK: 'DOCTOR_TICK'
+} as const
+
+export type ConsentChannel = (typeof ConsentChannel)[keyof typeof ConsentChannel]
+
+
+export const GrantScope = {
+  OWN: 'OWN',
+  FULL: 'FULL'
+} as const
+
+export type GrantScope = (typeof GrantScope)[keyof typeof GrantScope]
+
+
+export const GrantSource = {
+  CONSENT_BUTTON: 'CONSENT_BUTTON',
+  SHARE_COMMAND: 'SHARE_COMMAND',
+  MENU: 'MENU',
+  QR_JOIN: 'QR_JOIN'
+} as const
+
+export type GrantSource = (typeof GrantSource)[keyof typeof GrantSource]
+
+
+export const OptInMethod = {
+  QR_JOIN: 'QR_JOIN',
+  DOCTOR_TICK: 'DOCTOR_TICK'
+} as const
+
+export type OptInMethod = (typeof OptInMethod)[keyof typeof OptInMethod]
+
+
+export const PartnerStatus = {
+  none: 'none',
+  awaiting_patient: 'awaiting_patient',
+  awaiting_partner: 'awaiting_partner',
+  active: 'active',
+  stopped: 'stopped'
+} as const
+
+export type PartnerStatus = (typeof PartnerStatus)[keyof typeof PartnerStatus]
+
+
+export const VisitStatus = {
+  pending_send: 'pending_send',
+  active: 'active',
+  stopped: 'stopped',
+  superseded: 'superseded',
+  completed: 'completed',
+  cancelled: 'cancelled'
+} as const
+
+export type VisitStatus = (typeof VisitStatus)[keyof typeof VisitStatus]
+
+
+export const DoseStatus = {
+  pending: 'pending',
+  taken: 'taken',
+  taken_late: 'taken_late',
+  skipped: 'skipped',
+  missed: 'missed',
+  paused: 'paused',
+  superseded: 'superseded',
+  cancelled: 'cancelled',
+  undelivered: 'undelivered',
+  closed: 'closed'
+} as const
+
+export type DoseStatus = (typeof DoseStatus)[keyof typeof DoseStatus]
+
+
+export const GroupKind = {
+  medicine: 'medicine',
+  routine: 'routine',
+  followup: 'followup'
+} as const
+
+export type GroupKind = (typeof GroupKind)[keyof typeof GroupKind]
+
+
+export const GroupStatus = {
+  pending: 'pending',
+  taken: 'taken',
+  partial: 'partial',
+  missed: 'missed',
+  cancelled: 'cancelled',
+  undelivered: 'undelivered',
+  closed: 'closed'
+} as const
+
+export type GroupStatus = (typeof GroupStatus)[keyof typeof GroupStatus]
+
+
+export const PlanActionKind = {
+  doctor_stopped: 'doctor_stopped',
+  reminders_only: 'reminders_only',
+  paused: 'paused',
+  deceased: 'deceased'
+} as const
+
+export type PlanActionKind = (typeof PlanActionKind)[keyof typeof PlanActionKind]
+
+
+export const Side = {
+  patient: 'patient',
+  partner: 'partner',
+  doctor: 'doctor'
+} as const
+
+export type Side = (typeof Side)[keyof typeof Side]
+
+
+export const FlagPriority = {
+  P0: 'P0',
+  P1: 'P1',
+  P2: 'P2',
+  P3: 'P3'
+} as const
+
+export type FlagPriority = (typeof FlagPriority)[keyof typeof FlagPriority]
+
+
+export const FlagKind = {
+  emergency: 'emergency',
+  self_harm: 'self_harm',
+  question: 'question',
+  directed: 'directed',
+  voice: 'voice',
+  missed: 'missed',
+  streak: 'streak',
+  delivery: 'delivery',
+  wrong_number: 'wrong_number',
+  declined: 'declined',
+  opt_out: 'opt_out',
+  data_request: 'data_request',
+  no_response: 'no_response',
+  pause_due: 'pause_due'
+} as const
+
+export type FlagKind = (typeof FlagKind)[keyof typeof FlagKind]
+
+
+export const ProfileStatus = {
+  PROVISIONAL: 'PROVISIONAL',
+  CONFIRMED: 'CONFIRMED',
+  MERGED: 'MERGED'
+} as const
+
+export type ProfileStatus = (typeof ProfileStatus)[keyof typeof ProfileStatus]
+
+
+export const FlagOutcome = {
+  called_patient: 'called_patient',
+  sent_quick_reply: 'sent_quick_reply',
+  asked_to_visit: 'asked_to_visit',
+  already_handled: 'already_handled',
+  no_action: 'no_action',
+  other: 'other'
+} as const
+
+export type FlagOutcome = (typeof FlagOutcome)[keyof typeof FlagOutcome]
+
+
+export const Direction = {
+  out: 'out',
+  in: 'in'
+} as const
+
+export type Direction = (typeof Direction)[keyof typeof Direction]
+
+
+export const MsgKind = {
+  template: 'template',
+  text: 'text',
+  interactive: 'interactive',
+  audio: 'audio',
+  document: 'document'
+} as const
+
+export type MsgKind = (typeof MsgKind)[keyof typeof MsgKind]
+
+
+export const MsgClass = {
+  dose_first: 'dose_first',
+  dose_repeat: 'dose_repeat',
+  partner_check: 'partner_check',
+  plan: 'plan',
+  consent: 'consent',
+  info: 'info',
+  alert: 'alert',
+  otp: 'otp',
+  safety: 'safety',
+  reply: 'reply'
+} as const
+
+export type MsgClass = (typeof MsgClass)[keyof typeof MsgClass]
+
+
+export const MsgStatus = {
+  queued: 'queued',
+  sending: 'sending',
+  sent: 'sent',
+  delivered: 'delivered',
+  read: 'read',
+  failed: 'failed',
+  expired: 'expired',
+  skipped: 'skipped'
+} as const
+
+export type MsgStatus = (typeof MsgStatus)[keyof typeof MsgStatus]
+
+
+export const WebhookSource = {
+  whatsapp: 'whatsapp'
+} as const
+
+export type WebhookSource = (typeof WebhookSource)[keyof typeof WebhookSource]
+
+
+export const SenderStatus = {
+  active: 'active',
+  standby: 'standby',
+  disabled: 'disabled'
+} as const
+
+export type SenderStatus = (typeof SenderStatus)[keyof typeof SenderStatus]
+
+
+export const TemplateCategory = {
+  UTILITY: 'UTILITY',
+  AUTHENTICATION: 'AUTHENTICATION',
+  MARKETING: 'MARKETING'
+} as const
+
+export type TemplateCategory = (typeof TemplateCategory)[keyof typeof TemplateCategory]
+
+
+export const TemplateStatus = {
+  DRAFT: 'DRAFT',
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+  PAUSED: 'PAUSED',
+  DISABLED: 'DISABLED'
+} as const
+
+export type TemplateStatus = (typeof TemplateStatus)[keyof typeof TemplateStatus]
+
+
+export const DevicePlatform = {
+  WEB: 'WEB',
+  ANDROID: 'ANDROID',
+  IOS: 'IOS'
+} as const
+
+export type DevicePlatform = (typeof DevicePlatform)[keyof typeof DevicePlatform]
+
+
+export const UsageMetric = {
+  WA_UTILITY: 'WA_UTILITY',
+  WA_SERVICE: 'WA_SERVICE',
+  WA_AUTH: 'WA_AUTH',
+  STT_SECONDS: 'STT_SECONDS',
+  LLM_IN_TOKENS: 'LLM_IN_TOKENS',
+  LLM_OUT_TOKENS: 'LLM_OUT_TOKENS',
+  TTS_CHARS: 'TTS_CHARS',
+  ACTIVE_PATIENTS: 'ACTIVE_PATIENTS',
+  VISITS: 'VISITS'
+} as const
+
+export type UsageMetric = (typeof UsageMetric)[keyof typeof UsageMetric]
+
+
+export const ActorType = {
+  USER: 'USER',
+  ADMIN: 'ADMIN',
+  SYSTEM: 'SYSTEM',
+  CONTACT: 'CONTACT'
+} as const
+
+export type ActorType = (typeof ActorType)[keyof typeof ActorType]
+
+
+export const DataRequestKind = {
+  ACCESS: 'ACCESS',
+  CORRECTION: 'CORRECTION',
+  ERASURE: 'ERASURE',
+  WITHDRAW_CONSENT: 'WITHDRAW_CONSENT',
+  GRIEVANCE: 'GRIEVANCE'
+} as const
+
+export type DataRequestKind = (typeof DataRequestKind)[keyof typeof DataRequestKind]
+
+
+export const DataRequestStatus = {
+  RECEIVED: 'RECEIVED',
+  VERIFIED: 'VERIFIED',
+  IN_PROGRESS: 'IN_PROGRESS',
+  COMPLETED: 'COMPLETED',
+  REJECTED: 'REJECTED',
+  LEGAL_HOLD: 'LEGAL_HOLD',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type DataRequestStatus = (typeof DataRequestStatus)[keyof typeof DataRequestStatus]
+
+
+export const VerificationOutcome = {
+  VERIFIED: 'VERIFIED',
+  REJECTED: 'REJECTED'
+} as const
+
+export type VerificationOutcome = (typeof VerificationOutcome)[keyof typeof VerificationOutcome]
+
+
+export const OpsActionKind = {
+  called_reached: 'called_reached',
+  called_no_answer: 'called_no_answer',
+  left_message: 'left_message',
+  other: 'other'
+} as const
+
+export type OpsActionKind = (typeof OpsActionKind)[keyof typeof OpsActionKind]

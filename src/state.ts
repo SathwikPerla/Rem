@@ -3,6 +3,8 @@ import type { Doctor, DoctorFlag, DoseEvent, LogLine, Message, Patient, Session,
 
 export interface UiState {
   listening: boolean;
+  /** An utterance is with the speech service (Wispr Flow) and its text has not come back yet. */
+  transcribing: boolean;
   interim: string;
   banner: string | null;
   micBlocked: boolean;
@@ -51,16 +53,25 @@ export function initialState(): AppState {
     log: [],
     demoMode: true,
     clockMs: startOfToday(7),
-    ui: { listening: false, interim: '', banner: null, micBlocked: false, speechSupported: true, toast: null },
+    ui: { listening: false, transcribing: false, interim: '', banner: null, micBlocked: false, speechSupported: true, toast: null },
   };
 }
 
 type Persisted = Omit<AppState, 'ui' | 'clockMs'>;
 const PERSISTED_KEYS: (keyof Persisted)[] = ['onboarded', 'doctor', 'patients', 'visits', 'doseEvents', 'messages', 'flags', 'session', 'log', 'demoMode'];
 
+/**
+ * Live prescribing keeps the draft in memory only (PRODUCT_PLAN section 10: no patient data at rest in the browser).
+ * The Live Rx screen turns saving off while it is open; the Practice demo saves as before.
+ */
+let persistenceOn = true;
+export function setPersistence(on: boolean) {
+  persistenceOn = on;
+}
+
 function hasStorage(): boolean {
   try {
-    return typeof localStorage !== 'undefined';
+    return persistenceOn && typeof localStorage !== 'undefined';
   } catch {
     return false;
   }

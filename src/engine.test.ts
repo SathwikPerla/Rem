@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { handleDoctorText as say, chooseOption, setTypedName } from './engine';
 import { advanceClock, jumpToNextDose, MIN, partnerReply, patientReply } from './reminders';
 import { initialState, startOfToday, store } from './state';
@@ -48,7 +48,7 @@ describe('Ramesh flow', () => {
     expect(sessionPatient()!.companion).toMatchObject({ name: 'Lakshmi', phone: '9123456780', language: 'hi' });
 
     expect(msgs('patient')).toHaveLength(0); // rule 2: nothing before confirm
-    await say('theek hai');
+    await say('confirm'); // PRODUCT_PLAN decision 9 / F5: "theek hai" no longer confirms (see the confirm-words tests below)
     expect(S().session.phase).toBe('sent');
     const pm = msgs('patient');
     expect(pm).toHaveLength(3);
@@ -280,9 +280,9 @@ describe('review fixes', () => {
 
   it('numbers are read back as digits and words', async () => {
     await say('New patient Ramesh Kumar, 9876543210, reminders in Telugu.');
-    await say('Amlodipine fifteen once at night for 30 days');
+    await say('Amlodipine ten once at night for 30 days');
     await say('done');
-    expect(lastApp()).toContain('Amlodipine 15, fifteen milligram');
+    expect(lastApp()).toContain('Amlodipine 10, ten milligram');
   });
 
   it('a taught word is applied to dictation', async () => {
@@ -494,7 +494,7 @@ describe('spec-conformance fixes (plan A5)', () => {
     await say('New patient Sita Devi, 9000000001, reminders in Hindi');
     expect(lastApp()).toContain('discard');
     expect(items()).toHaveLength(3);
-    await say('yes');
+    await say('discard'); // bare "yes" no longer discards (decision 9, covered below)
     expect(items()).toHaveLength(0);
     expect(sessionPatient()!.name).toBe('Sita Devi');
   });
@@ -544,5 +544,213 @@ describe('accept an unclear value (plan A4)', () => {
     expect(itemStatus(S().session.items[0])).toBe('green');
     await say('done');
     expect(S().session.phase).toBe('readback');
+  });
+});
+
+
+// ---------- P3b: voice confirm words, look-alikes, plausibility, undo (PRODUCT_PLAN decision 9, F5, 4.2) ----------
+
+const NEW = 'New patient Ramesh Kumar, 9876543210, reminders in Telugu.';
+const items = () => S().session.items;
+
+describe('voice confirm accepts only "confirm" / "confirm and send"', () => {
+  const ready = async () => {
+    await ramesh();
+    await say('done');
+  };
+
+  it.each(['theek hai', 'thik hai', 'okay send', 'ok send', 'yes confirm', 'confirmed', 'haan', 'haan bhejo', 'send', 'yes', 'ok', 'okay', 'confirm karo'])('"%s" does not send', async (word) => {
+    await ready();
+    await say(word);
+    expect(S().session.phase).toBe('readback');
+    expect(msgs('patient')).toHaveLength(0);
+  });
+
+  it.each(['confirm', 'Confirm.', 'confirm and send'])('"%s" sends', async (word) => {
+    await ready();
+    await say(word);
+    expect(S().session.phase).toBe('sent');
+  });
+
+  it('is refused until the read-back was heard to the end or paused', async () => {
+    await ready();
+    store.set((s) => ({ session: { ...s.session, readbackDone: false } }));
+    await say('confirm');
+    expect(S().session.phase).toBe('readback');
+    expect(lastApp()).toContain('read-back finish');
+  });
+
+  it('a correction during the read-back is spoken back, and a card left unclear still blocks the send', async () => {
+    await ready();
+    await say('change Amlodipine to 50');
+    expect(lastApp()).toBe('Please say or type the Amlodipine dose again.');
+    await say('confirm');
+    expect(S().session.phase).toBe('readback');
+    expect(msgs('patient')).toHaveLength(0);
+  });
+
+  it('partner confirm: only "confirm" sends; yes / ok / theek hai / okay send do not', async () => {
+    await ramesh();
+    await say('done');
+    await say('confirm');
+    await say('Companion mode on, partner Lakshmi, 9123456780.');
+    expect(S().session.pending?.kind).toBe('confirm_partner');
+    for (const w of ['yes', 'ok', 'theek hai', 'okay send', 'haan']) {
+      await say(w);
+      expect(msgs('partner')).toHaveLength(0);
+    }
+    await say('confirm');
+    expect(msgs('partner').length).toBeGreaterThan(0);
+  });
+
+  it.each(['yes', 'ok', 'haan', 'theek hai'])('discard: "%s" keeps the prescription', async (w) => {
+    await ramesh();
+    await say('New patient Sita Devi, 9000000001, reminders in Hindi');
+    expect(S().session.pending?.kind).toBe('confirm_discard');
+    await say(w);
+    expect(items()).toHaveLength(3);
+    expect(sessionPatient()!.name).toBe('Ramesh Kumar');
+  });
+
+  it('discard: the word "discard" starts the new patient', async () => {
+    await ramesh();
+    await say('New patient Sita Devi, 9000000001, reminders in Hindi');
+    await say('discard');
+    expect(items()).toHaveLength(0);
+    expect(sessionPatient()!.name).toBe('Sita Devi');
+  });
+
+  it('a name that already belongs to another patient needs "same patient", not "yes"', async () => {
+    await ramesh();
+    await say('done');
+    store.set((s) => ({ session: { ...s.session, pending: { kind: 'confirm_name', existingName: 'R. Kumar' } } }));
+    await say('yes');
+    expect(S().session.confirmName).toBeUndefined();
+    expect(S().session.phase).toBe('readback');
+  });
+});
+
+describe('look-alike medicines: only the full name answers', () => {
+  const ambiguous = async () => {
+    await say(NEW);
+    await say('Metaprolol 25 once at night for 30 days');
+    await say('done');
+    return S().session.items[0];
+  };
+
+  it('stays a two-name question and refuses "first", "second", "yes", "haan"', async () => {
+    const it = await ambiguous();
+    expect(it.nameState).toBe('ambiguous');
+    expect(it.candidates).toEqual(expect.arrayContaining(['Metformin', 'Metoprolol']));
+    for (const w of ['first one', 'second', 'yes', 'haan', 'ok', 'metaprolol']) {
+      await say(w);
+      expect(S().session.items[0].nameState).toBe('ambiguous');
+    }
+    expect(lastApp()).toContain('Please say the full name');
+  });
+
+  it('saying both names does not pick one', async () => {
+    await ambiguous();
+    await say('metformin or metoprolol');
+    expect(S().session.items[0].nameState).toBe('ambiguous');
+  });
+
+  it('the full name picks it', async () => {
+    await ambiguous();
+    await say('Metoprolol');
+    expect(S().session.items[0]).toMatchObject({ name: 'Metoprolol', nameState: 'ok' });
+  });
+});
+
+describe('implausible doses are re-entered, never kept with one tap or auto-fixed', () => {
+  const high = async () => {
+    await say(NEW);
+    await say('Amlodipine 50 once at night for 30 days');
+    return S().session.items[0];
+  };
+
+  it('a dose above the usual maximum turns the card yellow and asks to say or type it again', async () => {
+    const it = await high();
+    expect(it.uncertain).toContain('dose_high');
+    expect(itemStatus(it)).toBe('yellow');
+    await say('done');
+    expect(lastApp()).toBe('Please say or type the Amlodipine dose again.');
+  });
+
+  it('"Yes, keep" is refused for it', async () => {
+    const it = await high();
+    const { acceptField } = await import('./engine');
+    await acceptField(it.id, 'dose');
+    expect(S().session.items[0].uncertain).toContain('dose_high');
+  });
+
+  it('saying the same number again is a deliberate re-entry; a different in-range number replaces it', async () => {
+    await high();
+    await say('done');
+    await say('50');
+    expect(itemStatus(S().session.items[0])).toBe('green');
+    expect(S().session.items[0].dose).toBe(50);
+  });
+
+  it('a different dose that is also too high stays yellow (no one-tap keep through correction either)', async () => {
+    await high();
+    await say('change Amlodipine to 60');
+    expect(S().session.items[0]).toMatchObject({ dose: 60 });
+    expect(S().session.items[0].uncertain).toContain('dose_high');
+    await say('change Amlodipine to 5');
+    expect(itemStatus(S().session.items[0])).toBe('green');
+  });
+
+  it('typing the dose follows the same rule', async () => {
+    const it = await high();
+    const { typeDose } = await import('./engine');
+    await typeDose(it.id, '500');
+    expect(S().session.items[0].uncertain).toContain('dose_high');
+    await typeDose(it.id, '500');
+    expect(S().session.items[0].uncertain).not.toContain('dose_high');
+  });
+});
+
+describe('the 10-second server hold and undo', () => {
+  const send = async (undo: (id: string) => Promise<'ok' | 'too_late' | 'failed'>, until = Date.now() + 10_000) => {
+    const { io } = await import('./core');
+    io.live = { sendVisit: async () => ({ ok: true, consent: 'given', planSent: false, visitId: 'v1', undoUntil: until }), undo };
+    await ramesh();
+    await say('done');
+    await say('confirm');
+    return io;
+  };
+  afterEach(async () => {
+    (await import('./core')).io.live = null;
+  });
+
+  it.each(['undo', 'cancel', 'ruko', 'stop'])('saying "%s" during the hold undoes the send and keeps every card', async (word) => {
+    let called = '';
+    await send(async (id) => ((called = id), 'ok'));
+    expect(S().session.phase).toBe('sent');
+    expect(S().session.hold?.visitId).toBe('v1');
+    await say(word);
+    expect(called).toBe('v1');
+    expect(S().session.phase).toBe('readback');
+    expect(S().session.items).toHaveLength(3);
+  });
+
+  it('after the hold has run out, undo is refused and the plan stays sent', async () => {
+    await send(async () => 'ok', Date.now() - 1);
+    expect(S().session.hold).toBeUndefined();
+    await say('undo');
+    expect(S().session.phase).toBe('sent');
+  });
+
+  it('the server refusing the undo (too late) keeps the plan sent', async () => {
+    await send(async () => 'too_late');
+    await say('cancel');
+    expect(S().session.phase).toBe('sent');
+    expect(lastApp()).toContain('too late');
+  });
+
+  it('the spoken line names the number ending and tells the doctor how to cancel', async () => {
+    await send(async () => 'ok');
+    expect(appLines().some((l) => l.includes('number ending 3 2 1 0') && l.includes('10 seconds') && l.includes('Say cancel'))).toBe(true);
   });
 });

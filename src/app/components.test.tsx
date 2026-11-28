@@ -32,6 +32,7 @@ const detail = (over: Partial<PD> = {}): PD => ({
   patient: { ...identity, phone: '98xxxxxx10', canRead: true, pausedUntil: null, pause: null, deceasedAt: null, partner: null },
   plans: [{ id: 'v1', version: 1, status: 'active', supersedesId: null, date: '2026-11-27', confirmedAt: '2026-11-27T05:00:00Z', planSentAt: '2026-11-27T05:00:00Z', remindersStoppedAt: null, doctor: 'Dr. Sharma', items: [{ id: 'i1', type: 'medicine', name: 'Amlodipine', dose: 5, unit: 'mg', schedule: [{ time: '20:30', slot: 'night', food: 'any' }] }, { id: 'i2', type: 'medicine', name: 'Metformin', dose: 500, unit: 'mg', schedule: [{ time: '08:00', slot: 'morning', food: 'after' }] }] }],
   doses: null,
+  health: { details: { conditions: [], allergies: [] }, visits: [] },
   ...over,
 });
 

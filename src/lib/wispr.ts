@@ -29,6 +29,8 @@ export const voiceAvailable = () => speechPath() !== 'type';
 export type VadEvent = 'start' | 'end' | null;
 
 export interface VadOpts { floorMs: number; minSpeechMs: number; pauseMs: number; maxMs: number; marginDb: number; minDb: number }
+/** Quiet frames (50 ms each) the rolling noise floor is taken from. */
+const FLOOR_FRAMES = 60;
 export const VAD_DEFAULTS: VadOpts = { floorMs: 500, minSpeechMs: 150, pauseMs: 1300, maxMs: 45_000, marginDb: 10, minDb: -50 };
 
 /**
@@ -63,6 +65,9 @@ export class Vad {
     if (this.startedAt === null) {
       if (!loud) {
         this.loudSince = null;
+        // The floor keeps following the room between utterances (last ~3 s of quiet), so a floor first measured over speech recovers.
+        this.floor.push(db);
+        if (this.floor.length > FLOOR_FRAMES) this.floor.shift();
         return null;
       }
       this.loudSince ??= now;
@@ -231,7 +236,8 @@ export class WisprListener {
   resume() {
     if (!this.want || !this.paused) return;
     this.paused = false;
-    this.vad = new Vad();
+    // Keep the room's noise floor: a fresh Vad would measure it while the doctor is already talking and then hear nothing.
+    this.vad.reset();
     this.openSegment();
   }
 
@@ -263,7 +269,10 @@ export class WisprListener {
     this.heard = false;
     this.segmentAt = Date.now();
     const rec = new MediaRecorder(this.stream);
-    rec.ondataavailable = (e) => e.data.size && this.chunks.push(e.data);
+    // Each recorder keeps its own chunks: the final data event fires after stop(), when this.chunks already belongs to the next segment.
+    const chunks: Blob[] = [];
+    this.chunks = chunks;
+    rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
     rec.start();
     this.rec = rec;
   }
@@ -277,6 +286,7 @@ export class WisprListener {
     const chunks = this.chunks;
     this.chunks = [];
     rec.onstop = () => {
+      // `chunks` is this recorder's own array (see openSegment); its last data event has landed by now.
       if (send && chunks.length) void this.upload(new Blob(chunks, { type: rec.mimeType }));
     };
     rec.stop();

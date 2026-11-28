@@ -577,6 +577,9 @@ model ClinicPatient {
   /// The doctor who ticked "Patient agreed to get WhatsApp messages" (who, when).
   optInByUserId String?
 
+  /// Encrypted JSON: age, weight, height, health conditions and allergies as the doctor recorded them. Never shown to the front desk, never messaged.
+  detailsEnc String?
+
   /// "Reads: No" -> the patient gets voice notes with every plan.
   canRead Boolean @default(true)
   quietStart String @default("22:00")
@@ -700,6 +703,8 @@ model Visit {
   /// Null once the 90-day transcript retention job has run.
   transcriptEnc   String?
   itemsEnc        String
+  /// Consultation notes the doctor accepted (encrypted JSON). Scrubbed with the transcript.
+  notesEnc        String?
   /// The exact read-back the doctor confirmed, including any "Replaces ..." lines.
   readbackTextEnc String?
   version         Int         @default(1)

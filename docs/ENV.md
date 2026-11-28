@@ -40,10 +40,10 @@ Every variable the code reads (`server/config.ts`, `server/admin/config.ts`, plu
 
 | Variable | Purpose | Example | Secret |
 |---|---|---|---|
-| `LLM_PROVIDER` | `none` (rule parser only, default), `anthropic` or `openai` (OpenAI-compatible). Server side only | `anthropic` | no |
+| `LLM_PROVIDER` | `none` (rule parser only, default), `gemini` (consultation notes after listening; Google's terms forbid clinical use, demo data only), `anthropic` or `openai` (unclear medicine names while dictating). Server side only | `gemini` | no |
 | `LLM_API_KEY` | Provider key | | **yes** |
 | `LLM_MODEL` | Model id, default `claude-sonnet-5-5` | `claude-sonnet-5-5` | no |
-| `LLM_BASE_URL` | Only for an OpenAI-compatible provider | `https://api.openai.com/v1` | no |
+| `LLM_BASE_URL` | Another endpoint for an OpenAI-compatible provider or for Gemini (testing) | `https://api.openai.com/v1` | no |
 | `STT_PROVIDER` | `browser` (Chrome's built-in speech, default) or `wispr` (Wispr Flow). With `wispr` and a key, the Live Rx mic records each utterance and the server transcribes it (`POST /api/transcribe`, owner only), and patients' WhatsApp voice notes are transcribed (known patients only; the words get the same safety check as text and are never a command) | `wispr` | no |
 | `WISPR_API_KEY` | Wispr Flow API key (bearer). Server only: never sent to the browser, never logged. Unset = `/api/transcribe` answers 503 `stt_not_configured` and the app uses Chrome speech | | **yes** |
 | `WISPR_API_URL` | Wispr Flow API base URL, default `https://platform-api.wisprflow.ai/api/v1/dash` | | no |

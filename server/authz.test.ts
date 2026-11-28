@@ -130,6 +130,7 @@ const MATRIX: Record<string, Row> = {
   'POST /api/patients/:id/opt-in': { action: 'patient.connect', params: { id: patientId }, expect: OWNER_ONLY(200, 404) },
   'POST /api/visits': { action: 'visit.create', body: visitBody, expect: OWNER_ONLY(201, 201) },
   'POST /api/parse': { action: 'visit.parse', body: () => ({ segment: 'metformin 500 once at night 30 days' }), expect: OWNER_ONLY(200, 200) },
+  'POST /api/summarize': { action: 'visit.parse', body: () => ({ transcript: 'fever since two days' }), expect: OWNER_ONLY(200, 200) },
   'POST /api/transcribe': { action: 'speech.transcribe', body: () => ({ audio: silentWav(0.5).toString('base64') }), expect: OWNER_ONLY(200, 200) },
   'GET /api/patients/:id/rx-header': { action: 'visit.create', params: { id: patientId }, expect: OWNER_ONLY(200, 404) },
   'GET /api/dictionary': { action: 'dictionary.manage', expect: OWNER_ONLY(200, 200) },

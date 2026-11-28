@@ -1,4 +1,4 @@
-import type { VisitPayload, VisitResult } from './live';
+import type { OrganiseResult, VisitPayload, VisitResult } from './live';
 import type { ParseOutput } from './lib/parser';
 import { uid } from './lib/item';
 import { store } from './state';
@@ -13,20 +13,29 @@ export const io = {
   speak: async (_text: string, _lang: Lang): Promise<boolean> => true,
   /** Stop the app talking (the doctor started a new input). */
   interrupt: () => {},
+  /** Live mode: sorts the transcript into notes on the server (Gemini). The result is only ever a proposal. */
+  organise: null as null | ((transcript: string, names: string[]) => Promise<OrganiseResult>),
+  /** Listening mode (Live Rx voice): the mic hears the whole consultation, so speech only writes things down; it never commands or answers. */
+  ambient: false,
+  /** The read-back sheet is open: what is heard is still written down, but the cards under review do not change. */
+  holdCards: false,
   /** Off during scripted Simulate runs, so each step doesn't wait for speech to finish. */
   awaitSpeech: true,
 };
 
 export const now = () => store.get().clockMs;
 
+/** Lines kept on screen: enough for a whole consultation. */
+const LOG_LINES = 500;
+
 export function log(role: 'app' | 'doctor', text: string, noVoice = false) {
-  store.set((s) => ({ log: [...s.log, { id: uid(), role, text, at: Date.now(), noVoice }].slice(-60) }));
+  store.set((s) => ({ log: [...s.log, { id: uid(), role, text, at: Date.now(), noVoice }].slice(-LOG_LINES) }));
 }
 
 /** The app speaks to the doctor: shown in the panel and read aloud. */
 export async function say(text: string) {
   const id = uid();
-  store.set((s) => ({ log: [...s.log, { id, role: 'app' as const, text, at: Date.now() }].slice(-60) }));
+  store.set((s) => ({ log: [...s.log, { id, role: 'app' as const, text, at: Date.now() }].slice(-LOG_LINES) }));
   const spoken = io.speak(text, 'en').then((ok) => {
     if (!ok) store.set((s) => ({ log: s.log.map((l) => (l.id === id ? { ...l, noVoice: true } : l)) }));
   });

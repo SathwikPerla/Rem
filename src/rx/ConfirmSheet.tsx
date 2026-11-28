@@ -3,10 +3,12 @@ import { groupPhone } from '../app/logic/phone';
 import { Banner, Button, Sheet } from '../app/ui/kit';
 import { riskyPartner } from '../data/medicines';
 import { io } from '../core';
-import { confirmBlockers, confirmButton, handleDoctorText } from '../engine';
+import { confirmBlockers, confirmButton } from '../engine';
+import { speak } from '../lib/speech';
 import { fill, LANG_NAME, planLine, T } from '../lib/i18n';
 import { itemSentence } from '../lib/item';
 import type { Item, Lang } from '../types';
+import { useStore } from '../state';
 import { previewReplaces, rxContext, type ReplaceLine } from './server';
 
 export interface Recipient { name: string; phone: string; language: Lang; partner?: { name: string; phone?: string; language: Lang } | null }
@@ -32,6 +34,7 @@ export default function ConfirmSheet({ items, recipient, doctorName, optedIn, co
   const [busy, setBusy] = useState(false);
   const end = useRef<HTMLDivElement>(null);
   const needsTick = !optedIn && !consentGiven;
+  const unaccepted = useStore((s) => s.session.notes?.filter((n) => n.state === 'new').length ?? 0);
 
   useEffect(() => {
     let live = true;
@@ -56,7 +59,8 @@ export default function ConfirmSheet({ items, recipient, doctorName, optedIn, co
     return () => o.disconnect();
   }, []);
 
-  const seen = atEnd || readbackDone;
+  // Listening mode never speaks the read-back, so only scrolling to the end counts as having seen it.
+  const seen = atEnd || (readbackDone && !io.ambient);
   const blockers = confirmBlockers();
   const ready = blockers.length === 0 && seen && (!needsTick || tick) && replaces !== undefined && !busy;
   const why = blockers[0] ?? (!seen ? 'Scroll to the end of the list to unlock Confirm.' : needsTick && !tick ? 'Tick that the patient agreed to get WhatsApp messages.' : replaces === undefined ? 'Checking what this plan replaces…' : null);
@@ -75,11 +79,11 @@ export default function ConfirmSheet({ items, recipient, doctorName, optedIn, co
           <Button variant="primary" className="w-full" disabled={!ready} icon="check" onClick={() => { setBusy(true); void confirmButton().finally(() => setBusy(false)); }}>
             {busy ? 'Sending…' : 'Confirm & send'}
           </Button>
-          <p className="text-center text-sm text-muted">Or say “confirm” or “confirm and send”.</p>
         </div>
       )}
     >
       <p className="mb-3 text-base font-medium text-ink">Rem only records what you said. Check every card.</p>
+      {unaccepted > 0 && <p role="status" className="mb-3 text-sm text-amber-900">{unaccepted} consultation note{unaccepted === 1 ? ' is' : 's are'} not accepted and will not be saved. Tap Change to review.</p>}
       <section aria-label="Recipient" className="rounded-lg border border-line bg-surface-muted p-3">
         <p className="text-xs font-semibold uppercase tracking-wide text-subtle">To</p>
         <p className="text-lg font-semibold text-ink">{recipient.name}</p>
@@ -117,7 +121,7 @@ export default function ConfirmSheet({ items, recipient, doctorName, optedIn, co
 
       <div className="mt-3 flex flex-wrap gap-2">
         <Button onClick={() => setPreview(!preview)} aria-expanded={preview}>Preview {recipient.name.split(' ')[0]}'s WhatsApp ({LANG_NAME[lang]})</Button>
-        <Button variant="ghost" onClick={() => { io.interrupt(); void handleDoctorText('repeat'); }}>Read aloud again</Button>
+        <Button variant="ghost" onClick={() => { io.interrupt(); void speak(items.map(itemSentence).join(' '), 'en'); }}>Read aloud</Button>
         <Button variant="ghost" onClick={() => io.interrupt()}>Pause</Button>
         <Button variant="ghost" onClick={onChange}>Change</Button>
       </div>

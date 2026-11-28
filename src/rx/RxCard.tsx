@@ -83,6 +83,7 @@ export default function RxCard({ item, readOnly, flashN, onSay }: { item: Item; 
             <h3 className="mt-1 break-words text-lg font-semibold text-ink">{item.nameState === 'ok' ? item.name : item.heardAs ?? item.name}</h3>
             {item.brand && <p className="text-sm text-muted">brand: {item.brand}</p>}
             {exact && item.nameState === 'ok' && !item.typed && <p className="text-sm text-muted">heard “{item.heardAs}”</p>}
+            {item.heardChange && item.uncertain.length > 0 && <p className="text-sm font-medium text-amber-900">Changed while listening: {item.heardChange}</p>}
             {item.typed && <p className="text-sm text-muted">typed by you · not in the built-in list</p>}
           </div>
           {!readOnly && (

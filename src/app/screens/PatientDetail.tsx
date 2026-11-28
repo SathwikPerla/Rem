@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { NOTE_GROUPS, NOTE_LABEL } from '../../lib/consult';
+import { hasDetails } from '../../lib/details';
 import { lifecycle, messageFor, type DoseDay, type Plan, type PatientDetail as Detail, type Thread } from '../client';
 import { clock, dayMonth, firstName, itemSummary } from '../logic/labels';
 import { useOnline, useQuery } from '../query';
@@ -9,8 +11,8 @@ import { Icon } from '../ui/Icon';
 import { Banner, Button, Card, Chip, EmptyState, ErrorState, LinkButton, ListSkeleton, SectionTitle } from '../ui/kit';
 import StopSheet from './StopSheet';
 
-type Tab = 'plan' | 'doses' | 'visits' | 'messages';
-const TABS: { key: Tab; label: string }[] = [{ key: 'plan', label: 'Plan' }, { key: 'doses', label: 'Doses' }, { key: 'visits', label: 'Visits' }, { key: 'messages', label: 'Messages' }];
+type Tab = 'plan' | 'health' | 'doses' | 'visits' | 'messages';
+const TABS: { key: Tab; label: string }[] = [{ key: 'plan', label: 'Plan' }, { key: 'health', label: 'Health' }, { key: 'doses', label: 'Doses' }, { key: 'visits', label: 'Visits' }, { key: 'messages', label: 'Messages' }];
 
 /** Why hidden data is hidden: always said, never an empty list that looks like an error (01-features C2). */
 export function NotSharedNote({ name, what }: { name: string; what: string }) {
@@ -89,6 +91,37 @@ export function DosesTab({ detail }: { detail: Detail }) {
       </ul>
       <p className="mt-3 text-sm text-muted">✓ taken · L late · ✗ missed · · due · ─ none</p>
     </Card>
+  );
+}
+
+/** The patient's record as this clinic wrote it down: details, then each visit's accepted notes. */
+export function HealthTab({ detail }: { detail: Detail }) {
+  const { details, visits } = detail.health;
+  const facts = [
+    details.age !== undefined && `Age ${details.age}`,
+    details.weightKg !== undefined && `Weight ${details.weightKg} kg`,
+    details.heightCm !== undefined && `Height ${details.heightCm} cm`,
+  ].filter(Boolean);
+  if (!hasDetails(details) && !visits.length) return <EmptyState icon="calendar" title="Nothing recorded yet">Details and consultation notes appear here after a prescription.</EmptyState>;
+  return (
+    <>
+      <Card aria-label="Patient details">
+        {details.allergies.length > 0 && <p className="rounded-lg bg-urgent-soft px-2 py-1 text-base font-medium text-rose-800">Allergies: {details.allergies.join(', ')}</p>}
+        {facts.length > 0 && <p className="num mt-1 text-base">{facts.join(' · ')}</p>}
+        {details.conditions.length > 0 && <p className="mt-1 text-base">Health conditions: {details.conditions.join(', ')}</p>}
+      </Card>
+      {visits.map((v) => (
+        <Card key={v.id}>
+          <p className="text-sm text-muted">{dayMonth(v.date)} · {v.doctor}</p>
+          {NOTE_GROUPS.filter((g) => v.notes.some((n) => n.group === g)).map((g) => (
+            <div key={g} className="mt-2">
+              <h3 className="text-sm font-semibold uppercase tracking-wide text-subtle">{NOTE_LABEL[g]}</h3>
+              <ul>{v.notes.filter((n) => n.group === g).map((n, i) => <li key={i} className="text-base">{n.text}</li>)}</ul>
+            </div>
+          ))}
+        </Card>
+      ))}
+    </>
   );
 }
 
@@ -179,6 +212,7 @@ export default function PatientDetail({ id }: { id: string }) {
 
       <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="space-y-3">
         {tab === 'plan' && (current.length ? current.map((x) => <PlanCard key={x.id} plan={x} byId={byId} />) : <EmptyState icon="pill" title="No active plan">{d.plans.length ? 'The earlier plans are under Visits.' : 'Prescribe to create the first plan.'}</EmptyState>)}
+        {tab === 'health' && <HealthTab detail={d} />}
         {tab === 'doses' && <DosesTab detail={d} />}
         {tab === 'visits' && (d.plans.length ? <><SectionTitle count={d.plans.length}>Plans written by your clinic</SectionTitle>{d.plans.map((x) => <PlanCard key={x.id} plan={x} byId={byId} />)}</> : <EmptyState icon="calendar" title="No visits yet" />)}
         {tab === 'messages' && <MessagesTab id={p.id} name={p.name} />}

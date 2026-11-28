@@ -23,7 +23,8 @@ Rules:
 /** Takes the raw model call so tests can fake it; production uses the configured provider. */
 export type LlmCall = (segment: string, signal: AbortSignal) => Promise<unknown>;
 
-export const llmConfigured = () => env.LLM_PROVIDER !== 'none' && !!env.LLM_API_KEY;
+/** Per-utterance parsing. Gemini is not used here: it is called once, after the consultation (server/consult.ts). */
+export const llmConfigured = () => (env.LLM_PROVIDER === 'anthropic' || env.LLM_PROVIDER === 'openai') && !!env.LLM_API_KEY;
 
 /** Phone numbers, "new patient ..." headers and anything else that names the patient never leave the server. */
 export function stripForLlm(text: string): string {

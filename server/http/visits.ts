@@ -14,6 +14,7 @@ import { clean } from './clinic';
 import { Router } from 'express';
 import { guard } from './guard';
 import { PatientIn } from './patients';
+import { DetailsIn, NotesIn, detailsToStore, notesToStore } from '../healthDetails';
 
 export const visitsRouter = Router();
 
@@ -48,7 +49,11 @@ const ItemIn = z.object({
 const VisitIn = z.object({
   patient: PatientIn,
   items: z.array(ItemIn).min(1).max(30),
-  transcript: z.string().max(20000).default(''),
+  /** In listening mode this is the whole consultation. */
+  transcript: z.string().max(60000).default(''),
+  details: DetailsIn.optional(),
+  detailsLoaded: z.boolean().optional(),
+  notes: NotesIn.optional(),
   /** The read-back text the doctor confirmed (stored encrypted with the plan). */
   readback: z.string().max(20000).optional(),
   confirmName: z.boolean().optional(),
@@ -81,7 +86,7 @@ visitsRouter.post('/visits/preview', guard('visit.create'), async (req, res) => 
 visitsRouter.post('/visits', guard('visit.create'), async (req, res) => {
   const parsed = VisitIn.safeParse(req.body);
   if (!parsed.success) return void res.status(400).json({ error: 'invalid_request', details: parsed.error.issues.slice(0, 5).map((i) => `${i.path.join('.')}: ${i.message}`) });
-  const { patient: pin, items: raw, transcript, readback, confirmName, optIn, replacesSeen } = parsed.data;
+  const { patient: pin, items: raw, transcript, readback, confirmName, optIn, replacesSeen, details, detailsLoaded, notes } = parsed.data;
   const ctx = req.ctx!;
 
   const { items, bad } = cleanItems(raw);
@@ -104,11 +109,12 @@ visitsRouter.post('/visits', guard('visit.create'), async (req, res) => {
   // Held on the server for the undo window: nothing goes to the patient (or the partner) before planning.releaseDuePlans runs.
   const visit = await repo(ctx).visit.create({
     data: {
-      clinicId: ctx.clinic.id, clinicPatientId: patient.id, doctorUserId: ctx.user.id, transcriptEnc: encrypt(transcript), itemsEnc: encryptItems(items), readbackTextEnc: readback ? encrypt(readback) : null,
+      clinicId: ctx.clinic.id, clinicPatientId: patient.id, doctorUserId: ctx.user.id, transcriptEnc: encrypt(transcript), notesEnc: notesToStore(notes ?? []), itemsEnc: encryptItems(items), readbackTextEnc: readback ? encrypt(readback) : null,
       status: 'pending_send', undoUntil: undoUntil(),
     },
   });
   await recordLinks(ctx.clinic.id, visit.id, links);
+  if (details) await repo(ctx).clinicPatient.update({ where: { id: patient.id }, data: { detailsEnc: detailsToStore(patient.detailsEnc, details, !!detailsLoaded) } });
   await auditRequest(req, 'visit.confirm', { targetType: 'Visit', targetId: visit.id, metadata: { items: items.length, replaces: links.length } });
 
   if (optIn && !hasOptIn(patient)) {

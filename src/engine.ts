@@ -2,6 +2,7 @@ import { teachableWord } from './engine-guards';
 import { flushNow } from './state';
 import { editSessionPatient, firstName, getPatient, io, log, partnerLang, patchSession, pushMessages, say, sessionPatient, updatePatient } from './core';
 import { doseLooksHigh, riskyPartner } from './data/medicines';
+import { extractDetails, hasDetails, emptyDetails, isPlainContinuation, mentionVerdict, mergeDetails, sentences, trimNextLead } from './lib/details';
 import { exactMatch, key, matchMedicine, similarity, titleCase } from './lib/fuzzy';
 import { LANG_NAME } from './lib/i18n';
 import {
@@ -12,7 +13,7 @@ import { extractPhone } from './lib/numbers';
 import { parseDictation, parseDuration, parseEntries, parseFreq, parseWeekdays, proposalFor, reparseSegment, type ParseOutput } from './lib/parser';
 import { buildEvents, partnerIntro, planMessages, tick } from './reminders';
 import { emptySession, setUi, store } from './state';
-import type { DoseSlot, Item, Lang, Patient, Pending, Slot } from './types';
+import type { DoseSlot, Item, Lang, Patient, Pending, SessionNote, Slot } from './types';
 
 // ---------- small helpers ----------
 
@@ -187,6 +188,131 @@ export function handleDoctorText(raw: string, confidence = 1): Promise<void> {
   io.interrupt();
   chain = chain.then(() => processText(raw, confidence)).catch((e) => console.error(e));
   return chain;
+}
+
+// ---------- listening mode ----------
+
+/** The doctor tapped "Say again" or "Answer by voice": only then may the next thing heard answer the open question. */
+let answerArmed = false;
+export const armAnswer = () => { answerArmed = true; };
+
+/** Everything the mic hears in listening mode comes through here, in order. */
+export function handleHeard(raw: string, confidence = 1): Promise<void> {
+  chain = chain.then(() => processHeard(raw, confidence)).catch((e) => console.error(e));
+  return chain;
+}
+
+/** A continuation of the last card ("... once at night, 30 days"), not a new sentence that happens to mention a duration. */
+const CONTINUES = /^(?:once|twice|thrice|after|before|for|at|in the|morning|night|daily|every|\d)/;
+/** In a conversation a bare name is only talk: a card needs an amount, a time or a duration. */
+const soundsPrescribed = (it: Item) => it.dose !== undefined || it.schedule.length > 0 || !!it.freq || it.durationValue !== undefined || !!it.listedOnly;
+
+async function processHeard(raw: string, confidence: number) {
+  const text = raw.trim();
+  if (!text) return;
+  log('doctor', text);
+  setUi({ banner: null });
+  const applied = applyDictionary(text, store.get().doctor.personalDictionary);
+  const p = plain(applied);
+  let s = store.get().session;
+  if (/\bnew patient\b/.test(p) && (!s.patientId || !s.items.length || s.phase === 'sent')) {
+    // What was heard before the patient was named belongs to this consultation too.
+    const before = s.patientId ? '' : s.transcript;
+    await newPatient(applied);
+    s = store.get().session;
+    record(before && !s.transcript ? `${before} ${applied}` : applied);
+    noteDetails(applied);
+    return;
+  }
+  if (s.phase === 'sent') return;
+  record(applied);
+  const armed = answerArmed;
+  answerArmed = false;
+  // A language is an answer only when it is plainly given ("Telugu", "reminders in Telugu"), not when it comes up in talk.
+  const namesLanguage = !!detectLang(applied) && (p.split(/\s+/).length <= 3 || /\b(?:reminders?|messages?)\b/.test(p));
+  const missingContact = (s.pending?.kind === 'patient_phone' && !!extractPhone(applied)) || (s.pending?.kind === 'patient_language' && namesLanguage);
+  if (s.pending && (armed || missingContact) && (await answerPending(s.pending, p, normalize(applied), applied, confidence))) return;
+  noteDetails(applied);
+  if (!inProgress() || io.holdCards) return;
+  for (const sentence of sentences(applied)) await overhear(sentence, confidence);
+}
+
+/** Drafts cards from the medicines this line prescribes; the others are listed as skipped, with a button to add them. */
+async function overhear(sentence: string, confidence: number) {
+  const n = normalize(sentence);
+  const rules = parseDictation(n, dictWords(), { attachPrefix: false });
+  if (!rules.items.length) {
+    if (isPlainContinuation(sentence)) await dictation(n, sentence, confidence, true);
+    return;
+  }
+  const question = /\?$/.test(sentence);
+  const verdicts = rules.items.map((_, i) => mentionVerdict(i ? rules.segments[i - 1] : rules.prefix, rules.segments[i]));
+  for (const [i, it] of rules.items.entries()) {
+    const part = i + 1 < rules.items.length ? trimNextLead(rules.segments[i]) : rules.segments[i];
+    const verdict = question ? 'talk' : verdicts[i];
+    // Words in front of the first medicine may finish the card before it ("... once at night. Then, ...").
+    const text = i === 0 && rules.prefix && CONTINUES.test(rules.prefix) && isPlainContinuation(rules.prefix) ? `${rules.prefix} ${part}` : part;
+    if (!verdict && soundsPrescribed(it)) await dictation(text, text, confidence, true);
+    // Something named as an allergy is never offered for adding.
+    else if (verdict !== 'allergy' && it.type === 'medicine' && !items().some((x) => x.name === it.name)) skip(it.name, part);
+  }
+}
+
+const MAX_SKIPPED = 5;
+function skip(name: string, text: string) {
+  patchSession((x) => ({ skipped: [...(x.skipped ?? []).filter((k) => k.name !== name), { id: uid(), name, text }].slice(-MAX_SKIPPED) }));
+}
+
+/** The doctor taps "Add" on a medicine that was heard but not drafted. */
+export function addSkipped(id: string): Promise<void> {
+  chain = chain.then(async () => {
+    const hit = store.get().session.skipped?.find((k) => k.id === id);
+    if (!hit || !inProgress()) return;
+    dropSkipped(id);
+    const transcript = store.get().session.transcript;
+    await dictation(hit.text, hit.text, 1);
+    patchSession({ transcript });
+    if (store.get().session.phase === 'readback') await afterChange();
+  }).catch((e) => console.error(e));
+  return chain;
+}
+export const dropSkipped = (id: string) => patchSession((x) => ({ skipped: (x.skipped ?? []).filter((k) => k.id !== id) }));
+
+/**
+ * Overheard speech names a medicine that already has a card. What it does not mention stays; what it changes is marked for the doctor to
+ * check, because it may be the patient talking (rules 1 and 3).
+ */
+function overheardChange(old: Item, heard: Item): Item {
+  const out: Item = { ...old };
+  const was: string[] = [];
+  const unclear = new Set(old.uncertain);
+  if (heard.dose !== undefined && (heard.dose !== old.dose || heard.unit !== old.unit)) {
+    Object.assign(out, { dose: heard.dose, unit: heard.unit });
+    if (old.dose !== undefined) { unclear.add('dose'); was.push(`${old.dose} ${old.unit ?? 'mg'}`); }
+  }
+  const when = (x: Item) => x.schedule.map((e) => `${e.slot} ${e.time}`).join(', ');
+  if (heard.schedule.length && when(heard) !== when(old)) {
+    Object.assign(out, { schedule: heard.schedule, freq: undefined, proposal: undefined });
+    if (old.schedule.length) { unclear.add('times'); was.push(when(old)); }
+  } else if (heard.freq && old.schedule.length && heard.freq !== old.schedule.length) {
+    unclear.add('times');
+    was.push(`${old.schedule.length} a day, heard ${heard.freq}`);
+  }
+  if (heard.durationValue !== undefined && (heard.durationValue !== old.durationValue || heard.durationUnit !== old.durationUnit)) {
+    Object.assign(out, { durationValue: heard.durationValue, durationUnit: heard.durationUnit, durationDays: heard.durationDays });
+    if (old.durationValue !== undefined) { unclear.add('duration'); was.push(durationText(old.durationValue, old.durationUnit)); }
+  }
+  return syncItem({ ...out, uncertain: [...unclear], ...(was.length ? { heardChange: `was ${was.join(', ')}` } : {}) });
+}
+
+/** The whole conversation is kept with the visit, whether or not it made a card. */
+function record(text: string) {
+  patchSession((x) => ({ transcript: x.transcript ? `${x.transcript} ${text}` : text }));
+}
+
+function noteDetails(text: string) {
+  const found = extractDetails(text);
+  if (hasDetails(found)) patchSession((x) => ({ details: mergeDetails(x.details ?? emptyDetails(), found) }));
 }
 
 async function processText(raw: string, confidence: number) {
@@ -392,9 +518,19 @@ async function parseChunk(n: string, applied: string, attachPrefix: boolean): Pr
   return llm.items.length === rules.items.length ? { ...llm, segments: rules.segments } : { ...llm, segments: llm.items.map(() => '') };
 }
 
-async function dictation(n: string, applied: string, confidence: number): Promise<boolean> {
+async function dictation(n: string, applied: string, confidence: number, overheard = false): Promise<boolean> {
   const s = store.get().session;
-  const parsed = await parseChunk(n, applied, !s.lastSegment?.text);
+  // Overheard speech may only finish the last card while that card still lacks something, and only if it reads like its continuation.
+  const lastCard = s.items.find((i) => i.id === s.lastSegment?.itemId);
+  const mayContinue = !overheard || (!!lastCard && itemStatus(lastCard) !== 'green' && CONTINUES.test(n));
+  const parsed = await parseChunk(n, applied, !s.lastSegment?.text || !mayContinue);
+  if (overheard) {
+    if (!mayContinue) parsed.prefix = '';
+    const keep = parsed.items.map(soundsPrescribed);
+    parsed.uncertain = parsed.uncertain.filter((u) => keep[u.itemIndex]).map((u) => ({ ...u, itemIndex: keep.slice(0, u.itemIndex).filter(Boolean).length }));
+    parsed.segments = parsed.segments.filter((_, i) => keep[i] ?? true);
+    parsed.items = parsed.items.filter((_, i) => keep[i]);
+  }
   let next = [...s.items];
   let lastSegment = s.lastSegment;
   let touched: string | undefined;
@@ -430,7 +566,7 @@ async function dictation(n: string, applied: string, confidence: number): Promis
     const dup = it.type === 'medicine' && it.nameState === 'ok' ? next.findIndex((x) => x.type === 'medicine' && x.nameState === 'ok' && x.name === it.name) : -1;
     if (dup >= 0) {
       it.id = next[dup].id;
-      next[dup] = it;
+      next[dup] = overheard ? overheardChange(next[dup], it) : it;
       replaced.push(it.name);
     } else next.push(it);
   }
@@ -444,7 +580,7 @@ async function dictation(n: string, applied: string, confidence: number): Promis
     items: next,
     lastSegment,
     lastItemId: touched,
-    transcript: (s.transcript ? s.transcript + ' ' : '') + applied,
+    ...(overheard ? {} : { transcript: (s.transcript ? s.transcript + ' ' : '') + applied }),
     flash: { itemId: touched, n: (s.flash?.n ?? 0) + 1 },
   });
   for (const name of replaced) await say(`Updated ${name}.`);
@@ -464,6 +600,53 @@ async function finishDictation() {
   }
   patchSession({ doneRequested: true });
   await afterChange();
+}
+
+// ---------- consultation notes ----------
+
+const acceptedNotes = (notes: SessionNote[] = []) => notes.filter((n) => n.state === 'accepted').map(({ group, text, quote }) => ({ group, text, quote }));
+const noteKey = (n: { group: string; text: string }) => `${n.group}:${n.text.toLowerCase()}`;
+
+/**
+ * Sends what has been heard to be sorted into notes. Nothing it returns changes a card, the patient details or the record until the doctor
+ * accepts it. It never blocks the prescription, and it is not queued behind speech.
+ */
+export async function organiseNotes(): Promise<void> {
+  const s = store.get().session;
+  const from = s.transcript.trim();
+  if (!io.organise || !from || !s.patientId || s.phase === 'sent' || s.notesRun?.status === 'working') return;
+  if (s.notesRun?.status === 'done' && s.notesRun.from === from) return;
+  const p = sessionPatient();
+  patchSession({ notesRun: { status: 'working', from } });
+  const r = await io.organise(from, [p?.name, p?.companion?.name].filter((x): x is string => !!x));
+  // The doctor moved on to another patient while waiting: this answer belongs to nobody on screen.
+  const now = store.get().session;
+  if (now.patientId !== s.patientId || now.phase === 'sent') return;
+  if (!r.ok) return patchSession({ notesRun: { status: r.reason, from } });
+  patchSession((x) => {
+    const kept = (x.notes ?? []).filter((n) => n.state !== 'new');
+    const known = new Set(kept.map(noteKey));
+    return { notesRun: { status: 'done', from }, notes: [...kept, ...r.notes.filter((n) => !known.has(noteKey(n))).map((n): SessionNote => ({ ...n, id: uid(), state: 'new' }))] };
+  });
+  // A medicine the model noticed that has no card is only offered, read by the app's own parser from the words said.
+  for (const quote of r.medicineQuotes) {
+    const found = parseDictation(normalize(quote), dictWords(), { attachPrefix: false });
+    for (const [i, it] of found.items.entries()) {
+      const allergy = mentionVerdict(i ? found.segments[i - 1] : found.prefix, found.segments[i]) === 'allergy' || /allerg/i.test(quote);
+      const known = items().some((x) => x.name === it.name) || (store.get().session.skipped ?? []).some((k) => k.name === it.name);
+      if (it.type === 'medicine' && !allergy && !known) skip(it.name, found.segments[i]);
+    }
+  }
+}
+
+export function decideNote(id: string, state: 'accepted' | 'ignored') {
+  const note = store.get().session.notes?.find((n) => n.id === id);
+  if (!note) return;
+  patchSession((x) => ({ notes: x.notes!.map((n) => (n.id === id ? { ...n, state } : n)) }));
+  // An accepted allergy also belongs on the patient's details, where it is shown in red.
+  if (note.group === 'allergies' && state === 'accepted') {
+    patchSession((x) => ({ details: mergeDetails(x.details ?? emptyDetails(), { conditions: [], allergies: [note.text.charAt(0).toUpperCase() + note.text.slice(1)] }) }));
+  }
 }
 
 // ---------- answering a pending question ----------
@@ -954,7 +1137,7 @@ export async function confirm() {
   const visit = { id: uid(), patientId: p.id, doctorId: st.doctor.id, date: at, transcript: s.transcript, items: s.items, confirmedAt: at };
   if (io.live) {
     const comp = p.companionOn && p.companion?.phone ? { name: p.companion.name, phone: p.companion.phone, language: p.companion.language } : undefined;
-    const r = await io.live.sendVisit({ patient: { name: p.name, phone: p.phone!, language: p.language!, companion: comp }, items: s.items, transcript: s.transcript, confirmName: s.confirmName });
+    const r = await io.live.sendVisit({ patient: { name: p.name, phone: p.phone!, language: p.language!, companion: comp }, items: s.items, transcript: s.transcript, details: s.details, detailsLoaded: s.detailsLoaded, notes: acceptedNotes(s.notes), confirmName: s.confirmName });
     if (!r.ok) {
       if (r.needsConfirm) {
         patchSession({ pending: { kind: 'confirm_name', existingName: r.existingName ?? '' } });

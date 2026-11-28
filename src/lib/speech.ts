@@ -15,6 +15,7 @@ interface SpeechRecognitionLike {
   onerror: ((e: SRErrorEvent) => void) | null;
   onend: (() => void) | null;
   onstart: (() => void) | null;
+  onspeechstart?: (() => void) | null;
   start(): void;
   stop(): void;
   abort(): void;
@@ -37,8 +38,18 @@ export interface ListenerOpts {
   onState?: (listening: boolean) => void;
   onSilence?: () => void;
   onBlocked?: () => void;
+  /** Speech input cannot work here (no speech service, nothing heard again and again): say so instead of "Listening…" forever. */
+  onError?: (message: string) => void;
   silenceMs?: number;
 }
+
+export const SPEECH_NETWORK_ERROR = "This browser can't reach its speech service. Open Rem in Google Chrome, or type below.";
+export const SPEECH_NO_WORDS = "Your voice reaches the mic, but no words come back. Use Google Chrome (not VS Code's browser), check the internet, or type below.";
+/** Working Chrome returns interim words about a second after speech starts; this long with none means the speech service isn't answering. */
+const NO_WORDS_MS = 7000;
+export const SPEECH_NOT_HEARING = 'Not hearing any speech. Check the microphone chosen in your computer settings, or type below.';
+/** Chrome ends a session with "no-speech" after about 8 s of quiet; this many in a row, with nothing heard, is worth telling the doctor. */
+const NO_SPEECH_LIMIT = 3;
 
 /** The one running recognizer (browser or Wispr): speech synthesis pauses it so the app does not hear itself. */
 interface Hearing { stop(): void; pause(): void; resume(): void }
@@ -58,6 +69,12 @@ export class Listener {
   private silenceTimer: ReturnType<typeof setTimeout> | null = null;
   private lastFinal = '';
   private seen = new Set<string>();
+  private noSpeech = 0;
+  /** Sessions in a row that ended within a second having heard nothing: the browser has no working speech service. */
+  private quickEnds = 0;
+  private heardThisSession = false;
+  private openedAt = 0;
+  private wordsTimer: ReturnType<typeof setTimeout> | null = null;
   opts: ListenerOpts;
 
   constructor(opts: ListenerOpts) {
@@ -84,6 +101,8 @@ export class Listener {
     active = this;
     this.want = true;
     this.paused = false;
+    this.noSpeech = 0;
+    this.quickEnds = 0;
     this.open(C);
     this.opts.onState?.(true);
   }
@@ -91,6 +110,7 @@ export class Listener {
   stop() {
     this.want = false;
     this.clearSilence();
+    this.clearWords();
     try {
       this.rec?.abort();
     } catch {
@@ -107,6 +127,7 @@ export class Listener {
     if (!this.want || this.paused) return;
     this.paused = true;
     this.clearSilence();
+    this.clearWords();
     try {
       this.rec?.abort();
     } catch {
@@ -130,7 +151,20 @@ export class Listener {
     rec.maxAlternatives = 1;
     this.seen.clear();
     this.lastFinal = '';
+    this.heardThisSession = false;
+    this.openedAt = Date.now();
+    rec.onspeechstart = () => {
+      if (this.wordsTimer || this.heardThisSession) return;
+      this.wordsTimer = setTimeout(() => {
+        this.wordsTimer = null;
+        if (this.want && !this.paused && !this.heardThisSession) this.opts.onError?.(SPEECH_NO_WORDS);
+      }, NO_WORDS_MS);
+    };
     rec.onresult = (e) => {
+      this.clearWords();
+      this.noSpeech = 0;
+      this.quickEnds = 0;
+      this.heardThisSession = true;
       this.armSilence();
       let interim = '';
       for (let i = e.resultIndex; i < e.results.length; i++) {
@@ -156,11 +190,20 @@ export class Listener {
         this.want = false;
         this.opts.onBlocked?.();
         this.opts.onState?.(false);
+      } else if (e.error === 'network' || e.error === 'language-not-supported') {
+        // VS Code's browser, Brave, Electron apps: the API exists but has no service behind it. Restarting would loop silently.
+        this.fail(SPEECH_NETWORK_ERROR);
+      } else if (e.error === 'no-speech' && ++this.noSpeech >= NO_SPEECH_LIMIT) {
+        this.noSpeech = 0;
+        this.opts.onError?.(SPEECH_NOT_HEARING);
       }
     };
     rec.onend = () => {
       if (this.rec !== rec) return;
       this.rec = null;
+      if (this.want && !this.paused && !this.heardThisSession && Date.now() - this.openedAt < 1000 && ++this.quickEnds >= 3) {
+        return void this.fail(SPEECH_NETWORK_ERROR);
+      }
       if (this.want && !this.paused && this.opts.continuous) {
         setTimeout(() => {
           if (this.want && !this.paused && !this.rec) this.open(C);
@@ -179,6 +222,16 @@ export class Listener {
     } catch {
       /* already started */
     }
+  }
+
+  private clearWords() {
+    if (this.wordsTimer) clearTimeout(this.wordsTimer);
+    this.wordsTimer = null;
+  }
+
+  private fail(message: string) {
+    this.stop();
+    this.opts.onError?.(message);
   }
 
   private armSilence() {

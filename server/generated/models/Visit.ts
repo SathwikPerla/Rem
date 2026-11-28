@@ -42,6 +42,7 @@ export type VisitMinAggregateOutputType = {
   date: Date | null
   transcriptEnc: string | null
   itemsEnc: string | null
+  notesEnc: string | null
   readbackTextEnc: string | null
   version: number | null
   supersedesId: string | null
@@ -61,6 +62,7 @@ export type VisitMaxAggregateOutputType = {
   date: Date | null
   transcriptEnc: string | null
   itemsEnc: string | null
+  notesEnc: string | null
   readbackTextEnc: string | null
   version: number | null
   supersedesId: string | null
@@ -80,6 +82,7 @@ export type VisitCountAggregateOutputType = {
   date: number
   transcriptEnc: number
   itemsEnc: number
+  notesEnc: number
   readbackTextEnc: number
   version: number
   supersedesId: number
@@ -109,6 +112,7 @@ export type VisitMinAggregateInputType = {
   date?: true
   transcriptEnc?: true
   itemsEnc?: true
+  notesEnc?: true
   readbackTextEnc?: true
   version?: true
   supersedesId?: true
@@ -128,6 +132,7 @@ export type VisitMaxAggregateInputType = {
   date?: true
   transcriptEnc?: true
   itemsEnc?: true
+  notesEnc?: true
   readbackTextEnc?: true
   version?: true
   supersedesId?: true
@@ -147,6 +152,7 @@ export type VisitCountAggregateInputType = {
   date?: true
   transcriptEnc?: true
   itemsEnc?: true
+  notesEnc?: true
   readbackTextEnc?: true
   version?: true
   supersedesId?: true
@@ -253,6 +259,7 @@ export type VisitGroupByOutputType = {
   date: Date
   transcriptEnc: string | null
   itemsEnc: string
+  notesEnc: string | null
   readbackTextEnc: string | null
   version: number
   supersedesId: string | null
@@ -295,6 +302,7 @@ export type VisitWhereInput = {
   date?: Prisma.DateTimeFilter<"Visit"> | Date | string
   transcriptEnc?: Prisma.StringNullableFilter<"Visit"> | string | null
   itemsEnc?: Prisma.StringFilter<"Visit"> | string
+  notesEnc?: Prisma.StringNullableFilter<"Visit"> | string | null
   readbackTextEnc?: Prisma.StringNullableFilter<"Visit"> | string | null
   version?: Prisma.IntFilter<"Visit"> | number
   supersedesId?: Prisma.StringNullableFilter<"Visit"> | string | null
@@ -322,6 +330,7 @@ export type VisitOrderByWithRelationInput = {
   date?: Prisma.SortOrder
   transcriptEnc?: Prisma.SortOrderInput | Prisma.SortOrder
   itemsEnc?: Prisma.SortOrder
+  notesEnc?: Prisma.SortOrderInput | Prisma.SortOrder
   readbackTextEnc?: Prisma.SortOrderInput | Prisma.SortOrder
   version?: Prisma.SortOrder
   supersedesId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -353,6 +362,7 @@ export type VisitWhereUniqueInput = Prisma.AtLeast<{
   date?: Prisma.DateTimeFilter<"Visit"> | Date | string
   transcriptEnc?: Prisma.StringNullableFilter<"Visit"> | string | null
   itemsEnc?: Prisma.StringFilter<"Visit"> | string
+  notesEnc?: Prisma.StringNullableFilter<"Visit"> | string | null
   readbackTextEnc?: Prisma.StringNullableFilter<"Visit"> | string | null
   version?: Prisma.IntFilter<"Visit"> | number
   supersedesId?: Prisma.StringNullableFilter<"Visit"> | string | null
@@ -379,6 +389,7 @@ export type VisitOrderByWithAggregationInput = {
   date?: Prisma.SortOrder
   transcriptEnc?: Prisma.SortOrderInput | Prisma.SortOrder
   itemsEnc?: Prisma.SortOrder
+  notesEnc?: Prisma.SortOrderInput | Prisma.SortOrder
   readbackTextEnc?: Prisma.SortOrderInput | Prisma.SortOrder
   version?: Prisma.SortOrder
   supersedesId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -406,6 +417,7 @@ export type VisitScalarWhereWithAggregatesInput = {
   date?: Prisma.DateTimeWithAggregatesFilter<"Visit"> | Date | string
   transcriptEnc?: Prisma.StringNullableWithAggregatesFilter<"Visit"> | string | null
   itemsEnc?: Prisma.StringWithAggregatesFilter<"Visit"> | string
+  notesEnc?: Prisma.StringNullableWithAggregatesFilter<"Visit"> | string | null
   readbackTextEnc?: Prisma.StringNullableWithAggregatesFilter<"Visit"> | string | null
   version?: Prisma.IntWithAggregatesFilter<"Visit"> | number
   supersedesId?: Prisma.StringNullableWithAggregatesFilter<"Visit"> | string | null
@@ -422,6 +434,7 @@ export type VisitCreateInput = {
   date?: Date | string
   transcriptEnc?: string | null
   itemsEnc: string
+  notesEnc?: string | null
   readbackTextEnc?: string | null
   version?: number
   status?: $Enums.VisitStatus
@@ -448,6 +461,7 @@ export type VisitUncheckedCreateInput = {
   date?: Date | string
   transcriptEnc?: string | null
   itemsEnc: string
+  notesEnc?: string | null
   readbackTextEnc?: string | null
   version?: number
   supersedesId?: string | null
@@ -468,6 +482,7 @@ export type VisitUpdateInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transcriptEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   itemsEnc?: Prisma.StringFieldUpdateOperationsInput | string
+  notesEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   readbackTextEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumVisitStatusFieldUpdateOperationsInput | $Enums.VisitStatus
@@ -494,6 +509,7 @@ export type VisitUncheckedUpdateInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transcriptEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   itemsEnc?: Prisma.StringFieldUpdateOperationsInput | string
+  notesEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   readbackTextEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   supersedesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -517,6 +533,7 @@ export type VisitCreateManyInput = {
   date?: Date | string
   transcriptEnc?: string | null
   itemsEnc: string
+  notesEnc?: string | null
   readbackTextEnc?: string | null
   version?: number
   supersedesId?: string | null
@@ -533,6 +550,7 @@ export type VisitUpdateManyMutationInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transcriptEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   itemsEnc?: Prisma.StringFieldUpdateOperationsInput | string
+  notesEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   readbackTextEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumVisitStatusFieldUpdateOperationsInput | $Enums.VisitStatus
@@ -551,6 +569,7 @@ export type VisitUncheckedUpdateManyInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transcriptEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   itemsEnc?: Prisma.StringFieldUpdateOperationsInput | string
+  notesEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   readbackTextEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   supersedesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -585,6 +604,7 @@ export type VisitCountOrderByAggregateInput = {
   date?: Prisma.SortOrder
   transcriptEnc?: Prisma.SortOrder
   itemsEnc?: Prisma.SortOrder
+  notesEnc?: Prisma.SortOrder
   readbackTextEnc?: Prisma.SortOrder
   version?: Prisma.SortOrder
   supersedesId?: Prisma.SortOrder
@@ -608,6 +628,7 @@ export type VisitMaxOrderByAggregateInput = {
   date?: Prisma.SortOrder
   transcriptEnc?: Prisma.SortOrder
   itemsEnc?: Prisma.SortOrder
+  notesEnc?: Prisma.SortOrder
   readbackTextEnc?: Prisma.SortOrder
   version?: Prisma.SortOrder
   supersedesId?: Prisma.SortOrder
@@ -627,6 +648,7 @@ export type VisitMinOrderByAggregateInput = {
   date?: Prisma.SortOrder
   transcriptEnc?: Prisma.SortOrder
   itemsEnc?: Prisma.SortOrder
+  notesEnc?: Prisma.SortOrder
   readbackTextEnc?: Prisma.SortOrder
   version?: Prisma.SortOrder
   supersedesId?: Prisma.SortOrder
@@ -882,6 +904,7 @@ export type VisitCreateWithoutClinicInput = {
   date?: Date | string
   transcriptEnc?: string | null
   itemsEnc: string
+  notesEnc?: string | null
   readbackTextEnc?: string | null
   version?: number
   status?: $Enums.VisitStatus
@@ -906,6 +929,7 @@ export type VisitUncheckedCreateWithoutClinicInput = {
   date?: Date | string
   transcriptEnc?: string | null
   itemsEnc: string
+  notesEnc?: string | null
   readbackTextEnc?: string | null
   version?: number
   supersedesId?: string | null
@@ -958,6 +982,7 @@ export type VisitScalarWhereInput = {
   date?: Prisma.DateTimeFilter<"Visit"> | Date | string
   transcriptEnc?: Prisma.StringNullableFilter<"Visit"> | string | null
   itemsEnc?: Prisma.StringFilter<"Visit"> | string
+  notesEnc?: Prisma.StringNullableFilter<"Visit"> | string | null
   readbackTextEnc?: Prisma.StringNullableFilter<"Visit"> | string | null
   version?: Prisma.IntFilter<"Visit"> | number
   supersedesId?: Prisma.StringNullableFilter<"Visit"> | string | null
@@ -974,6 +999,7 @@ export type VisitCreateWithoutDoctorInput = {
   date?: Date | string
   transcriptEnc?: string | null
   itemsEnc: string
+  notesEnc?: string | null
   readbackTextEnc?: string | null
   version?: number
   status?: $Enums.VisitStatus
@@ -998,6 +1024,7 @@ export type VisitUncheckedCreateWithoutDoctorInput = {
   date?: Date | string
   transcriptEnc?: string | null
   itemsEnc: string
+  notesEnc?: string | null
   readbackTextEnc?: string | null
   version?: number
   supersedesId?: string | null
@@ -1044,6 +1071,7 @@ export type VisitCreateWithoutClinicPatientInput = {
   date?: Date | string
   transcriptEnc?: string | null
   itemsEnc: string
+  notesEnc?: string | null
   readbackTextEnc?: string | null
   version?: number
   status?: $Enums.VisitStatus
@@ -1068,6 +1096,7 @@ export type VisitUncheckedCreateWithoutClinicPatientInput = {
   date?: Date | string
   transcriptEnc?: string | null
   itemsEnc: string
+  notesEnc?: string | null
   readbackTextEnc?: string | null
   version?: number
   supersedesId?: string | null
@@ -1114,6 +1143,7 @@ export type VisitCreateWithoutSupersededByInput = {
   date?: Date | string
   transcriptEnc?: string | null
   itemsEnc: string
+  notesEnc?: string | null
   readbackTextEnc?: string | null
   version?: number
   status?: $Enums.VisitStatus
@@ -1139,6 +1169,7 @@ export type VisitUncheckedCreateWithoutSupersededByInput = {
   date?: Date | string
   transcriptEnc?: string | null
   itemsEnc: string
+  notesEnc?: string | null
   readbackTextEnc?: string | null
   version?: number
   supersedesId?: string | null
@@ -1163,6 +1194,7 @@ export type VisitCreateWithoutSupersedesInput = {
   date?: Date | string
   transcriptEnc?: string | null
   itemsEnc: string
+  notesEnc?: string | null
   readbackTextEnc?: string | null
   version?: number
   status?: $Enums.VisitStatus
@@ -1188,6 +1220,7 @@ export type VisitUncheckedCreateWithoutSupersedesInput = {
   date?: Date | string
   transcriptEnc?: string | null
   itemsEnc: string
+  notesEnc?: string | null
   readbackTextEnc?: string | null
   version?: number
   status?: $Enums.VisitStatus
@@ -1228,6 +1261,7 @@ export type VisitUpdateWithoutSupersededByInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transcriptEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   itemsEnc?: Prisma.StringFieldUpdateOperationsInput | string
+  notesEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   readbackTextEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumVisitStatusFieldUpdateOperationsInput | $Enums.VisitStatus
@@ -1253,6 +1287,7 @@ export type VisitUncheckedUpdateWithoutSupersededByInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transcriptEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   itemsEnc?: Prisma.StringFieldUpdateOperationsInput | string
+  notesEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   readbackTextEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   supersedesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1288,6 +1323,7 @@ export type VisitCreateWithoutDoseEventsInput = {
   date?: Date | string
   transcriptEnc?: string | null
   itemsEnc: string
+  notesEnc?: string | null
   readbackTextEnc?: string | null
   version?: number
   status?: $Enums.VisitStatus
@@ -1313,6 +1349,7 @@ export type VisitUncheckedCreateWithoutDoseEventsInput = {
   date?: Date | string
   transcriptEnc?: string | null
   itemsEnc: string
+  notesEnc?: string | null
   readbackTextEnc?: string | null
   version?: number
   supersedesId?: string | null
@@ -1348,6 +1385,7 @@ export type VisitUpdateWithoutDoseEventsInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transcriptEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   itemsEnc?: Prisma.StringFieldUpdateOperationsInput | string
+  notesEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   readbackTextEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumVisitStatusFieldUpdateOperationsInput | $Enums.VisitStatus
@@ -1373,6 +1411,7 @@ export type VisitUncheckedUpdateWithoutDoseEventsInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transcriptEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   itemsEnc?: Prisma.StringFieldUpdateOperationsInput | string
+  notesEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   readbackTextEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   supersedesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1392,6 +1431,7 @@ export type VisitCreateWithoutReplacesInput = {
   date?: Date | string
   transcriptEnc?: string | null
   itemsEnc: string
+  notesEnc?: string | null
   readbackTextEnc?: string | null
   version?: number
   status?: $Enums.VisitStatus
@@ -1417,6 +1457,7 @@ export type VisitUncheckedCreateWithoutReplacesInput = {
   date?: Date | string
   transcriptEnc?: string | null
   itemsEnc: string
+  notesEnc?: string | null
   readbackTextEnc?: string | null
   version?: number
   supersedesId?: string | null
@@ -1441,6 +1482,7 @@ export type VisitCreateWithoutReplacedByInput = {
   date?: Date | string
   transcriptEnc?: string | null
   itemsEnc: string
+  notesEnc?: string | null
   readbackTextEnc?: string | null
   version?: number
   status?: $Enums.VisitStatus
@@ -1466,6 +1508,7 @@ export type VisitUncheckedCreateWithoutReplacedByInput = {
   date?: Date | string
   transcriptEnc?: string | null
   itemsEnc: string
+  notesEnc?: string | null
   readbackTextEnc?: string | null
   version?: number
   supersedesId?: string | null
@@ -1501,6 +1544,7 @@ export type VisitUpdateWithoutReplacesInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transcriptEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   itemsEnc?: Prisma.StringFieldUpdateOperationsInput | string
+  notesEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   readbackTextEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumVisitStatusFieldUpdateOperationsInput | $Enums.VisitStatus
@@ -1526,6 +1570,7 @@ export type VisitUncheckedUpdateWithoutReplacesInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transcriptEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   itemsEnc?: Prisma.StringFieldUpdateOperationsInput | string
+  notesEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   readbackTextEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   supersedesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1556,6 +1601,7 @@ export type VisitUpdateWithoutReplacedByInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transcriptEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   itemsEnc?: Prisma.StringFieldUpdateOperationsInput | string
+  notesEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   readbackTextEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumVisitStatusFieldUpdateOperationsInput | $Enums.VisitStatus
@@ -1581,6 +1627,7 @@ export type VisitUncheckedUpdateWithoutReplacedByInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transcriptEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   itemsEnc?: Prisma.StringFieldUpdateOperationsInput | string
+  notesEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   readbackTextEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   supersedesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1602,6 +1649,7 @@ export type VisitCreateManyClinicInput = {
   date?: Date | string
   transcriptEnc?: string | null
   itemsEnc: string
+  notesEnc?: string | null
   readbackTextEnc?: string | null
   version?: number
   supersedesId?: string | null
@@ -1618,6 +1666,7 @@ export type VisitUpdateWithoutClinicInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transcriptEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   itemsEnc?: Prisma.StringFieldUpdateOperationsInput | string
+  notesEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   readbackTextEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumVisitStatusFieldUpdateOperationsInput | $Enums.VisitStatus
@@ -1642,6 +1691,7 @@ export type VisitUncheckedUpdateWithoutClinicInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transcriptEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   itemsEnc?: Prisma.StringFieldUpdateOperationsInput | string
+  notesEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   readbackTextEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   supersedesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1664,6 +1714,7 @@ export type VisitUncheckedUpdateManyWithoutClinicInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transcriptEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   itemsEnc?: Prisma.StringFieldUpdateOperationsInput | string
+  notesEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   readbackTextEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   supersedesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1682,6 +1733,7 @@ export type VisitCreateManyDoctorInput = {
   date?: Date | string
   transcriptEnc?: string | null
   itemsEnc: string
+  notesEnc?: string | null
   readbackTextEnc?: string | null
   version?: number
   supersedesId?: string | null
@@ -1698,6 +1750,7 @@ export type VisitUpdateWithoutDoctorInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transcriptEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   itemsEnc?: Prisma.StringFieldUpdateOperationsInput | string
+  notesEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   readbackTextEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumVisitStatusFieldUpdateOperationsInput | $Enums.VisitStatus
@@ -1722,6 +1775,7 @@ export type VisitUncheckedUpdateWithoutDoctorInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transcriptEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   itemsEnc?: Prisma.StringFieldUpdateOperationsInput | string
+  notesEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   readbackTextEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   supersedesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1744,6 +1798,7 @@ export type VisitUncheckedUpdateManyWithoutDoctorInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transcriptEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   itemsEnc?: Prisma.StringFieldUpdateOperationsInput | string
+  notesEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   readbackTextEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   supersedesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1762,6 +1817,7 @@ export type VisitCreateManyClinicPatientInput = {
   date?: Date | string
   transcriptEnc?: string | null
   itemsEnc: string
+  notesEnc?: string | null
   readbackTextEnc?: string | null
   version?: number
   supersedesId?: string | null
@@ -1778,6 +1834,7 @@ export type VisitUpdateWithoutClinicPatientInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transcriptEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   itemsEnc?: Prisma.StringFieldUpdateOperationsInput | string
+  notesEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   readbackTextEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumVisitStatusFieldUpdateOperationsInput | $Enums.VisitStatus
@@ -1802,6 +1859,7 @@ export type VisitUncheckedUpdateWithoutClinicPatientInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transcriptEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   itemsEnc?: Prisma.StringFieldUpdateOperationsInput | string
+  notesEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   readbackTextEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   supersedesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1824,6 +1882,7 @@ export type VisitUncheckedUpdateManyWithoutClinicPatientInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transcriptEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   itemsEnc?: Prisma.StringFieldUpdateOperationsInput | string
+  notesEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   readbackTextEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   supersedesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1843,6 +1902,7 @@ export type VisitCreateManySupersedesInput = {
   date?: Date | string
   transcriptEnc?: string | null
   itemsEnc: string
+  notesEnc?: string | null
   readbackTextEnc?: string | null
   version?: number
   status?: $Enums.VisitStatus
@@ -1858,6 +1918,7 @@ export type VisitUpdateWithoutSupersedesInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transcriptEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   itemsEnc?: Prisma.StringFieldUpdateOperationsInput | string
+  notesEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   readbackTextEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumVisitStatusFieldUpdateOperationsInput | $Enums.VisitStatus
@@ -1883,6 +1944,7 @@ export type VisitUncheckedUpdateWithoutSupersedesInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transcriptEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   itemsEnc?: Prisma.StringFieldUpdateOperationsInput | string
+  notesEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   readbackTextEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumVisitStatusFieldUpdateOperationsInput | $Enums.VisitStatus
@@ -1905,6 +1967,7 @@ export type VisitUncheckedUpdateManyWithoutSupersedesInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transcriptEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   itemsEnc?: Prisma.StringFieldUpdateOperationsInput | string
+  notesEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   readbackTextEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumVisitStatusFieldUpdateOperationsInput | $Enums.VisitStatus
@@ -1981,6 +2044,7 @@ export type VisitSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   date?: boolean
   transcriptEnc?: boolean
   itemsEnc?: boolean
+  notesEnc?: boolean
   readbackTextEnc?: boolean
   version?: boolean
   supersedesId?: boolean
@@ -2009,6 +2073,7 @@ export type VisitSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   date?: boolean
   transcriptEnc?: boolean
   itemsEnc?: boolean
+  notesEnc?: boolean
   readbackTextEnc?: boolean
   version?: boolean
   supersedesId?: boolean
@@ -2032,6 +2097,7 @@ export type VisitSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   date?: boolean
   transcriptEnc?: boolean
   itemsEnc?: boolean
+  notesEnc?: boolean
   readbackTextEnc?: boolean
   version?: boolean
   supersedesId?: boolean
@@ -2055,6 +2121,7 @@ export type VisitSelectScalar = {
   date?: boolean
   transcriptEnc?: boolean
   itemsEnc?: boolean
+  notesEnc?: boolean
   readbackTextEnc?: boolean
   version?: boolean
   supersedesId?: boolean
@@ -2066,7 +2133,7 @@ export type VisitSelectScalar = {
   planSentAt?: boolean
 }
 
-export type VisitOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clinicId" | "clinicPatientId" | "doctorUserId" | "date" | "transcriptEnc" | "itemsEnc" | "readbackTextEnc" | "version" | "supersedesId" | "status" | "remindersStoppedAt" | "idempotencyKey" | "confirmedAt" | "undoUntil" | "planSentAt", ExtArgs["result"]["visit"]>
+export type VisitOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clinicId" | "clinicPatientId" | "doctorUserId" | "date" | "transcriptEnc" | "itemsEnc" | "notesEnc" | "readbackTextEnc" | "version" | "supersedesId" | "status" | "remindersStoppedAt" | "idempotencyKey" | "confirmedAt" | "undoUntil" | "planSentAt", ExtArgs["result"]["visit"]>
 export type VisitInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   clinic?: boolean | Prisma.ClinicDefaultArgs<ExtArgs>
   clinicPatient?: boolean | Prisma.ClinicPatientDefaultArgs<ExtArgs>
@@ -2114,6 +2181,10 @@ export type $VisitPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
      */
     transcriptEnc: string | null
     itemsEnc: string
+    /**
+     * Consultation notes the doctor accepted (encrypted JSON). Scrubbed with the transcript.
+     */
+    notesEnc: string | null
     /**
      * The exact read-back the doctor confirmed, including any "Replaces ..." lines.
      */
@@ -2576,6 +2647,7 @@ export interface VisitFieldRefs {
   readonly date: Prisma.FieldRef<"Visit", 'DateTime'>
   readonly transcriptEnc: Prisma.FieldRef<"Visit", 'String'>
   readonly itemsEnc: Prisma.FieldRef<"Visit", 'String'>
+  readonly notesEnc: Prisma.FieldRef<"Visit", 'String'>
   readonly readbackTextEnc: Prisma.FieldRef<"Visit", 'String'>
   readonly version: Prisma.FieldRef<"Visit", 'Int'>
   readonly supersedesId: Prisma.FieldRef<"Visit", 'String'>

@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { api } from './api';
 import { io } from './core';
 import { store } from './state';
-import type { Item, Lang } from './types';
+import type { ConsultNote, Item, Lang, PatientDetails } from './types';
 
 export interface LiveDoctor {
   id: string;
@@ -128,10 +128,15 @@ export async function loadMessages(patientId: string) {
   if (r.ok) set({ messages: r.data.messages, messagePatientId: patientId });
 }
 
+export type OrganiseResult = { ok: true; notes: ConsultNote[]; medicineQuotes: string[] } | { ok: false; reason: 'not_configured' | 'key_rejected' | 'failed' };
+
 export interface VisitPayload {
   patient: { name: string; phone: string; language: Lang; companion?: { name: string; phone: string; language?: Lang } };
   items: Item[];
   transcript: string;
+  details?: PatientDetails;
+  detailsLoaded?: boolean;
+  notes?: ConsultNote[];
   confirmName?: boolean;
 }
 export type VisitResult = { ok: true; consent: string; planSent: boolean; patientId?: string; visitId?: string; undoUntil?: number } | { ok: false; message: string; needsConfirm?: boolean; existingName?: string };

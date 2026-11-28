@@ -6,6 +6,7 @@ import { patientView } from '../helpers';
 import { patientInclude } from '../people';
 import { repo } from '../tenant';
 import { guard } from './guard';
+import { readDetails } from '../healthDetails';
 
 export const rxRouter = Router();
 
@@ -21,5 +22,5 @@ rxRouter.get('/patients/:id/rx-header', guard('visit.create'), async (req, res) 
     return void res.status(404).json({ error: 'not_found' });
   }
   await auditRequest(req, 'patient.rx_open', { targetType: 'ClinicPatient', targetId: p.id, metadata: { phoneRevealed: true } });
-  res.json({ patient: patientView(p), optedIn: hasOptIn(p) });
+  res.json({ patient: patientView(p), optedIn: hasOptIn(p), details: readDetails(p.detailsEnc) });
 });

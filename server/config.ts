@@ -74,7 +74,7 @@ const Env = z.object({
   UNDO_HOLD_MS: z.coerce.number().min(0).default(10_000),
 
   /** Server-side dictation parsing (PRODUCT_PLAN F10). The key never reaches the browser. With no key the rule parser alone is used. */
-  LLM_PROVIDER: z.enum(['none', 'anthropic', 'openai']).default('none'),
+  LLM_PROVIDER: z.enum(['none', 'anthropic', 'openai', 'gemini']).default('none'),
   LLM_API_KEY: z.string().optional(),
   LLM_MODEL: z.string().default('claude-sonnet-5-5'),
   /** Only for an OpenAI-compatible provider. */

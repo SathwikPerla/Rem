@@ -1,8 +1,8 @@
 import { api } from '../api';
 import { io } from '../core';
 import type { ParseOutput } from '../lib/parser';
-import type { Item, Lang } from '../types';
-import type { VisitPayload, VisitResult } from '../live';
+import type { Item, Lang, PatientDetails } from '../types';
+import type { OrganiseResult, VisitPayload, VisitResult } from '../live';
 
 /** The Live Rx screen's contract with the server. Screens never build a request by hand. */
 
@@ -22,7 +22,7 @@ export interface DictEntry { heard: string; correct: string }
 export const rxContext = { replacesSeen: [] as string[], optIn: false };
 
 export async function openPatient(id: string) {
-  const r = await api<{ patient: RxPatient; optedIn: boolean }>('GET', `/api/patients/${id}/rx-header`);
+  const r = await api<{ patient: RxPatient; optedIn: boolean; details: PatientDetails }>('GET', `/api/patients/${id}/rx-header`);
   return r.ok ? r.data : null;
 }
 
@@ -74,7 +74,7 @@ const wireItem = (i: Item) => ({
 async function sendVisit(p: VisitPayload): Promise<VisitResult> {
   const r = await api<{ consent?: string; planSent?: boolean; patientId?: string; visitId?: string; undoUntil?: string; error?: string; existingName?: string; needsConfirm?: boolean }>(
     'POST', '/api/visits',
-    { patient: p.patient, items: p.items.map(wireItem), transcript: p.transcript, confirmName: p.confirmName, optIn: rxContext.optIn || undefined, replacesSeen: rxContext.replacesSeen },
+    { patient: p.patient, items: p.items.map(wireItem), transcript: p.transcript.slice(-60000), details: p.details, detailsLoaded: p.detailsLoaded, notes: p.notes, confirmName: p.confirmName, optIn: rxContext.optIn || undefined, replacesSeen: rxContext.replacesSeen },
   );
   if (r.ok) return { ok: true, consent: r.data.consent ?? 'pending', planSent: !!r.data.planSent, patientId: r.data.patientId, visitId: r.data.visitId, undoUntil: r.data.undoUntil ? Date.parse(r.data.undoUntil) : undefined };
   if (r.status === 409 && r.data.error === 'name_mismatch') return { ok: false, needsConfirm: true, existingName: r.data.existingName, message: 'name_mismatch' };
@@ -89,12 +89,19 @@ async function undo(visitId: string): Promise<'ok' | 'too_late' | 'failed'> {
   return r.ok ? 'ok' : r.status === 409 ? 'too_late' : 'failed';
 }
 
+async function organise(transcript: string, names: string[]): Promise<OrganiseResult> {
+  const r = await api<OrganiseResult>('POST', '/api/summarize', { transcript: transcript.slice(-60000), names });
+  return r.ok ? r.data : { ok: false, reason: 'failed' };
+}
+
 /** Plugs this screen's server calls into the dictation engine. Returns the function that unplugs them. */
 export function attachEngine(): () => void {
   io.live = { sendVisit, undo };
   io.parse = parseOnServer;
+  io.organise = organise;
   return () => {
     io.live = null;
     io.parse = null;
+    io.organise = null;
   };
 }

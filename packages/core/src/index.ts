@@ -6,6 +6,8 @@ export * from './data/wordmap';
 export * from './lib/bot';
 export * from './lib/fuzzy';
 export * from './lib/i18n';
+export * from './lib/consult';
+export * from './lib/details';
 export * from './lib/item';
 export * from './lib/llmSchema';
 export * from './lib/llmValidate';

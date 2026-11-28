@@ -1,10 +1,15 @@
 import { io } from './core';
-import { handleDoctorText } from './engine';
+import { handleDoctorText, handleHeard } from './engine';
 import { Listener, recognitionSupported, speak, stopSpeaking } from './lib/speech';
 import { WisprListener, speechCfg, speechPath, WISPR_CONFIDENCE } from './lib/wispr';
 import { setUi, store } from './state';
 
 export const NOISY_BANNER = 'Too noisy, move closer to the mic or type below.';
+
+/** What the mic heard: a command to Rem (practice mode), or the consultation being listened to (Live Rx). */
+const heard = (text: string, confidence: number) => void (io.ambient ? handleHeard : handleDoctorText)(text, confidence);
+/** Quiet is normal while a consultation is being listened to. */
+const silence = () => { if (!io.ambient) setUi({ banner: NOISY_BANNER }); };
 
 io.speak = (text, lang) => speak(text, lang);
 io.interrupt = stopSpeaking;
@@ -18,11 +23,12 @@ function ensure(): Listener {
     onInterim: (t) => setUi({ interim: t }),
     onFinal: (t, c) => {
       setUi({ interim: '', banner: null });
-      void handleDoctorText(t, c);
+      heard(t, c);
     },
     onState: (listening) => setUi({ listening }),
-    onSilence: () => setUi({ banner: NOISY_BANNER }),
+    onSilence: silence,
     onBlocked: () => setUi({ micBlocked: true, listening: false }),
+    onError: (message) => setUi({ banner: message }),
   });
   return doctorMic;
 }
@@ -38,11 +44,11 @@ function ensureWispr(): WisprListener {
     onInterim: (t) => setUi({ interim: t }),
     onFinal: (t) => {
       setUi({ interim: '', banner: null });
-      void handleDoctorText(t, WISPR_CONFIDENCE);
+      heard(t, WISPR_CONFIDENCE);
     },
     onState: (listening) => setUi({ listening }),
     onTranscribing: (transcribing) => setUi({ transcribing }),
-    onSilence: () => setUi({ banner: NOISY_BANNER }),
+    onSilence: silence,
     onBlocked: () => setUi({ micBlocked: true, listening: false }),
     onFailure: () => {
       // Wispr is out for this session: Chrome speech if there is any, else typing.

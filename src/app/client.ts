@@ -1,3 +1,4 @@
+import type { ConsultNote, PatientDetails as PatientHealth } from '../types';
 import { api, type ApiResult } from '../api';
 
 /**
@@ -133,6 +134,7 @@ export interface PatientDetail {
   plans: Plan[];
   /** Null when the patient does not share with this clinic (T2). */
   doses: { days: DoseDay[]; totals: { taken: number; missed: number; scheduled: number } } | null;
+  health: { details: PatientHealth; visits: { id: string; date: string; doctor: string; notes: ConsultNote[] }[] };
 }
 export interface ThreadMessage { id: string; direction: 'in' | 'out'; to: 'patient' | 'partner'; language: Lang; text: string; audio: boolean; status: string; sentAt: string }
 export interface Thread { shared: boolean; messages: ThreadMessage[] }

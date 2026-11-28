@@ -58,6 +58,8 @@ export interface Item {
   name: string;
   brand?: string;
   heardAs?: string;
+  /** Listening mode: overheard speech changed this card; what it said before. */
+  heardChange?: string;
   dose?: number;
   unit?: string;
   quantity?: number;
@@ -161,6 +163,20 @@ export type Pending =
   | { kind: 'freq_fix'; itemId: string; proposal: DoseSlot[] }
   | { kind: 'time_target'; itemId: string; time: string };
 
+/** What was said about the patient's health. Recorded and shown to the doctor; never used to advise. */
+export interface PatientDetails {
+  age?: number;
+  weightKg?: number;
+  heightCm?: number;
+  conditions: string[];
+  allergies: string[];
+}
+
+export type NoteGroup = 'complaints' | 'currentMedicines' | 'history' | 'allergies' | 'vitals' | 'tests' | 'lifestyle' | 'followUp';
+/** One line of the consultation record, with the words it came from. Saved only after the doctor accepts it. */
+export interface ConsultNote { group: NoteGroup; text: string; quote: string }
+export type SessionNote = ConsultNote & { id: string; state: 'new' | 'accepted' | 'ignored' };
+
 export interface Session {
   patientId: string | null;
   phase: 'idle' | 'dictating' | 'readback' | 'sent';
@@ -181,6 +197,15 @@ export interface Session {
   confirmName?: boolean;
   /** The read-back was heard to the end or paused: only then does voice "confirm" count. */
   readbackDone?: boolean;
+  /** Patient health details: from earlier visits (live mode) plus what was heard or typed now. */
+  details?: PatientDetails;
+  notes?: SessionNote[];
+  /** `from` is the transcript the notes were last made from, so the same words are not sent twice. */
+  notesRun?: { status: 'working' | 'done' | 'failed' | 'not_configured' | 'key_rejected'; from: string };
+  /** Listening mode: medicines that were mentioned but not drafted, so nothing disappears unseen. */
+  skipped?: { id: string; name: string; text: string }[];
+  /** Live mode: `details` includes everything saved before, so saving replaces it (a removed entry stays removed). */
+  detailsLoaded?: boolean;
   /** Live mode: the server is holding the plan for the 10-second undo. */
   hold?: { visitId: string; until: number };
 }

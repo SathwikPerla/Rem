@@ -143,6 +143,7 @@ export default function MicTest({ onFinish }: { onFinish?: (choice: 'voice' | 't
           onInterim: (t) => t && setTranscript(t),
           onFinal: (t) => { heard = t; setTranscript(t); setTimeout(end, 400); },
           onBlocked: end,
+          onError: (m) => { setTranscript(m); end(); },
         });
         listener.current.start();
       };

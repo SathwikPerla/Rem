@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSession } from '../app/session';
 import { useSearchParam } from '../app/router';
 import { Banner, Button, Card } from '../app/ui/kit';
 import { Icon } from '../app/ui/Icon';
 import { partnerLang, sessionPatient } from '../core';
-import { askField, cancel, handleDoctorText, readBack } from '../engine';
+import { addSkipped, armAnswer, askField, cancel, dropSkipped, handleDoctorText, organiseNotes, readBack } from '../engine';
 import { LANG_NAME } from '../lib/i18n';
 import { itemStatus } from '../lib/item';
 import { hasNonEnglish, toEnglish } from '../lib/normalize';
@@ -13,13 +13,14 @@ import { setDoctorMicLang, toggleDoctorMic } from '../mic';
 import { emptySession, initialState, setPersistence, setUi, store, useStore } from '../state';
 import type { Patient } from '../types';
 import ConfirmSheet from './ConfirmSheet';
+import DetailsCard from './DetailsCard';
+import NotesPanel from './NotesPanel';
 import RxCard from './RxCard';
 import ShowToPatient from './ShowToPatient';
 import TypedComposer from './TypedComposer';
 import UndoBar from './UndoBar';
 import { attachEngine, ensurePatient, loadDictionary, openPatient, rxContext, saveDictionary } from './server';
 import { io } from '../core';
-import { speak } from '../lib/speech';
 
 const last4 = (p?: string) => (p ? p.slice(-4) : '');
 
@@ -58,7 +59,7 @@ export function LiveRx({ patientId, doctorName = 'your doctor', onDone }: { pati
         if (!live) return;
         if (!h) return void setProblem('That patient could not be opened.');
         const p: Patient = { id: h.patient.id, name: h.patient.name, phone: h.patient.phone, language: h.patient.language, sharing: { allowedDoctorIds: [] }, ...(h.patient.companion ? { companion: h.patient.companion, companionOn: true } : {}) };
-        store.set({ patients: [p], session: { ...emptySession(), patientId: p.id, phase: 'dictating' } });
+        store.set({ patients: [p], session: { ...emptySession(), patientId: p.id, phase: 'dictating', details: h.details, detailsLoaded: true } });
         setOptedIn(h.optedIn);
         setConsent(h.patient.consent);
       }
@@ -76,9 +77,18 @@ export function LiveRx({ patientId, doctorName = 'your doctor', onDone }: { pati
     };
   }, [patientId]);
 
-  // Type mode is silent: the OPD may be noisy, and nothing is spoken that the doctor cannot also read.
+  // Rem never talks over a consultation: questions and acknowledgements are shown, not spoken. The mic only listens and writes down.
   useEffect(() => {
-    io.speak = mode === 'voice' ? (t, l) => speak(t, l) : async () => false;
+    const before = { speak: io.speak, ambient: io.ambient };
+    io.speak = async () => true;
+    io.ambient = true;
+    return () => {
+      io.speak = before.speak;
+      io.ambient = before.ambient;
+      io.holdCards = false;
+    };
+  }, []);
+  useEffect(() => {
     if (mode === 'type' && store.get().ui.listening) toggleDoctorMic();
   }, [mode]);
 
@@ -100,12 +110,14 @@ export function LiveRx({ patientId, doctorName = 'your doctor', onDone }: { pati
   useEffect(() => { if (session.phase !== 'readback') setSheetClosed(false); }, [session.phase]);
   useEffect(() => { if (session.phase === 'sent') window.scrollTo?.({ top: 0 }); }, [session.phase]);
 
+  useEffect(() => { io.holdCards = sheetOpen || showPatient; }, [sheetOpen, showPatient]);
+
   const needing = items.filter((i) => itemStatus(i) !== 'green');
   const showFirst = () => document.getElementById(`card-${needing[0].id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   // "Say again": listen only for that field, with the mic on.
   const sayAgain = mode === 'voice'
     ? (itemId: string, field: 'dose' | 'times' | 'duration') => {
-        void askField(itemId, field);
+        void askField(itemId, field).then(armAnswer);
         if (!store.get().ui.listening) toggleDoctorMic();
       }
     : undefined;
@@ -148,6 +160,7 @@ export function LiveRx({ patientId, doctorName = 'your doctor', onDone }: { pati
         <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
           <div className="space-y-3">
             <PatientStrip onShow={() => setShowPatient(true)} />
+            {patient && <DetailsCard />}
             {mode === 'voice' && (
               <div className="flex items-center gap-4">
                 <button
@@ -157,11 +170,24 @@ export function LiveRx({ patientId, doctorName = 'your doctor', onDone }: { pati
                 ><Icon name="mic" className="h-9 w-9" /></button>
                 <div>
                   <p className="text-base text-ink">{ui.micBlocked ? 'Mic blocked. Switch to Type.' : ui.transcribing ? 'Transcribing…' : ui.listening ? 'Listening… tap to pause' : 'Tap to speak'}</p>
+                  {ui.listening && <p className="text-sm text-muted">Listening to the whole consultation. Tell the patient.</p>}
                   {speechPath() === 'wispr' && <p className="text-sm text-subtle">Speech by Wispr Flow</p>}
                 </div>
               </div>
             )}
             {ui.banner && <Banner tone="warn" icon="alert" role="status">{ui.banner} <button type="button" className="font-medium underline" onClick={() => setMode('type')}>Type instead</button></Banner>}
+            {session.pending && <OpenQuestion canListen={mode === 'voice'} />}
+            {!!session.skipped?.length && (
+              <ul aria-label="Mentioned, not added" className="space-y-2">
+                {session.skipped.map((k) => (
+                  <li key={k.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-line bg-surface p-2">
+                    <span className="min-w-0 flex-1 text-sm text-muted"><span className="font-medium text-ink">{k.name}</span> mentioned, not added: “{k.text}”</span>
+                    <Button onClick={() => void addSkipped(k.id)}>Add</Button>
+                    <Button variant="ghost" onClick={() => dropSkipped(k.id)}>Ignore</Button>
+                  </li>
+                ))}
+              </ul>
+            )}
             <Transcript />
             {mode === 'type' && patient && <TypedComposer />}
             <FreeText />
@@ -169,6 +195,7 @@ export function LiveRx({ patientId, doctorName = 'your doctor', onDone }: { pati
           <div className="space-y-3">
             {items.length === 0 && <Card className="text-base text-muted">{patient ? 'Cards appear here as you dictate or type. Nothing is sent until you confirm the read-back.' : 'Start with the patient: type or say “New patient Ramesh Kumar, 9876543210, reminders in Telugu”.'}</Card>}
             {items.map((it) => <RxCard key={session.flash?.itemId === it.id ? `${it.id}:${session.flash.n}` : it.id} item={it} readOnly={false} flashN={session.flash?.itemId === it.id ? session.flash.n : undefined} onSay={sayAgain} />)}
+            {patient && <NotesPanel />}
           </div>
         </div>
       )}
@@ -179,7 +206,7 @@ export function LiveRx({ patientId, doctorName = 'your doctor', onDone }: { pati
             <Button variant="danger" onClick={() => void cancel()}>Cancel</Button>
             {hasProblem && <button type="button" className="min-h-12 text-base font-medium text-amber-900 underline" onClick={showFirst}>{needing.length} card{needing.length === 1 ? '' : 's'} need{needing.length === 1 ? 's' : ''} you · Show</button>}
             <div className="ml-auto">
-              {session.phase === 'readback' && !hasProblem ? <Button variant="primary" onClick={() => setSheetClosed(false)}>Open read-back</Button> : <Button variant="primary" disabled={!items.length} onClick={() => void readBack()}>Done · read back</Button>}
+              {session.phase === 'readback' && !hasProblem ? <Button variant="primary" onClick={() => setSheetClosed(false)}>Open read-back</Button> : <Button variant="primary" disabled={!items.length} onClick={() => { void organiseNotes(); void readBack(); }}>Done · read back</Button>}
             </div>
           </div>
         </div>
@@ -239,7 +266,7 @@ function Transcript() {
   const log = useStore((s) => s.log);
   const interim = useStore((s) => s.ui.interim);
   const ref = useRef<HTMLDivElement>(null);
-  const lines = useMemo(() => log.slice(-8), [log]);
+  const lines = log;
   useEffect(() => { ref.current?.scrollTo?.({ top: ref.current.scrollHeight }); }, [lines.length, interim]);
   return (
     <div ref={ref} aria-live="polite" aria-label="Transcript" className="max-h-60 min-h-24 space-y-2 overflow-y-auto rounded-xl border border-line bg-surface-muted p-3 text-base">
@@ -250,6 +277,23 @@ function Transcript() {
         <p key={l.id} className="rounded-lg bg-primary-soft px-2 py-1 text-emerald-900"><span className="mr-1 text-sm font-semibold">Rem:</span>{l.text}</p>
       ))}
       {interim && <p className="italic text-muted">{interim}</p>}
+    </div>
+  );
+}
+
+/** Rem's open question, on screen. Overheard talk never answers it: the doctor taps, types, or asks to be heard for this one answer. */
+function OpenQuestion({ canListen }: { canListen: boolean }) {
+  const pending = useStore((s) => s.session.pending);
+  const asked = useStore((s) => [...s.log].reverse().find((l) => l.role === 'app')?.text);
+  const yesNo = pending?.kind === 'freq_fix' || pending?.kind === 'confirm_discard' || pending?.kind === 'confirm_name';
+  const reply = pending?.kind === 'confirm_discard' ? 'discard' : pending?.kind === 'confirm_name' ? 'same patient' : 'yes';
+  return (
+    <div role="status" aria-label="Question from Rem" className="rounded-xl border border-amber-300 bg-warn-soft p-3">
+      <p className="text-base font-medium text-amber-900">{asked}</p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {yesNo && <Button variant="primary" onClick={() => void handleDoctorText(reply)}>{pending?.kind === 'freq_fix' ? 'Yes' : pending?.kind === 'confirm_discard' ? 'Discard' : 'Same patient'}</Button>}
+        {canListen && <Button onClick={() => { armAnswer(); if (!store.get().ui.listening) toggleDoctorMic(); }}>Answer by voice</Button>}
+      </div>
     </div>
   );
 }

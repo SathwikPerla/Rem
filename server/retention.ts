@@ -34,7 +34,7 @@ export const purgeAuditLogBefore = (cutoff: Date) => withRetention('audit_log_3y
 export const purgeConsentRecordsBefore = (cutoff: Date) => withRetention('consent_records', async (tx) => (await tx.consentRecord.deleteMany({ where: { at: { lt: cutoff } } })).count);
 
 /** Dictation transcripts: 90 days. */
-export const scrubTranscriptsBefore = async (cutoff: Date) => (await db.visit.updateMany({ where: { date: { lt: cutoff }, transcriptEnc: { not: null } }, data: { transcriptEnc: null } })).count;
+export const scrubTranscriptsBefore = async (cutoff: Date) => (await db.visit.updateMany({ where: { date: { lt: cutoff }, OR: [{ transcriptEnc: { not: null } }, { notesEnc: { not: null } }] }, data: { transcriptEnc: null, notesEnc: null } })).count;
 
 /** Outbound message text: 90 days (the row, its status and cost metadata stay for a year). */
 export const scrubOutboundTextBefore = async (cutoff: Date) =>
@@ -61,13 +61,13 @@ export async function eraseProfile(profileId: string, opts: { tombstone?: boolea
       await append(tx, { profileId, clinicId, purpose: 'MESSAGING', action: 'WITHDRAWN', language, channel: 'WHATSAPP_TEXT' });
     }
     await tx.sharingGrant.updateMany({ where: { profileId, revokedAt: null }, data: { revokedAt: new Date() } });
-    await tx.clinicPatient.updateMany({ where: { id: { in: ids } }, data: { partnerNameEnc: null, partnerContactId: null, partnerStatus: 'none', partnerLanguage: null, todayOn: null } });
+    await tx.clinicPatient.updateMany({ where: { id: { in: ids } }, data: { partnerNameEnc: null, partnerContactId: null, partnerStatus: 'none', partnerLanguage: null, todayOn: null, detailsEnc: null } });
     await tx.doseEvent.deleteMany({ where: { clinicPatientId: { in: ids } } });
     await tx.reminderGroup.deleteMany({ where: { clinicPatientId: { in: ids } } });
     await tx.connectCode.deleteMany({ where: { clinicPatientId: { in: ids } } });
     await tx.message.deleteMany({ where: { clinicPatientId: { in: ids } } });
     await tx.flag.updateMany({ where: { clinicPatientId: { in: ids } }, data: { textEnc: null } });
-    await tx.visit.updateMany({ where: { clinicPatientId: { in: ids } }, data: { transcriptEnc: null } });
+    await tx.visit.updateMany({ where: { clinicPatientId: { in: ids } }, data: { transcriptEnc: null, notesEnc: null } });
     const remaining = await tx.profile.count({ where: { contactId: profile.contactId, erasedAt: null, status: { in: ['CONFIRMED', 'PROVISIONAL'] } } });
     if (!remaining) {
       await tx.message.deleteMany({ where: { contactId: profile.contactId } });

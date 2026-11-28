@@ -28,6 +28,10 @@ export default defineConfig({
       // Tests never reach Wispr Flow, whatever .env says: they inject a fake provider (server/stt).
       STT_PROVIDER: 'browser',
       WISPR_API_KEY: '',
+      // Nor any language model: a developer's key in .env must never be used by a test.
+      LLM_PROVIDER: 'none',
+      LLM_API_KEY: '',
+      LLM_BASE_URL: '',
       OUTBOX_SPACING_MS: '0',
       // No undo window in tests by default (a plan is releasable at once); the undo tests set the real 10 s themselves.
       UNDO_HOLD_MS: '0',

@@ -34,7 +34,9 @@ export function createApp(options: AppOptions = {}) {
   // One utterance of dictation audio arrives as base64 JSON (up to 60 s of 16 kHz WAV); everything else stays small.
   const smallJson = express.json({ limit: '100kb' });
   const audioJson = express.json({ limit: '3mb' });
-  app.use((req, res, next) => (req.path === '/api/transcribe' || req.path === '/api/dev/inbound' ? audioJson : smallJson)(req, res, next));
+  // Audio clips and whole-consultation transcripts (up to 60,000 characters, 3 bytes each in Indian scripts) need more room.
+  const BIG = new Set(['/api/transcribe', '/api/dev/inbound', '/api/summarize', '/api/visits']);
+  app.use((req, res, next) => (BIG.has(req.path) ? audioJson : smallJson)(req, res, next));
   // Named so the authorization-matrix test can tell these apart from a handler someone mounts with use(path, fn).
   app.use('/api', function apiGate(req, res, next) {
     const origin = req.headers.origin;

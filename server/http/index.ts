@@ -14,6 +14,7 @@ import { pushRouter } from './push';
 import { settingsRouter } from './settings';
 import { visitsRouter } from './visits';
 import { authedRouter } from './guard';
+import { summaryRouter } from './summary';
 
 /** Every logged-in API route, behind one session check. */
 export const api = authedRouter();
@@ -21,4 +22,4 @@ api.use(clinicRouter, patientsRouter, visitsRouter, connectRouter, dashboardRout
 // The doctor app (P3a)
 api.use(settingsRouter, overviewRouter, patientDetailRouter, inboxRouter, pushRouter);
 // Live Rx (P3b)
-api.use(parseRouter, dictionaryRouter, rxRouter, transcribeRouter);
+api.use(parseRouter, dictionaryRouter, rxRouter, transcribeRouter, summaryRouter);

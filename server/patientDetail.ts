@@ -6,6 +6,7 @@ import type { PatientRec } from './people';
 import { identityView } from './patients';
 import type { Ctx } from './policy';
 import { repo } from './tenant';
+import { readDetails, readNotes } from './healthDetails';
 
 /**
  * One patient's page for the doctor (PRODUCT_PLAN 4.2 Patient detail). The tiers decide what is in it (3.2):
@@ -72,5 +73,10 @@ export async function patientDetail(ctx: Ctx, p: PatientRec, shared: boolean, no
       remindersStoppedAt: v.remindersStoppedAt, doctor: v.doctor.name, items: visitItems(v).map(planItem),
     })),
     doses,
+    // The patient's record as this clinic wrote it down (the route is the owner's only). An undone prescription is not part of it.
+    health: {
+      details: readDetails(p.detailsEnc),
+      visits: visits.filter((v) => v.notesEnc && v.status !== 'cancelled').map((v) => ({ id: v.id, date: v.date, doctor: v.doctor.name, notes: readNotes(v.notesEnc) })),
+    },
   };
 }

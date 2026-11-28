@@ -37,6 +37,7 @@ export type ClinicPatientMinAggregateOutputType = {
   optInMethod: $Enums.OptInMethod | null
   optInAt: Date | null
   optInByUserId: string | null
+  detailsEnc: string | null
   canRead: boolean | null
   quietStart: string | null
   quietEnd: string | null
@@ -67,6 +68,7 @@ export type ClinicPatientMaxAggregateOutputType = {
   optInMethod: $Enums.OptInMethod | null
   optInAt: Date | null
   optInByUserId: string | null
+  detailsEnc: string | null
   canRead: boolean | null
   quietStart: string | null
   quietEnd: string | null
@@ -97,6 +99,7 @@ export type ClinicPatientCountAggregateOutputType = {
   optInMethod: number
   optInAt: number
   optInByUserId: number
+  detailsEnc: number
   canRead: number
   quietStart: number
   quietEnd: number
@@ -129,6 +132,7 @@ export type ClinicPatientMinAggregateInputType = {
   optInMethod?: true
   optInAt?: true
   optInByUserId?: true
+  detailsEnc?: true
   canRead?: true
   quietStart?: true
   quietEnd?: true
@@ -159,6 +163,7 @@ export type ClinicPatientMaxAggregateInputType = {
   optInMethod?: true
   optInAt?: true
   optInByUserId?: true
+  detailsEnc?: true
   canRead?: true
   quietStart?: true
   quietEnd?: true
@@ -189,6 +194,7 @@ export type ClinicPatientCountAggregateInputType = {
   optInMethod?: true
   optInAt?: true
   optInByUserId?: true
+  detailsEnc?: true
   canRead?: true
   quietStart?: true
   quietEnd?: true
@@ -292,6 +298,7 @@ export type ClinicPatientGroupByOutputType = {
   optInMethod: $Enums.OptInMethod | null
   optInAt: Date | null
   optInByUserId: string | null
+  detailsEnc: string | null
   canRead: boolean
   quietStart: string
   quietEnd: string
@@ -343,6 +350,7 @@ export type ClinicPatientWhereInput = {
   optInMethod?: Prisma.EnumOptInMethodNullableFilter<"ClinicPatient"> | $Enums.OptInMethod | null
   optInAt?: Prisma.DateTimeNullableFilter<"ClinicPatient"> | Date | string | null
   optInByUserId?: Prisma.StringNullableFilter<"ClinicPatient"> | string | null
+  detailsEnc?: Prisma.StringNullableFilter<"ClinicPatient"> | string | null
   canRead?: Prisma.BoolFilter<"ClinicPatient"> | boolean
   quietStart?: Prisma.StringFilter<"ClinicPatient"> | string
   quietEnd?: Prisma.StringFilter<"ClinicPatient"> | string
@@ -383,6 +391,7 @@ export type ClinicPatientOrderByWithRelationInput = {
   optInMethod?: Prisma.SortOrderInput | Prisma.SortOrder
   optInAt?: Prisma.SortOrderInput | Prisma.SortOrder
   optInByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  detailsEnc?: Prisma.SortOrderInput | Prisma.SortOrder
   canRead?: Prisma.SortOrder
   quietStart?: Prisma.SortOrder
   quietEnd?: Prisma.SortOrder
@@ -427,6 +436,7 @@ export type ClinicPatientWhereUniqueInput = Prisma.AtLeast<{
   optInMethod?: Prisma.EnumOptInMethodNullableFilter<"ClinicPatient"> | $Enums.OptInMethod | null
   optInAt?: Prisma.DateTimeNullableFilter<"ClinicPatient"> | Date | string | null
   optInByUserId?: Prisma.StringNullableFilter<"ClinicPatient"> | string | null
+  detailsEnc?: Prisma.StringNullableFilter<"ClinicPatient"> | string | null
   canRead?: Prisma.BoolFilter<"ClinicPatient"> | boolean
   quietStart?: Prisma.StringFilter<"ClinicPatient"> | string
   quietEnd?: Prisma.StringFilter<"ClinicPatient"> | string
@@ -467,6 +477,7 @@ export type ClinicPatientOrderByWithAggregationInput = {
   optInMethod?: Prisma.SortOrderInput | Prisma.SortOrder
   optInAt?: Prisma.SortOrderInput | Prisma.SortOrder
   optInByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  detailsEnc?: Prisma.SortOrderInput | Prisma.SortOrder
   canRead?: Prisma.SortOrder
   quietStart?: Prisma.SortOrder
   quietEnd?: Prisma.SortOrder
@@ -503,6 +514,7 @@ export type ClinicPatientScalarWhereWithAggregatesInput = {
   optInMethod?: Prisma.EnumOptInMethodNullableWithAggregatesFilter<"ClinicPatient"> | $Enums.OptInMethod | null
   optInAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ClinicPatient"> | Date | string | null
   optInByUserId?: Prisma.StringNullableWithAggregatesFilter<"ClinicPatient"> | string | null
+  detailsEnc?: Prisma.StringNullableWithAggregatesFilter<"ClinicPatient"> | string | null
   canRead?: Prisma.BoolWithAggregatesFilter<"ClinicPatient"> | boolean
   quietStart?: Prisma.StringWithAggregatesFilter<"ClinicPatient"> | string
   quietEnd?: Prisma.StringWithAggregatesFilter<"ClinicPatient"> | string
@@ -531,6 +543,7 @@ export type ClinicPatientCreateInput = {
   optInMethod?: $Enums.OptInMethod | null
   optInAt?: Date | string | null
   optInByUserId?: string | null
+  detailsEnc?: string | null
   canRead?: boolean
   quietStart?: string
   quietEnd?: string
@@ -570,6 +583,7 @@ export type ClinicPatientUncheckedCreateInput = {
   optInMethod?: $Enums.OptInMethod | null
   optInAt?: Date | string | null
   optInByUserId?: string | null
+  detailsEnc?: string | null
   canRead?: boolean
   quietStart?: string
   quietEnd?: string
@@ -605,6 +619,7 @@ export type ClinicPatientUpdateInput = {
   optInMethod?: Prisma.NullableEnumOptInMethodFieldUpdateOperationsInput | $Enums.OptInMethod | null
   optInAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   optInByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detailsEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quietStart?: Prisma.StringFieldUpdateOperationsInput | string
   quietEnd?: Prisma.StringFieldUpdateOperationsInput | string
@@ -644,6 +659,7 @@ export type ClinicPatientUncheckedUpdateInput = {
   optInMethod?: Prisma.NullableEnumOptInMethodFieldUpdateOperationsInput | $Enums.OptInMethod | null
   optInAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   optInByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detailsEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quietStart?: Prisma.StringFieldUpdateOperationsInput | string
   quietEnd?: Prisma.StringFieldUpdateOperationsInput | string
@@ -681,6 +697,7 @@ export type ClinicPatientCreateManyInput = {
   optInMethod?: $Enums.OptInMethod | null
   optInAt?: Date | string | null
   optInByUserId?: string | null
+  detailsEnc?: string | null
   canRead?: boolean
   quietStart?: string
   quietEnd?: string
@@ -709,6 +726,7 @@ export type ClinicPatientUpdateManyMutationInput = {
   optInMethod?: Prisma.NullableEnumOptInMethodFieldUpdateOperationsInput | $Enums.OptInMethod | null
   optInAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   optInByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detailsEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quietStart?: Prisma.StringFieldUpdateOperationsInput | string
   quietEnd?: Prisma.StringFieldUpdateOperationsInput | string
@@ -738,6 +756,7 @@ export type ClinicPatientUncheckedUpdateManyInput = {
   optInMethod?: Prisma.NullableEnumOptInMethodFieldUpdateOperationsInput | $Enums.OptInMethod | null
   optInAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   optInByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detailsEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quietStart?: Prisma.StringFieldUpdateOperationsInput | string
   quietEnd?: Prisma.StringFieldUpdateOperationsInput | string
@@ -783,6 +802,7 @@ export type ClinicPatientCountOrderByAggregateInput = {
   optInMethod?: Prisma.SortOrder
   optInAt?: Prisma.SortOrder
   optInByUserId?: Prisma.SortOrder
+  detailsEnc?: Prisma.SortOrder
   canRead?: Prisma.SortOrder
   quietStart?: Prisma.SortOrder
   quietEnd?: Prisma.SortOrder
@@ -813,6 +833,7 @@ export type ClinicPatientMaxOrderByAggregateInput = {
   optInMethod?: Prisma.SortOrder
   optInAt?: Prisma.SortOrder
   optInByUserId?: Prisma.SortOrder
+  detailsEnc?: Prisma.SortOrder
   canRead?: Prisma.SortOrder
   quietStart?: Prisma.SortOrder
   quietEnd?: Prisma.SortOrder
@@ -843,6 +864,7 @@ export type ClinicPatientMinOrderByAggregateInput = {
   optInMethod?: Prisma.SortOrder
   optInAt?: Prisma.SortOrder
   optInByUserId?: Prisma.SortOrder
+  detailsEnc?: Prisma.SortOrder
   canRead?: Prisma.SortOrder
   quietStart?: Prisma.SortOrder
   quietEnd?: Prisma.SortOrder
@@ -1125,6 +1147,7 @@ export type ClinicPatientCreateWithoutClinicInput = {
   optInMethod?: $Enums.OptInMethod | null
   optInAt?: Date | string | null
   optInByUserId?: string | null
+  detailsEnc?: string | null
   canRead?: boolean
   quietStart?: string
   quietEnd?: string
@@ -1162,6 +1185,7 @@ export type ClinicPatientUncheckedCreateWithoutClinicInput = {
   optInMethod?: $Enums.OptInMethod | null
   optInAt?: Date | string | null
   optInByUserId?: string | null
+  detailsEnc?: string | null
   canRead?: boolean
   quietStart?: string
   quietEnd?: string
@@ -1228,6 +1252,7 @@ export type ClinicPatientScalarWhereInput = {
   optInMethod?: Prisma.EnumOptInMethodNullableFilter<"ClinicPatient"> | $Enums.OptInMethod | null
   optInAt?: Prisma.DateTimeNullableFilter<"ClinicPatient"> | Date | string | null
   optInByUserId?: Prisma.StringNullableFilter<"ClinicPatient"> | string | null
+  detailsEnc?: Prisma.StringNullableFilter<"ClinicPatient"> | string | null
   canRead?: Prisma.BoolFilter<"ClinicPatient"> | boolean
   quietStart?: Prisma.StringFilter<"ClinicPatient"> | string
   quietEnd?: Prisma.StringFilter<"ClinicPatient"> | string
@@ -1256,6 +1281,7 @@ export type ClinicPatientCreateWithoutPartnerContactInput = {
   optInMethod?: $Enums.OptInMethod | null
   optInAt?: Date | string | null
   optInByUserId?: string | null
+  detailsEnc?: string | null
   canRead?: boolean
   quietStart?: string
   quietEnd?: string
@@ -1294,6 +1320,7 @@ export type ClinicPatientUncheckedCreateWithoutPartnerContactInput = {
   optInMethod?: $Enums.OptInMethod | null
   optInAt?: Date | string | null
   optInByUserId?: string | null
+  detailsEnc?: string | null
   canRead?: boolean
   quietStart?: string
   quietEnd?: string
@@ -1354,6 +1381,7 @@ export type ClinicPatientCreateWithoutProfileInput = {
   optInMethod?: $Enums.OptInMethod | null
   optInAt?: Date | string | null
   optInByUserId?: string | null
+  detailsEnc?: string | null
   canRead?: boolean
   quietStart?: string
   quietEnd?: string
@@ -1391,6 +1419,7 @@ export type ClinicPatientUncheckedCreateWithoutProfileInput = {
   optInMethod?: $Enums.OptInMethod | null
   optInAt?: Date | string | null
   optInByUserId?: string | null
+  detailsEnc?: string | null
   canRead?: boolean
   quietStart?: string
   quietEnd?: string
@@ -1452,6 +1481,7 @@ export type ClinicPatientCreateWithoutConnectCodesInput = {
   optInMethod?: $Enums.OptInMethod | null
   optInAt?: Date | string | null
   optInByUserId?: string | null
+  detailsEnc?: string | null
   canRead?: boolean
   quietStart?: string
   quietEnd?: string
@@ -1490,6 +1520,7 @@ export type ClinicPatientUncheckedCreateWithoutConnectCodesInput = {
   optInMethod?: $Enums.OptInMethod | null
   optInAt?: Date | string | null
   optInByUserId?: string | null
+  detailsEnc?: string | null
   canRead?: boolean
   quietStart?: string
   quietEnd?: string
@@ -1540,6 +1571,7 @@ export type ClinicPatientUpdateWithoutConnectCodesInput = {
   optInMethod?: Prisma.NullableEnumOptInMethodFieldUpdateOperationsInput | $Enums.OptInMethod | null
   optInAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   optInByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detailsEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quietStart?: Prisma.StringFieldUpdateOperationsInput | string
   quietEnd?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1578,6 +1610,7 @@ export type ClinicPatientUncheckedUpdateWithoutConnectCodesInput = {
   optInMethod?: Prisma.NullableEnumOptInMethodFieldUpdateOperationsInput | $Enums.OptInMethod | null
   optInAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   optInByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detailsEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quietStart?: Prisma.StringFieldUpdateOperationsInput | string
   quietEnd?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1612,6 +1645,7 @@ export type ClinicPatientCreateWithoutVisitsInput = {
   optInMethod?: $Enums.OptInMethod | null
   optInAt?: Date | string | null
   optInByUserId?: string | null
+  detailsEnc?: string | null
   canRead?: boolean
   quietStart?: string
   quietEnd?: string
@@ -1650,6 +1684,7 @@ export type ClinicPatientUncheckedCreateWithoutVisitsInput = {
   optInMethod?: $Enums.OptInMethod | null
   optInAt?: Date | string | null
   optInByUserId?: string | null
+  detailsEnc?: string | null
   canRead?: boolean
   quietStart?: string
   quietEnd?: string
@@ -1700,6 +1735,7 @@ export type ClinicPatientUpdateWithoutVisitsInput = {
   optInMethod?: Prisma.NullableEnumOptInMethodFieldUpdateOperationsInput | $Enums.OptInMethod | null
   optInAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   optInByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detailsEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quietStart?: Prisma.StringFieldUpdateOperationsInput | string
   quietEnd?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1738,6 +1774,7 @@ export type ClinicPatientUncheckedUpdateWithoutVisitsInput = {
   optInMethod?: Prisma.NullableEnumOptInMethodFieldUpdateOperationsInput | $Enums.OptInMethod | null
   optInAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   optInByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detailsEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quietStart?: Prisma.StringFieldUpdateOperationsInput | string
   quietEnd?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1772,6 +1809,7 @@ export type ClinicPatientCreateWithoutReminderGroupsInput = {
   optInMethod?: $Enums.OptInMethod | null
   optInAt?: Date | string | null
   optInByUserId?: string | null
+  detailsEnc?: string | null
   canRead?: boolean
   quietStart?: string
   quietEnd?: string
@@ -1810,6 +1848,7 @@ export type ClinicPatientUncheckedCreateWithoutReminderGroupsInput = {
   optInMethod?: $Enums.OptInMethod | null
   optInAt?: Date | string | null
   optInByUserId?: string | null
+  detailsEnc?: string | null
   canRead?: boolean
   quietStart?: string
   quietEnd?: string
@@ -1860,6 +1899,7 @@ export type ClinicPatientUpdateWithoutReminderGroupsInput = {
   optInMethod?: Prisma.NullableEnumOptInMethodFieldUpdateOperationsInput | $Enums.OptInMethod | null
   optInAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   optInByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detailsEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quietStart?: Prisma.StringFieldUpdateOperationsInput | string
   quietEnd?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1898,6 +1938,7 @@ export type ClinicPatientUncheckedUpdateWithoutReminderGroupsInput = {
   optInMethod?: Prisma.NullableEnumOptInMethodFieldUpdateOperationsInput | $Enums.OptInMethod | null
   optInAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   optInByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detailsEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quietStart?: Prisma.StringFieldUpdateOperationsInput | string
   quietEnd?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1932,6 +1973,7 @@ export type ClinicPatientCreateWithoutDoseEventsInput = {
   optInMethod?: $Enums.OptInMethod | null
   optInAt?: Date | string | null
   optInByUserId?: string | null
+  detailsEnc?: string | null
   canRead?: boolean
   quietStart?: string
   quietEnd?: string
@@ -1970,6 +2012,7 @@ export type ClinicPatientUncheckedCreateWithoutDoseEventsInput = {
   optInMethod?: $Enums.OptInMethod | null
   optInAt?: Date | string | null
   optInByUserId?: string | null
+  detailsEnc?: string | null
   canRead?: boolean
   quietStart?: string
   quietEnd?: string
@@ -2020,6 +2063,7 @@ export type ClinicPatientUpdateWithoutDoseEventsInput = {
   optInMethod?: Prisma.NullableEnumOptInMethodFieldUpdateOperationsInput | $Enums.OptInMethod | null
   optInAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   optInByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detailsEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quietStart?: Prisma.StringFieldUpdateOperationsInput | string
   quietEnd?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2058,6 +2102,7 @@ export type ClinicPatientUncheckedUpdateWithoutDoseEventsInput = {
   optInMethod?: Prisma.NullableEnumOptInMethodFieldUpdateOperationsInput | $Enums.OptInMethod | null
   optInAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   optInByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detailsEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quietStart?: Prisma.StringFieldUpdateOperationsInput | string
   quietEnd?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2092,6 +2137,7 @@ export type ClinicPatientCreateWithoutPlanActionsInput = {
   optInMethod?: $Enums.OptInMethod | null
   optInAt?: Date | string | null
   optInByUserId?: string | null
+  detailsEnc?: string | null
   canRead?: boolean
   quietStart?: string
   quietEnd?: string
@@ -2130,6 +2176,7 @@ export type ClinicPatientUncheckedCreateWithoutPlanActionsInput = {
   optInMethod?: $Enums.OptInMethod | null
   optInAt?: Date | string | null
   optInByUserId?: string | null
+  detailsEnc?: string | null
   canRead?: boolean
   quietStart?: string
   quietEnd?: string
@@ -2180,6 +2227,7 @@ export type ClinicPatientUpdateWithoutPlanActionsInput = {
   optInMethod?: Prisma.NullableEnumOptInMethodFieldUpdateOperationsInput | $Enums.OptInMethod | null
   optInAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   optInByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detailsEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quietStart?: Prisma.StringFieldUpdateOperationsInput | string
   quietEnd?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2218,6 +2266,7 @@ export type ClinicPatientUncheckedUpdateWithoutPlanActionsInput = {
   optInMethod?: Prisma.NullableEnumOptInMethodFieldUpdateOperationsInput | $Enums.OptInMethod | null
   optInAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   optInByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detailsEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quietStart?: Prisma.StringFieldUpdateOperationsInput | string
   quietEnd?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2252,6 +2301,7 @@ export type ClinicPatientCreateWithoutFlagsInput = {
   optInMethod?: $Enums.OptInMethod | null
   optInAt?: Date | string | null
   optInByUserId?: string | null
+  detailsEnc?: string | null
   canRead?: boolean
   quietStart?: string
   quietEnd?: string
@@ -2290,6 +2340,7 @@ export type ClinicPatientUncheckedCreateWithoutFlagsInput = {
   optInMethod?: $Enums.OptInMethod | null
   optInAt?: Date | string | null
   optInByUserId?: string | null
+  detailsEnc?: string | null
   canRead?: boolean
   quietStart?: string
   quietEnd?: string
@@ -2340,6 +2391,7 @@ export type ClinicPatientUpdateWithoutFlagsInput = {
   optInMethod?: Prisma.NullableEnumOptInMethodFieldUpdateOperationsInput | $Enums.OptInMethod | null
   optInAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   optInByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detailsEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quietStart?: Prisma.StringFieldUpdateOperationsInput | string
   quietEnd?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2378,6 +2430,7 @@ export type ClinicPatientUncheckedUpdateWithoutFlagsInput = {
   optInMethod?: Prisma.NullableEnumOptInMethodFieldUpdateOperationsInput | $Enums.OptInMethod | null
   optInAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   optInByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detailsEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quietStart?: Prisma.StringFieldUpdateOperationsInput | string
   quietEnd?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2412,6 +2465,7 @@ export type ClinicPatientCreateWithoutMessagesInput = {
   optInMethod?: $Enums.OptInMethod | null
   optInAt?: Date | string | null
   optInByUserId?: string | null
+  detailsEnc?: string | null
   canRead?: boolean
   quietStart?: string
   quietEnd?: string
@@ -2450,6 +2504,7 @@ export type ClinicPatientUncheckedCreateWithoutMessagesInput = {
   optInMethod?: $Enums.OptInMethod | null
   optInAt?: Date | string | null
   optInByUserId?: string | null
+  detailsEnc?: string | null
   canRead?: boolean
   quietStart?: string
   quietEnd?: string
@@ -2500,6 +2555,7 @@ export type ClinicPatientUpdateWithoutMessagesInput = {
   optInMethod?: Prisma.NullableEnumOptInMethodFieldUpdateOperationsInput | $Enums.OptInMethod | null
   optInAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   optInByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detailsEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quietStart?: Prisma.StringFieldUpdateOperationsInput | string
   quietEnd?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2538,6 +2594,7 @@ export type ClinicPatientUncheckedUpdateWithoutMessagesInput = {
   optInMethod?: Prisma.NullableEnumOptInMethodFieldUpdateOperationsInput | $Enums.OptInMethod | null
   optInAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   optInByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detailsEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quietStart?: Prisma.StringFieldUpdateOperationsInput | string
   quietEnd?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2573,6 +2630,7 @@ export type ClinicPatientCreateManyClinicInput = {
   optInMethod?: $Enums.OptInMethod | null
   optInAt?: Date | string | null
   optInByUserId?: string | null
+  detailsEnc?: string | null
   canRead?: boolean
   quietStart?: string
   quietEnd?: string
@@ -2601,6 +2659,7 @@ export type ClinicPatientUpdateWithoutClinicInput = {
   optInMethod?: Prisma.NullableEnumOptInMethodFieldUpdateOperationsInput | $Enums.OptInMethod | null
   optInAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   optInByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detailsEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quietStart?: Prisma.StringFieldUpdateOperationsInput | string
   quietEnd?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2638,6 +2697,7 @@ export type ClinicPatientUncheckedUpdateWithoutClinicInput = {
   optInMethod?: Prisma.NullableEnumOptInMethodFieldUpdateOperationsInput | $Enums.OptInMethod | null
   optInAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   optInByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detailsEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quietStart?: Prisma.StringFieldUpdateOperationsInput | string
   quietEnd?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2674,6 +2734,7 @@ export type ClinicPatientUncheckedUpdateManyWithoutClinicInput = {
   optInMethod?: Prisma.NullableEnumOptInMethodFieldUpdateOperationsInput | $Enums.OptInMethod | null
   optInAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   optInByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detailsEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quietStart?: Prisma.StringFieldUpdateOperationsInput | string
   quietEnd?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2704,6 +2765,7 @@ export type ClinicPatientCreateManyPartnerContactInput = {
   optInMethod?: $Enums.OptInMethod | null
   optInAt?: Date | string | null
   optInByUserId?: string | null
+  detailsEnc?: string | null
   canRead?: boolean
   quietStart?: string
   quietEnd?: string
@@ -2731,6 +2793,7 @@ export type ClinicPatientUpdateWithoutPartnerContactInput = {
   optInMethod?: Prisma.NullableEnumOptInMethodFieldUpdateOperationsInput | $Enums.OptInMethod | null
   optInAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   optInByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detailsEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quietStart?: Prisma.StringFieldUpdateOperationsInput | string
   quietEnd?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2769,6 +2832,7 @@ export type ClinicPatientUncheckedUpdateWithoutPartnerContactInput = {
   optInMethod?: Prisma.NullableEnumOptInMethodFieldUpdateOperationsInput | $Enums.OptInMethod | null
   optInAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   optInByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detailsEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quietStart?: Prisma.StringFieldUpdateOperationsInput | string
   quietEnd?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2805,6 +2869,7 @@ export type ClinicPatientUncheckedUpdateManyWithoutPartnerContactInput = {
   optInMethod?: Prisma.NullableEnumOptInMethodFieldUpdateOperationsInput | $Enums.OptInMethod | null
   optInAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   optInByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detailsEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quietStart?: Prisma.StringFieldUpdateOperationsInput | string
   quietEnd?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2833,6 +2898,7 @@ export type ClinicPatientCreateManyProfileInput = {
   optInMethod?: $Enums.OptInMethod | null
   optInAt?: Date | string | null
   optInByUserId?: string | null
+  detailsEnc?: string | null
   canRead?: boolean
   quietStart?: string
   quietEnd?: string
@@ -2861,6 +2927,7 @@ export type ClinicPatientUpdateWithoutProfileInput = {
   optInMethod?: Prisma.NullableEnumOptInMethodFieldUpdateOperationsInput | $Enums.OptInMethod | null
   optInAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   optInByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detailsEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quietStart?: Prisma.StringFieldUpdateOperationsInput | string
   quietEnd?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2898,6 +2965,7 @@ export type ClinicPatientUncheckedUpdateWithoutProfileInput = {
   optInMethod?: Prisma.NullableEnumOptInMethodFieldUpdateOperationsInput | $Enums.OptInMethod | null
   optInAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   optInByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detailsEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quietStart?: Prisma.StringFieldUpdateOperationsInput | string
   quietEnd?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2934,6 +3002,7 @@ export type ClinicPatientUncheckedUpdateManyWithoutProfileInput = {
   optInMethod?: Prisma.NullableEnumOptInMethodFieldUpdateOperationsInput | $Enums.OptInMethod | null
   optInAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   optInByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detailsEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   quietStart?: Prisma.StringFieldUpdateOperationsInput | string
   quietEnd?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3049,6 +3118,7 @@ export type ClinicPatientSelect<ExtArgs extends runtime.Types.Extensions.Interna
   optInMethod?: boolean
   optInAt?: boolean
   optInByUserId?: boolean
+  detailsEnc?: boolean
   canRead?: boolean
   quietStart?: boolean
   quietEnd?: boolean
@@ -3090,6 +3160,7 @@ export type ClinicPatientSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   optInMethod?: boolean
   optInAt?: boolean
   optInByUserId?: boolean
+  detailsEnc?: boolean
   canRead?: boolean
   quietStart?: boolean
   quietEnd?: boolean
@@ -3123,6 +3194,7 @@ export type ClinicPatientSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   optInMethod?: boolean
   optInAt?: boolean
   optInByUserId?: boolean
+  detailsEnc?: boolean
   canRead?: boolean
   quietStart?: boolean
   quietEnd?: boolean
@@ -3156,6 +3228,7 @@ export type ClinicPatientSelectScalar = {
   optInMethod?: boolean
   optInAt?: boolean
   optInByUserId?: boolean
+  detailsEnc?: boolean
   canRead?: boolean
   quietStart?: boolean
   quietEnd?: boolean
@@ -3173,7 +3246,7 @@ export type ClinicPatientSelectScalar = {
   createdAt?: boolean
 }
 
-export type ClinicPatientOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clinicId" | "profileId" | "timezone" | "messagingConsent" | "consentRequestedAt" | "consentNudgedAt" | "consentFlaggedAt" | "numberLockedAt" | "optInMethod" | "optInAt" | "optInByUserId" | "canRead" | "quietStart" | "quietEnd" | "partnerStatus" | "partnerContactId" | "partnerNameEnc" | "partnerLanguage" | "partnerOptInAt" | "partnerPrevContactId" | "partnerPrevLanguage" | "pausedUntil" | "deceasedAt" | "archivedAt" | "todayOn" | "createdAt", ExtArgs["result"]["clinicPatient"]>
+export type ClinicPatientOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clinicId" | "profileId" | "timezone" | "messagingConsent" | "consentRequestedAt" | "consentNudgedAt" | "consentFlaggedAt" | "numberLockedAt" | "optInMethod" | "optInAt" | "optInByUserId" | "detailsEnc" | "canRead" | "quietStart" | "quietEnd" | "partnerStatus" | "partnerContactId" | "partnerNameEnc" | "partnerLanguage" | "partnerOptInAt" | "partnerPrevContactId" | "partnerPrevLanguage" | "pausedUntil" | "deceasedAt" | "archivedAt" | "todayOn" | "createdAt", ExtArgs["result"]["clinicPatient"]>
 export type ClinicPatientInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   clinic?: boolean | Prisma.ClinicDefaultArgs<ExtArgs>
   profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
@@ -3240,6 +3313,10 @@ export type $ClinicPatientPayload<ExtArgs extends runtime.Types.Extensions.Inter
      * The doctor who ticked "Patient agreed to get WhatsApp messages" (who, when).
      */
     optInByUserId: string | null
+    /**
+     * Encrypted JSON: age, weight, height, health conditions and allergies as the doctor recorded them. Never shown to the front desk, never messaged.
+     */
+    detailsEnc: string | null
     /**
      * "Reads: No" -> the patient gets voice notes with every plan.
      */
@@ -3712,6 +3789,7 @@ export interface ClinicPatientFieldRefs {
   readonly optInMethod: Prisma.FieldRef<"ClinicPatient", 'OptInMethod'>
   readonly optInAt: Prisma.FieldRef<"ClinicPatient", 'DateTime'>
   readonly optInByUserId: Prisma.FieldRef<"ClinicPatient", 'String'>
+  readonly detailsEnc: Prisma.FieldRef<"ClinicPatient", 'String'>
   readonly canRead: Prisma.FieldRef<"ClinicPatient", 'Boolean'>
   readonly quietStart: Prisma.FieldRef<"ClinicPatient", 'String'>
   readonly quietEnd: Prisma.FieldRef<"ClinicPatient", 'String'>

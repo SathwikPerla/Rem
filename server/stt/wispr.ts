@@ -12,7 +12,7 @@ export interface WisprOptions {
 
 /**
  * Wispr Flow, REST with API key auth (https://api-docs.wisprflow.ai/rest_api_transcribe.md): POST {base}/api with
- * `{ audio: <base64 16 kHz wav>, language: [iso codes], context }` and a bearer key. The key stays on the server: it is only ever
+ * `{ audio: <base64 16 kHz wav>, language?: [iso codes], context }` and a bearer key. No `language` = Wispr detects it (one language per clip). The key stays on the server: it is only ever
  * placed in this request's Authorization header, and no error or log line carries it, the audio or the transcript.
  */
 export function wisprProvider(o: WisprOptions): SttProvider {
@@ -26,7 +26,7 @@ export function wisprProvider(o: WisprOptions): SttProvider {
         res = await doFetch(`${base}/api`, {
           method: 'POST',
           headers: { Authorization: `Bearer ${o.apiKey}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ audio: wav.toString('base64'), language: languages, context: { app: { type: 'other' }, dictionary_context: dictionary ?? [] } }),
+          body: JSON.stringify({ audio: wav.toString('base64'), ...(languages?.length ? { language: languages } : {}), context: { app: { type: 'other' }, dictionary_context: dictionary ?? [] } }),
           signal: AbortSignal.timeout(o.timeoutMs ?? 15_000),
         });
       } catch (e) {

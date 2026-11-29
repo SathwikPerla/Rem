@@ -1,7 +1,7 @@
 import { api } from '../api';
 import { io } from '../core';
 import type { ParseOutput } from '../lib/parser';
-import type { Item, Lang, PatientDetails } from '../types';
+import type { Item, Lang, PatientDetails, SessionPhoto } from '../types';
 import type { OrganiseResult, VisitPayload, VisitResult } from '../live';
 
 /** The Live Rx screen's contract with the server. Screens never build a request by hand. */
@@ -89,8 +89,9 @@ async function undo(visitId: string): Promise<'ok' | 'too_late' | 'failed'> {
   return r.ok ? 'ok' : r.status === 409 ? 'too_late' : 'failed';
 }
 
-async function organise(transcript: string, names: string[]): Promise<OrganiseResult> {
-  const r = await api<OrganiseResult>('POST', '/api/summarize', { transcript: transcript.slice(-60000), names });
+async function organise(transcript: string, names: string[], extra: { photos?: SessionPhoto[]; language?: Lang } = {}): Promise<OrganiseResult> {
+  const photos = (extra.photos ?? []).map(({ mime, data }) => ({ mime, data }));
+  const r = await api<OrganiseResult>('POST', '/api/summarize', { transcript: transcript.slice(-60000), names, photos, language: extra.language });
   return r.ok ? r.data : { ok: false, reason: 'failed' };
 }
 

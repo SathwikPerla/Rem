@@ -27,6 +27,10 @@ export interface Strings {
   voiceNote: string;
   greeting: string; // {patient} {doctor}
   planFooter: string; // {taken}
+  /** Headings for the doctor's accepted advice lines sent with the plan. */
+  eatHeader: string;
+  avoidHeader: string;
+  adviceHeader: string;
   after: Record<MealSlot, string>;
   before: Record<MealSlot, string>;
   at: Record<AnySlot, string>;
@@ -70,6 +74,9 @@ export const T: Record<Lang, Strings> = {
     voiceNote: 'Voice message',
     greeting: 'Hello {patient}, {doctor} has sent your medicine plan:',
     planFooter: 'I will remind you at each time. After taking your medicine, please tap "{taken}".',
+    eatHeader: 'Foods to have:',
+    avoidHeader: 'Avoid:',
+    adviceHeader: "Doctor's advice:",
     after: { morning: 'after breakfast', afternoon: 'after lunch', night: 'after dinner' },
     before: { morning: 'before breakfast', afternoon: 'before lunch', night: 'before dinner' },
     at: { morning: 'in the morning', afternoon: 'in the afternoon', evening: 'in the evening', night: 'at night', bedtime: 'at bedtime' },
@@ -103,6 +110,9 @@ export const T: Record<Lang, Strings> = {
     voiceNote: 'वॉइस संदेश',
     greeting: 'नमस्ते {patient} जी, {doctor} ने आपकी दवाइयों की यह योजना भेजी है:',
     planFooter: 'हर दवा के समय मैं आपको याद दिलाऊँगा। दवा लेने के बाद "{taken}" दबाएँ।',
+    eatHeader: 'ये खाएँ:',
+    avoidHeader: 'इनसे बचें:',
+    adviceHeader: "डॉक्टर की सलाह:",
     after: { morning: 'नाश्ते के बाद', afternoon: 'दोपहर के खाने के बाद', night: 'रात के खाने के बाद' },
     before: { morning: 'नाश्ते से पहले', afternoon: 'दोपहर के खाने से पहले', night: 'रात के खाने से पहले' },
     at: { morning: 'सुबह', afternoon: 'दोपहर में', evening: 'शाम को', night: 'रात को', bedtime: 'सोने से पहले' },
@@ -136,6 +146,9 @@ export const T: Record<Lang, Strings> = {
     voiceNote: 'వాయిస్ సందేశం',
     greeting: 'నమస్కారం {patient} గారు, {doctor} గారు మీ కోసం ఈ మందుల వివరాలు పంపారు:',
     planFooter: 'ప్రతి సమయానికి నేను గుర్తు చేస్తాను. మందు వేసుకున్న తర్వాత "{taken}" నొక్కండి.',
+    eatHeader: 'ఇవి తినండి:',
+    avoidHeader: 'వీటిని మానుకోండి:',
+    adviceHeader: "డాక్టర్ గారి సలహా:",
     after: { morning: 'ఉదయం టిఫిన్ తర్వాత', afternoon: 'మధ్యాహ్న భోజనం తర్వాత', night: 'రాత్రి భోజనం తర్వాత' },
     before: { morning: 'ఉదయం టిఫిన్ ముందు', afternoon: 'మధ్యాహ్న భోజనానికి ముందు', night: 'రాత్రి భోజనానికి ముందు' },
     at: { morning: 'ఉదయం', afternoon: 'మధ్యాహ్నం', evening: 'సాయంత్రం', night: 'రాత్రి', bedtime: 'పడుకునే ముందు' },
@@ -169,6 +182,9 @@ export const T: Record<Lang, Strings> = {
     voiceNote: 'குரல் செய்தி',
     greeting: 'வணக்கம் {patient}, {doctor} உங்களுக்கான மருந்துத் திட்டத்தை அனுப்பியுள்ளார்:',
     planFooter: 'ஒவ்வொரு நேரத்திலும் நான் நினைவூட்டுவேன். மருந்து எடுத்த பிறகு "{taken}" அழுத்தவும்.',
+    eatHeader: 'சாப்பிட வேண்டியவை:',
+    avoidHeader: 'தவிர்க்க வேண்டியவை:',
+    adviceHeader: "மருத்துவரின் அறிவுரை:",
     after: { morning: 'காலை உணவுக்குப் பிறகு', afternoon: 'மதிய உணவுக்குப் பிறகு', night: 'இரவு உணவுக்குப் பிறகு' },
     before: { morning: 'காலை உணவுக்கு முன்', afternoon: 'மதிய உணவுக்கு முன்', night: 'இரவு உணவுக்கு முன்' },
     at: { morning: 'காலையில்', afternoon: 'மதியம்', evening: 'மாலையில்', night: 'இரவில்', bedtime: 'படுக்கும் முன்' },
@@ -202,6 +218,9 @@ export const T: Record<Lang, Strings> = {
     voiceNote: 'ಧ್ವನಿ ಸಂದೇಶ',
     greeting: 'ನಮಸ್ಕಾರ {patient} ಅವರೇ, {doctor} ಅವರು ನಿಮ್ಮ ಔಷಧಿಗಳ ಯೋಜನೆಯನ್ನು ಕಳುಹಿಸಿದ್ದಾರೆ:',
     planFooter: 'ಪ್ರತಿ ಸಮಯಕ್ಕೆ ನಾನು ನೆನಪಿಸುತ್ತೇನೆ. ಮಾತ್ರೆ ತೆಗೆದುಕೊಂಡ ನಂತರ "{taken}" ಒತ್ತಿ.',
+    eatHeader: 'ಇವುಗಳನ್ನು ತಿನ್ನಿ:',
+    avoidHeader: 'ಇವುಗಳನ್ನು ತಪ್ಪಿಸಿ:',
+    adviceHeader: "ವೈದ್ಯರ ಸಲಹೆ:",
     after: { morning: 'ಬೆಳಗಿನ ತಿಂಡಿಯ ನಂತರ', afternoon: 'ಮಧ್ಯಾಹ್ನದ ಊಟದ ನಂತರ', night: 'ರಾತ್ರಿ ಊಟದ ನಂತರ' },
     before: { morning: 'ಬೆಳಗಿನ ತಿಂಡಿಗೆ ಮುಂಚೆ', afternoon: 'ಮಧ್ಯಾಹ್ನದ ಊಟಕ್ಕೆ ಮುಂಚೆ', night: 'ರಾತ್ರಿ ಊಟಕ್ಕೆ ಮುಂಚೆ' },
     at: { morning: 'ಬೆಳಿಗ್ಗೆ', afternoon: 'ಮಧ್ಯಾಹ್ನ', evening: 'ಸಂಜೆ', night: 'ರಾತ್ರಿ', bedtime: 'ಮಲಗುವ ಮೊದಲು' },

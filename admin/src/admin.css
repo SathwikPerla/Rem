@@ -1,6 +1,7 @@
 @import "tailwindcss";
+@import "../../src/dark.css";
 
-/* Same tokens as the doctor app (PRODUCT_PLAN 10), copied so the two apps share a look but no code. Light only. */
+/* Same tokens as the doctor app (PRODUCT_PLAN 10), copied so the two apps share a look but no code. Dark theme: src/dark.css (shared). */
 @theme {
   --color-bg: #f1f5f9;
   --color-surface: #ffffff;

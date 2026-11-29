@@ -128,7 +128,7 @@ export async function loadMessages(patientId: string) {
   if (r.ok) set({ messages: r.data.messages, messagePatientId: patientId });
 }
 
-export type OrganiseResult = { ok: true; notes: ConsultNote[]; medicineQuotes: string[] } | { ok: false; reason: 'not_configured' | 'key_rejected' | 'failed' };
+export type OrganiseResult = { ok: true; notes: ConsultNote[]; medicineQuotes: string[]; photoMedicines?: string[] } | { ok: false; reason: 'not_configured' | 'key_rejected' | 'failed' };
 
 export interface VisitPayload {
   patient: { name: string; phone: string; language: Lang; companion?: { name: string; phone: string; language?: Lang } };

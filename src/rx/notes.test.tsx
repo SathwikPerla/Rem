@@ -38,4 +38,11 @@ describe('when notes are sent on their own', () => {
     await wait();
     expect(send).toHaveBeenCalledTimes(1);
   });
+  it('while the mic stays on, after each transcription once the talk pauses', async () => {
+    render(<NotesPanel />);
+    act(() => setUi({ listening: true }));
+    act(() => patchSession({ transcript: long }));
+    await act(() => vi.advanceTimersByTimeAsync(7000));
+    expect(send).toHaveBeenCalledTimes(1);
+  });
 });

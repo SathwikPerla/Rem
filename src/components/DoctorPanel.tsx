@@ -4,16 +4,15 @@ import { LANG_NAME } from '../lib/i18n';
 import { itemStatus } from '../lib/item';
 import { hasNonEnglish, toEnglish } from '../lib/normalize';
 import { recognitionSupported } from '../lib/speech';
-import { setDoctorMicLang, toggleDoctorMic } from '../mic';
+import { toggleDoctorMic } from '../mic';
 import { partnerLang } from '../core';
-import { store, useStore } from '../state';
+import { useStore } from '../state';
 import Alerts from './Alerts';
 import { Dashboard, LoginCard } from './Live';
 import { useLive } from '../live';
 import Dictionary from './Dictionary';
 import History from './History';
 import ItemCard from './ItemCard';
-import { SPEECH_PROFILES } from './Onboarding';
 import { Button, MicIcon } from './ui';
 
 type Tab = 'rx' | 'alerts' | 'history' | 'dictionary' | 'dashboard';
@@ -48,19 +47,7 @@ export default function DoctorPanel() {
           <div className="font-semibold">{doctor.name}</div>
           <div className="text-xs text-slate-500">{doctor.clinic}</div>
         </div>
-        <label className="text-xs text-slate-600">
-          Speech profile{' '}
-          <select
-            className="ml-1 rounded-md border border-slate-300 px-2 py-1 text-xs"
-            value={doctor.languageProfile}
-            onChange={(e) => {
-              store.set((s) => ({ doctor: { ...s.doctor, languageProfile: e.target.value } }));
-              setDoctorMicLang(e.target.value);
-            }}
-          >
-            {SPEECH_PROFILES.map((p) => <option key={p.code} value={p.code}>{p.label}</option>)}
-          </select>
-        </label>
+        <span className="text-xs text-slate-500">Speech language: detected automatically</span>
       </div>
       <nav className="flex gap-1 border-b border-slate-100 px-3 pt-2" role="tablist">
         {tabs.map((t) => (

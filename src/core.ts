@@ -2,7 +2,7 @@ import type { OrganiseResult, VisitPayload, VisitResult } from './live';
 import type { ParseOutput } from './lib/parser';
 import { uid } from './lib/item';
 import { store } from './state';
-import type { DoctorFlag, Lang, Message, Patient, Session } from './types';
+import type { DoctorFlag, Lang, Message, Patient, Session, SessionPhoto } from './types';
 
 /** Output hooks. The UI plugs in real speech synthesis; tests leave the default. */
 export const io = {
@@ -13,8 +13,8 @@ export const io = {
   speak: async (_text: string, _lang: Lang): Promise<boolean> => true,
   /** Stop the app talking (the doctor started a new input). */
   interrupt: () => {},
-  /** Live mode: sorts the transcript into notes on the server (Gemini). The result is only ever a proposal. */
-  organise: null as null | ((transcript: string, names: string[]) => Promise<OrganiseResult>),
+  /** Live mode: sorts the transcript and any prescription photos into notes on the server (Gemini). The result is only ever a proposal. */
+  organise: null as null | ((transcript: string, names: string[], extra?: { photos?: SessionPhoto[]; language?: Lang }) => Promise<OrganiseResult>),
   /** Listening mode (Live Rx voice): the mic hears the whole consultation, so speech only writes things down; it never commands or answers. */
   ambient: false,
   /** The read-back sheet is open: what is heard is still written down, but the cards under review do not change. */

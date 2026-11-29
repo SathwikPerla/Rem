@@ -8,7 +8,7 @@ import { WISPR_DEFAULT_URL, wisprProvider } from './wispr';
 
 const KEY = 'fl-test-secret-key';
 const reply = (status: number, body: unknown = {}) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
-const input = { wav: silentWav(0.2), languages: ['en'] };
+const input = { wav: silentWav(0.2) };
 
 describe('the Wispr Flow adapter (mocked fetch: nothing here reaches the network)', () => {
   it('posts the base64 WAV with the bearer key to the official URL and returns the trimmed text', async () => {
@@ -20,8 +20,14 @@ describe('the Wispr Flow adapter (mocked fetch: nothing here reaches the network
     expect((init.headers as Record<string, string>).Authorization).toBe(`Bearer ${KEY}`);
     const body = JSON.parse(init.body as string);
     expect(body.audio).toBe(input.wav.toString('base64'));
-    expect(body.language).toEqual(['en']);
+    expect('language' in body).toBe(false); // no language sent: Wispr detects it
     expect(body.context.dictionary_context).toEqual(['Metformin']);
+  });
+
+  it('sends a language list only when one is given', async () => {
+    const f = vi.fn(async () => reply(200, { text: 'x' }));
+    await wisprProvider({ apiKey: KEY, fetchImpl: f as unknown as typeof fetch }).transcribe({ ...input, languages: ['hi', 'en'] });
+    expect(JSON.parse((f.mock.calls[0] as unknown as [string, RequestInit])[1].body as string).language).toEqual(['hi', 'en']);
   });
 
   it('uses WISPR_API_URL when given, without a double slash', async () => {

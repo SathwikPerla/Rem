@@ -1,4 +1,5 @@
-import { T, bareDoctorName, fill, planLine } from '@rem/core';
+import { T, adviceLines, bareDoctorName, fill, planLine } from '@rem/core';
+import { readNotes } from './healthDetails';
 import { clinicLabel } from './bot/sender';
 import { ttsConfigured } from './tts';
 import { db } from './db';
@@ -46,7 +47,10 @@ export async function sendConsentRequest(p: PatientRec, d: User, kind: 'first' |
   await db.clinicPatient.update({ where: { id: p.id }, data: kind === 'first' ? { consentRequestedAt: new Date(), consentNudgedAt: null, consentFlaggedAt: null } : { consentNudgedAt: new Date() } });
 }
 
-/** The full plan as messages in the patient's language: numbered lines (never cut), then a voice note when text-to-speech is set up. */
+/**
+ * The full plan as messages in the patient's language: numbered lines (never cut), the doctor's accepted "avoid" and "what to do" lines,
+ * then a voice note when text-to-speech is set up.
+ */
 export async function sendPlanMessages(p: PatientRec, visit: Visit, d: User, keyPrefix = `plan:${visit.id}`) {
   const lang = patientLanguage(p);
   const s = T[lang];
@@ -54,7 +58,7 @@ export async function sendPlanMessages(p: PatientRec, visit: Visit, d: User, key
   const order = { medicine: 0, routine: 1, followup: 2 } as const;
   const sorted = [...items].sort((a, b) => order[a.type] - order[b.type]);
   const greeting = fill(s.greeting, { patient: patientName(p), doctor: d.name });
-  const lines = sorted.map((it, i) => `${i + 1}. ${planLine(it, lang)}`);
+  const lines = [...sorted.map((it, i) => `${i + 1}. ${planLine(it, lang)}`), ...adviceLines(readNotes(visit.notesEnc), lang)];
   const footer = fill(s.planFooter, { taken: s.taken });
   const chunks = planChunks(greeting, lines, footer);
   for (const [i, text] of chunks.entries()) await sendTo(p, 'patient', { class: 'plan', text, idempotencyKey: `${keyPrefix}:${i}` });

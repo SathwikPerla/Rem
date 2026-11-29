@@ -1,4 +1,4 @@
-/* Wispr Flow dictation, client side: record an utterance with MediaRecorder, cut it on a pause, send it to POST /api/transcribe (the server holds the key). */
+/* Server dictation (Wispr Flow or Sarvam AI), client side: record an utterance with MediaRecorder, cut it on a pause, send it to POST /api/transcribe (the server holds the key). The 'wispr' path name means "the server's provider". */
 import { api } from '../api';
 import { rmsDb } from '../rx/audio';
 import { claimActive, releaseActive, recognitionSupported, type ListenerOpts } from './speech';
@@ -6,10 +6,12 @@ import { claimActive, releaseActive, recognitionSupported, type ListenerOpts } f
 export type SpeechProvider = 'browser' | 'wispr';
 export type SpeechPath = 'wispr' | 'browser' | 'type';
 
-/** Which provider the server says is on, and whether Wispr already failed this session (then the browser engine is used, or typing). */
-export const speechCfg = { provider: 'browser' as SpeechProvider, wisprFailed: false };
+/** Which provider the server says is on, and whether it already failed this session (then the browser engine is used, or typing). */
+export const speechCfg = { provider: 'browser' as SpeechProvider, wisprFailed: false, label: 'Wispr Flow' };
 export const setSpeechProvider = (p: unknown) => {
-  speechCfg.provider = p === 'wispr' ? 'wispr' : 'browser';
+  // Wispr and Sarvam both run on the server through the same recorder path; only the name shown to the doctor differs.
+  speechCfg.provider = p === 'wispr' || p === 'sarvam' ? 'wispr' : 'browser';
+  speechCfg.label = p === 'sarvam' ? 'Sarvam AI' : 'Wispr Flow';
   speechCfg.wisprFailed = false;
 };
 

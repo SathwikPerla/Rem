@@ -6,10 +6,12 @@ import { io } from '../core';
 import { confirmBlockers, confirmButton } from '../engine';
 import { speak } from '../lib/speech';
 import { fill, LANG_NAME, planLine, T } from '../lib/i18n';
+import { adviceLines, PATIENT_GROUPS } from '../lib/consult';
 import { itemSentence } from '../lib/item';
 import type { Item, Lang } from '../types';
 import { useStore } from '../state';
 import { previewReplaces, rxContext, type ReplaceLine } from './server';
+import { Reminders } from './NotesPanel';
 
 export interface Recipient { name: string; phone: string; language: Lang; partner?: { name: string; phone?: string; language: Lang } | null }
 
@@ -35,6 +37,10 @@ export default function ConfirmSheet({ items, recipient, doctorName, optedIn, co
   const end = useRef<HTMLDivElement>(null);
   const needsTick = !optedIn && !consentGiven;
   const unaccepted = useStore((s) => s.session.notes?.filter((n) => n.state === 'new').length ?? 0);
+  const notes = useStore((s) => s.session.notes);
+  // The doctor's accepted "avoid" and "what to do" lines: sent after the medicines, exactly as listed here.
+  const advice = useMemo(() => (notes ?? []).filter((n) => n.state === 'accepted' && PATIENT_GROUPS.includes(n.group)), [notes]);
+  const issue = useMemo(() => (notes ?? []).filter((n) => n.state === 'accepted' && (n.group === 'problem' || n.group === 'complaints')), [notes]);
 
   useEffect(() => {
     let live = true;
@@ -62,12 +68,16 @@ export default function ConfirmSheet({ items, recipient, doctorName, optedIn, co
   // Listening mode never speaks the read-back, so only scrolling to the end counts as having seen it.
   const seen = atEnd || (readbackDone && !io.ambient);
   const blockers = confirmBlockers();
-  const ready = blockers.length === 0 && seen && (!needsTick || tick) && replaces !== undefined && !busy;
-  const why = blockers[0] ?? (!seen ? 'Scroll to the end of the list to unlock Confirm.' : needsTick && !tick ? 'Tick that the patient agreed to get WhatsApp messages.' : replaces === undefined ? 'Checking what this plan replaces…' : null);
+  // Every line filled in from the conversation or the photo is decided by the doctor before anything is set: none slips through unchecked.
+  const ready = blockers.length === 0 && unaccepted === 0 && seen && (!needsTick || tick) && replaces !== undefined && !busy;
+  const why = blockers[0] ?? (unaccepted ? `Accept or ignore the ${unaccepted} filled-in line${unaccepted === 1 ? '' : 's'} on the prescription first. Tap Change.` : !seen ? 'Scroll to the end of the list to unlock Confirm.' : needsTick && !tick ? 'Tick that the patient agreed to get WhatsApp messages.' : replaces === undefined ? 'Checking what this plan replaces…' : null);
 
   const lang = recipient.language;
   const s = T[lang];
-  const previewLines = useMemo(() => [...items].sort((a, b) => ({ medicine: 0, routine: 1, followup: 2 })[a.type] - ({ medicine: 0, routine: 1, followup: 2 })[b.type]).map((it, i) => `${i + 1}. ${planLine(it, lang)}`), [items, lang]);
+  const previewLines = useMemo(() => [
+    ...[...items].sort((a, b) => ({ medicine: 0, routine: 1, followup: 2 })[a.type] - ({ medicine: 0, routine: 1, followup: 2 })[b.type]).map((it, i) => `${i + 1}. ${planLine(it, lang)}`),
+    ...adviceLines(advice, lang),
+  ], [items, lang, advice]);
 
   return (
     <Sheet
@@ -83,7 +93,7 @@ export default function ConfirmSheet({ items, recipient, doctorName, optedIn, co
       )}
     >
       <p className="mb-3 text-base font-medium text-ink">Rem only records what you said. Check every card.</p>
-      {unaccepted > 0 && <p role="status" className="mb-3 text-sm text-amber-900">{unaccepted} consultation note{unaccepted === 1 ? ' is' : 's are'} not accepted and will not be saved. Tap Change to review.</p>}
+      {unaccepted > 0 && <div className="mb-3"><Banner tone="warn" icon="alert" role="status">{unaccepted} line{unaccepted === 1 ? '' : 's'} filled in from the conversation or photo {unaccepted === 1 ? 'is' : 'are'} not checked yet. Accept or ignore {unaccepted === 1 ? 'it' : 'each'} before sending. <button type="button" className="font-medium underline" onClick={onChange}>Change</button></Banner></div>}
       <section aria-label="Recipient" className="rounded-lg border border-line bg-surface-muted p-3">
         <p className="text-xs font-semibold uppercase tracking-wide text-subtle">To</p>
         <p className="text-lg font-semibold text-ink">{recipient.name}</p>
@@ -101,6 +111,12 @@ export default function ConfirmSheet({ items, recipient, doctorName, optedIn, co
         </ul>
       )}
 
+      <section aria-label="Prescribed by" className="mt-3 rounded-lg border border-line p-3">
+        <p className="text-xs font-semibold uppercase tracking-wide text-subtle">Prescribed by</p>
+        <p className="text-base font-medium text-ink">{doctorName}</p>
+        {!!issue.length && <><p className="mt-2 text-xs font-semibold uppercase tracking-wide text-subtle">Issue</p><p className="text-base text-ink">{issue.map((n) => n.text).join('; ')}</p></>}
+      </section>
+
       <ol className="mt-3 space-y-3" aria-label="Prescription">
         {items.map((it, i) => (
           <li key={it.id} className="rounded-lg border border-line p-3">
@@ -110,6 +126,23 @@ export default function ConfirmSheet({ items, recipient, doctorName, optedIn, co
           </li>
         ))}
       </ol>
+      {!!advice.length && (
+        <section aria-label="Advice sent to the patient" className="mt-3 rounded-lg border border-emerald-200 p-3">
+          <p className="text-xs font-semibold uppercase tracking-wide text-primary">Also sent to the patient</p>
+          <ul className="mt-1 space-y-1 text-base text-ink">
+            {advice.map((n) => (
+              <li key={n.id}>
+                <span className="font-medium">{n.group === 'avoid' ? 'Avoid' : n.group === 'eat' ? 'Eat' : 'Do'}:</span> {n.text}
+                {lang !== 'en' && <span className="block text-sm text-muted">{LANG_NAME[lang]}: {n.patientText ?? 'no translation, sent as written'}</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <section aria-label="Reminders that will be set" className="mt-3 rounded-lg border border-line p-3">
+        <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-subtle">Reminders that will be set when you confirm</p>
+        <Reminders items={items} lang={lang} />
+      </section>
       <div ref={end} className="h-px" aria-hidden />
 
       {needsTick && (
@@ -126,7 +159,7 @@ export default function ConfirmSheet({ items, recipient, doctorName, optedIn, co
         <Button variant="ghost" onClick={onChange}>Change</Button>
       </div>
       {preview && (
-        <div aria-label="Preview of the patient's WhatsApp" className="mt-3 rounded-lg bg-[#efeae2] p-3">
+        <div aria-label="Preview of the patient's WhatsApp" className="keep-light mt-3 rounded-lg bg-[#efeae2] p-3">
           <p className="mb-1 text-xs font-semibold text-slate-700">Preview only. Nothing has been sent.</p>
           <div className="whitespace-pre-wrap rounded-lg bg-[#d9fdd3] p-3 text-base text-slate-900">
             {[fill(s.greeting, { patient: recipient.name, doctor: doctorName }), ...previewLines, '', fill(s.planFooter, { taken: s.taken })].join('\n')}

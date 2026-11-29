@@ -35,8 +35,10 @@ export function createApp(options: AppOptions = {}) {
   const smallJson = express.json({ limit: '100kb' });
   const audioJson = express.json({ limit: '3mb' });
   // Audio clips and whole-consultation transcripts (up to 60,000 characters, 3 bytes each in Indian scripts) need more room.
-  const BIG = new Set(['/api/transcribe', '/api/dev/inbound', '/api/summarize', '/api/visits']);
-  app.use((req, res, next) => (BIG.has(req.path) ? audioJson : smallJson)(req, res, next));
+  // Notes can carry up to 4 prescription photos (resized in the browser; a PDF is sent as it is).
+  const photoJson = express.json({ limit: '16mb' });
+  const BIG = new Set(['/api/transcribe', '/api/dev/inbound', '/api/visits']);
+  app.use((req, res, next) => (req.path === '/api/summarize' ? photoJson : BIG.has(req.path) ? audioJson : smallJson)(req, res, next));
   // Named so the authorization-matrix test can tell these apart from a handler someone mounts with use(path, fn).
   app.use('/api', function apiGate(req, res, next) {
     const origin = req.headers.origin;

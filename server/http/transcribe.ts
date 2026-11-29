@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { log } from '../log';
-import { SttError, activeProvider, inspectWav, languageHint, MAX_UTTERANCE_SECONDS } from '../stt';
+import { SttError, activeProvider, inspectWav, MAX_UTTERANCE_SECONDS } from '../stt';
 import { guard } from './guard';
 
 export const transcribeRouter = Router();
@@ -40,7 +40,8 @@ transcribeRouter.post('/transcribe', guard('speech.transcribe'), async (req, res
   if (limited(ctx.user.id)) return void res.status(429).json({ error: 'rate_limited' });
   try {
     const dictionary = ((ctx.user.personalDictionary as { correct?: string }[] | null) ?? []).map((e) => e.correct).filter((w): w is string => !!w).slice(0, 50);
-    const text = await provider.transcribe({ wav, languages: languageHint(ctx.user.languageProfile), dictionary });
+    // No language is sent: the doctor never picks one, and Wispr detects it per clip (owner's decision 2026-11-29).
+    const text = await provider.transcribe({ wav, dictionary });
     res.json({ text });
   } catch (e) {
     const code = e instanceof SttError ? e.code : 'unavailable';

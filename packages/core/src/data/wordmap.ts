@@ -17,13 +17,13 @@ export const WORD_MAP: [string[], string][] = [
   [['காலையில்', 'ಬೆಳಗ್ಗೆ', 'పొద్దున్నే'], 'morning'],
   [['raat ko', 'रात को', 'రాత్రికి', 'இரவில்'], 'night'],
   // frequency
-  [['din mein do baar', 'din me do baar', 'din mein 2 baar', 'दिन में दो बार', 'రోజుకు రెండు సార్లు', 'roju ki rendu sarlu', 'ஒரு நாளைக்கு இரண்டு முறை', 'naalukku rendu murai', 'ದಿನಕ್ಕೆ ಎರಡು ಬಾರಿ', 'dinakke eradu baari'], 'twice a day'],
-  [['din mein teen baar', 'din me teen baar', 'दिन में तीन बार', 'రోజుకు మూడు సార్లు', 'roju ki moodu sarlu', 'ஒரு நாளைக்கு மூன்று முறை', 'naalukku moonru murai', 'ದಿನಕ್ಕೆ ಮೂರು ಬಾರಿ', 'dinakke mooru baari'], 'thrice a day'],
-  [['din mein ek baar', 'din me ek baar', 'दिन में एक बार', 'రోజుకు ఒకసారి', 'roju ki okasari', 'ஒரு நாளைக்கு ஒரு முறை', 'ದಿನಕ್ಕೆ ಒಂದು ಬಾರಿ', 'dinakke ondu baari'], 'once a day'],
+  [['din mein do baar', 'din me do baar', 'din mein 2 baar', 'दिन में दो बार', 'రోజుకు రెండు సార్లు', 'roju ki rendu sarlu', 'rojuku rendu saarlu', 'rojuku rendu sarlu', 'roju ki rendu saarlu', 'ஒரு நாளைக்கு இரண்டு முறை', 'naalukku rendu murai', 'ದಿನಕ್ಕೆ ಎರಡು ಬಾರಿ', 'dinakke eradu baari'], 'twice a day'],
+  [['din mein teen baar', 'din me teen baar', 'दिन में तीन बार', 'రోజుకు మూడు సార్లు', 'roju ki moodu sarlu', 'rojuku moodu saarlu', 'rojuku moodu sarlu', 'roju ki moodu saarlu', 'ஒரு நாளைக்கு மூன்று முறை', 'naalukku moonru murai', 'ದಿನಕ್ಕೆ ಮೂರು ಬಾರಿ', 'dinakke mooru baari'], 'thrice a day'],
+  [['din mein ek baar', 'din me ek baar', 'दिन में एक बार', 'రోజుకు ఒకసారి', 'roju ki okasari', 'rojuku okasari', 'rojuki okasari', 'ஒரு நாளைக்கு ஒரு முறை', 'ದಿನಕ್ಕೆ ಒಂದು ಬಾರಿ', 'dinakke ondu baari'], 'once a day'],
   [['roz', 'rozana', 'roj', 'रोज़', 'रोज', 'रोजाना', 'ప్రతి రోజు', 'prati roju', 'தினமும்', 'dhinamum', 'thinamum', 'ಪ್ರತಿದಿನ', 'pratidina'], 'daily'],
   // food
-  [['khaane ke baad', 'khane ke baad', 'khana khane ke baad', 'खाने के बाद', 'భోజనం తర్వాత', 'bhojanam tarvata', 'tinna tarvata', 'తిన్న తర్వాత', 'சாப்பிட்ட பிறகு', 'saapitta piragu', 'sapta apram', 'ಊಟದ ನಂತರ', 'oota nantara', 'ootada nantara'], 'after food'],
-  [['khaane se pehle', 'khane se pehle', 'खाने से पहले', 'భోజనానికి ముందు', 'bhojananiki mundu', 'tine mundu', 'తినే ముందు', 'சாப்பிடுவதற்கு முன்', 'saapiduvatharku mun', 'ಊಟದ ಮೊದಲು', 'oota modalu', 'ootada modalu'], 'before food'],
+  [['khaane ke baad', 'khane ke baad', 'khana khane ke baad', 'खाने के बाद', 'భోజనం తర్వాత', 'bhojanam tarvata', 'bhojanam tharvatha', 'bhojanam tarvatha', 'bhojanam tharvata', 'tinna tarvata', 'తిన్న తర్వాత', 'சாப்பிட்ட பிறகு', 'saapitta piragu', 'sapta apram', 'ಊಟದ ನಂತರ', 'oota nantara', 'ootada nantara'], 'after food'],
+  [['khaane se pehle', 'khane se pehle', 'खाने से पहले', 'భోజనానికి ముందు', 'bhojananiki mundu', 'bhojanam mundu', 'bhojananiki mundhu', 'tine mundu', 'తినే ముందు', 'சாப்பிடுவதற்கு முன்', 'saapiduvatharku mun', 'ಊಟದ ಮೊದಲು', 'oota modalu', 'ootada modalu'], 'before food'],
   [['khaali pet', 'khali pet', 'खाली पेट', 'ఖాళీ కడుపుతో', 'khali kadupu', 'வெறும் வயிற்றில்', 'verum vayitril', 'ಖಾಲಿ ಹೊಟ್ಟೆ', 'khali hotte'], 'empty stomach'],
   // time of day
   [['sone se pehle', 'सोने से पहले', 'పడుకునే ముందు', 'padukune mundu', 'படுக்கும் முன்', 'padukkum mun', 'ಮಲಗುವ ಮೊದಲು', 'malaguva modalu'], 'bedtime'],

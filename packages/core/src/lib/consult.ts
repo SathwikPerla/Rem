@@ -2,18 +2,24 @@
  * Consultation notes: a language model sorts what was said into groups. Its answer is untrusted. Rule 1 is enforced here, in code: a note
  * survives only if its quote is really in the transcript and its wording uses nothing but the words of that quote.
  */
-import type { ConsultNote, NoteGroup } from '../types';
+import type { ConsultNote, Lang, NoteGroup } from '../types';
+import { T } from './i18n';
 import { normalize } from './normalize';
 
-export const NOTE_GROUPS: NoteGroup[] = ['complaints', 'currentMedicines', 'history', 'allergies', 'vitals', 'tests', 'lifestyle', 'followUp'];
+export const NOTE_GROUPS: NoteGroup[] = ['problem', 'complaints', 'currentMedicines', 'history', 'allergies', 'vitals', 'tests', 'eat', 'avoid', 'advice', 'lifestyle', 'followUp'];
 export const NOTE_LABEL: Record<NoteGroup, string> = {
-  complaints: 'Complaints', currentMedicines: 'Medicines the patient already takes', history: 'Past health', allergies: 'Allergies', vitals: 'Readings said aloud', tests: 'Tests and reports', lifestyle: 'Habits', followUp: 'Follow-up',
+  problem: 'Problem, as the doctor named it', complaints: 'Complaints', currentMedicines: 'Medicines the patient already takes', history: 'Past health', allergies: 'Allergies', vitals: 'Readings', tests: 'Tests and reports',
+  eat: 'Foods to eat', avoid: 'Foods and things to avoid', advice: 'What to do and when', lifestyle: 'Habits', followUp: 'Follow-up',
 };
+/** Accepted lines in these groups go to the patient with the plan, in the patient's language. Every other group stays in the record. */
+export const PATIENT_GROUPS: NoteGroup[] = ['eat', 'avoid', 'advice'];
 
 export interface GroundedConsult {
   notes: ConsultNote[];
   /** Quotes where a medicine came up. The app's own parser reads them; the model never supplies a dose or a name for a card. */
   medicineQuotes: string[];
+  /** Medicine lines as read from the prescription photo ("Tab Paracetamol 650 1-1-1 after food x 5 days"): offered, never added by themselves. */
+  photoMedicines: string[];
 }
 
 const tokens = (s: string) => s.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
@@ -99,7 +105,36 @@ function keepsMeaning(text: string, at: Span): boolean {
 const str = (v: unknown, max: number) => (typeof v === 'string' && v.trim() && v.length <= max ? v.trim() : null);
 const list = (v: unknown): unknown[] => (Array.isArray(v) ? v.slice(0, 40) : []);
 
-export function groundConsult(raw: unknown, transcript: string): GroundedConsult {
+/** A line read from the photo can't be checked against the transcript, so it is held to its own reading: same words, same "no". */
+function photoKeepsMeaning(text: string, reading: string): boolean {
+  const negated = NEGATION.test(reading) || INDIC_NEGATION.test(reading);
+  return !negated || NEGATION.test(text) || INDIC_NEGATION.test(text) || /\bavoid\b/i.test(text);
+}
+
+/**
+ * Instructions to the patient are often said in Telugu or Hindi mixed with English. The model then tends to write them in English, which
+ * the word check above rejects. For these groups such a line is kept anyway, worded exactly as the doctor said or wrote it (with the
+ * words in front, so a "no" is never cut off), and the model's English goes along only as its "meaning": shown to the doctor as Gemini's
+ * reading, never used unless the doctor chooses it. Clinical facts (problem, history, allergies …) get no such allowance.
+ */
+const REWORD_OK: NoteGroup[] = ['eat', 'avoid', 'advice', 'followUp'];
+const AVOIDS = /\b(?:avoid|stop|don'?t|do not|no|not|never|without)\b/i;
+
+/** A meaning may not drop a "no" or a relative either; "avoid" counts as keeping a "no". */
+function meaningKeeps(meaning: string, at: { before: string; quote: string; after: string } | null, reading?: string): boolean {
+  const negated = at ? NEGATION.test(`${at.before} ${at.quote}`) || INDIC_NEGATION.test(`${at.quote} ${at.after}`) : NEGATION.test(reading ?? '') || INDIC_NEGATION.test(reading ?? '');
+  if (negated && !AVOIDS.test(meaning) && !INDIC_NEGATION.test(meaning)) return false;
+  return !at || !RELATIVE.test(`${at.before} ${at.quote}`) || RELATIVE.test(meaning);
+}
+
+export interface GroundOptions {
+  /** A photo was sent: lines marked "photo" are allowed (and shown as read from it). Without one, a "photo" line is invented. */
+  photo?: boolean;
+  /** Patient language: a translation is kept for lines that go to the patient, except for English (the line itself is sent). */
+  language?: string;
+}
+
+export function groundConsult(raw: unknown, transcript: string, opts: GroundOptions = {}): GroundedConsult {
   const said = words(transcript);
   const o = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
   const notes: ConsultNote[] = [];
@@ -107,20 +142,63 @@ export function groundConsult(raw: unknown, transcript: string): GroundedConsult
   for (const group of NOTE_GROUPS) {
     for (const entry of list(o[group])) {
       const e = (entry ?? {}) as Record<string, unknown>;
-      const text = str(e.text, 200);
+      let text = str(e.text, 200);
       const quote = str(e.quote, 400);
-      if (!text || !quote || !saidInQuote(text, quote)) continue;
-      const places = spans(transcript, said, quote);
-      // Said twice in different ways ("no fever" ... "fever now") is left to the doctor's transcript: every place must agree.
-      if (!places.length || !places.every((p) => !p.question && keepsMeaning(text, p))) continue;
+      if (!text || !quote) continue;
+      const fromPhoto = e.source === 'photo';
+      let meaning = str(e.meaning, 200) ?? undefined;
+      // Reworded (usually translated into English): kept only for instructions, as the doctor's own words, with the rewording as its meaning.
+      if (!saidInQuote(text, quote)) {
+        if (!REWORD_OK.includes(group)) continue;
+        meaning = text;
+        text = '';
+      }
+      let shown: string;
+      if (fromPhoto) {
+        if (!opts.photo) continue;
+        if (!text) text = quote.slice(0, 200);
+        if (!photoKeepsMeaning(text, quote)) continue;
+        if (meaning && !meaningKeeps(meaning, null, quote)) meaning = undefined;
+        shown = quote;
+      } else {
+        const places = spans(transcript, said, quote);
+        if (!places.length || places.some((p) => p.question)) continue;
+        // The doctor's words with what came just before them: a "no" said in front stays with the line.
+        if (!text) text = places[0].text.slice(0, 200);
+        // Said twice in different ways ("no fever" ... "fever now") is left to the doctor's transcript: every place must agree.
+        if (!places.every((p) => keepsMeaning(text!, p))) continue;
+        if (meaning && !places.every((p) => meaningKeeps(meaning!, p))) meaning = undefined;
+        shown = places[0].text;
+      }
       const key = `${group}:${tokens(text).join(' ')}`;
-      if (!seen.has(key)) notes.push({ group, text, quote: places[0].text });
+      if (seen.has(key)) continue;
       seen.add(key);
+      const note: ConsultNote = { group, text, quote: shown, source: fromPhoto ? 'photo' : 'voice', ...(meaning && meaning.toLowerCase() !== text.toLowerCase() ? { meaning } : {}) };
+      const translated = str(e.patientText, 300);
+      if (PATIENT_GROUPS.includes(group) && translated && opts.language && opts.language !== 'en') note.patientText = translated;
+      notes.push(note);
     }
   }
-  const medicineQuotes = list(o.medicines)
-    .map((e) => str((e as Record<string, unknown> | null)?.quote, 400))
+  const meds = list(o.medicines).map((e) => (e ?? {}) as Record<string, unknown>);
+  const medicineQuotes = meds
+    .filter((e) => e.source !== 'photo')
+    .map((e) => str(e.quote, 400))
     // With the words in front, so "allergic to ..." cannot be cut off a medicine's quote.
     .flatMap((q) => (q ? spans(transcript, said, q).map((p) => p.text) : []));
-  return { notes, medicineQuotes: [...new Set(medicineQuotes)] };
+  const photoMedicines = opts.photo ? meds.filter((e) => e.source === 'photo').map((e) => str(e.quote, 200)).filter((q): q is string => !!q) : [];
+  return { notes, medicineQuotes: [...new Set(medicineQuotes)], photoMedicines: [...new Set(photoMedicines)] };
+}
+
+/**
+ * The accepted advice the patient gets after the medicine lines: "Eat:", "Avoid:" then "Doctor's advice:", each line in the patient's language
+ * when a checked translation exists, otherwise as the doctor accepted it. Used for the WhatsApp plan and for the read-back preview, so the
+ * doctor sees exactly what is sent (rule 2).
+ */
+export function adviceLines(notes: ConsultNote[], lang: Lang): string[] {
+  const out: string[] = [];
+  for (const [group, header] of [['eat', T[lang].eatHeader], ['avoid', T[lang].avoidHeader], ['advice', T[lang].adviceHeader]] as const) {
+    const lines = notes.filter((n) => n.group === group).map((n) => (lang !== 'en' && n.patientText) || n.text);
+    if (lines.length) out.push(header, ...lines.map((l) => `• ${l.charAt(0).toUpperCase()}${l.slice(1)}`));
+  }
+  return out;
 }

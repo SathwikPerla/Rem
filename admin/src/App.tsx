@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactElement } from 'react';
 import { useApi } from './api';
 import { Chip } from './ui';
+import { NEXT_THEME, THEME_LABEL, useTheme } from '../../src/theme';
 import { AdminsPage, AuditPage, ClinicsPage, DpdpPage, FlagsPage, OverviewPage, SafetyPage, SystemPage, UsagePage, WhatsAppPage } from './pages';
 
 interface Me { admin: { name: string; email: string; role: string }; environment: 'production' | 'development' }
@@ -12,6 +13,16 @@ const NAV = [
 type Route = (typeof NAV)[number][0];
 
 const routeOf = () => (NAV.find(([r]) => location.hash.slice(2).split('/')[0] === r)?.[0] ?? 'overview') as Route;
+
+/** Steps System -> Light -> Dark; the same saved choice as the doctor app (src/theme.ts). */
+function ThemeButton() {
+  const [theme, setTheme] = useTheme();
+  return (
+    <button type="button" onClick={() => setTheme(NEXT_THEME[theme])} aria-label={`${THEME_LABEL[theme]}. Switch to ${THEME_LABEL[NEXT_THEME[theme]].toLowerCase()}`} className="mr-auto min-h-9 rounded-lg border border-line px-3 text-sm text-muted hover:bg-surface-muted">
+      {theme === 'dark' ? '☾ Dark' : theme === 'light' ? '☀ Light' : '◐ System'}
+    </button>
+  );
+}
 
 export function App() {
   const me = useApi<Me>('/me');
@@ -51,6 +62,7 @@ export function App() {
       </nav>
       <div className="min-w-0 flex-1">
         <header className="flex flex-wrap items-center justify-end gap-2 border-b border-line bg-surface px-4 py-2 text-sm">
+          <ThemeButton />
           <span className="text-muted">{me.data.admin.name}</span><Chip tone="idle">{me.data.admin.role.replace('_', ' ')}</Chip>
         </header>
         <main className="mx-auto max-w-6xl p-4">{pages[route]}</main>

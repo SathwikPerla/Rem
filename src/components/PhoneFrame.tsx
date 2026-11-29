@@ -68,7 +68,7 @@ export default function PhoneFrame() {
   };
 
   return (
-    <aside className="mx-auto w-full max-w-[400px] lg:sticky lg:top-16 lg:self-start">
+    <aside className="keep-light mx-auto w-full max-w-[400px] lg:sticky lg:top-16 lg:self-start">
       <div className="rounded-[2.5rem] border-[10px] border-slate-900 bg-slate-900 shadow-2xl">
         <div className="flex h-[min(760px,calc(100vh-7rem))] min-h-[560px] flex-col overflow-hidden rounded-[1.9rem] bg-[#efeae2]">
           <div className="bg-[#075e54] px-4 pb-2 pt-3 text-white">

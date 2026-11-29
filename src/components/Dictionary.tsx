@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { forgetWord, teachWord } from '../engine';
 import { Listener, recognitionSupported } from '../lib/speech';
-import { store, useStore } from '../state';
+import { useStore } from '../state';
 import { Button, MicIcon } from './ui';
+import { BROWSER_SPEECH_LANG } from '../mic';
 
 export default function Dictionary() {
   const dict = useStore((s) => s.doctor.personalDictionary);
@@ -13,7 +14,7 @@ export default function Dictionary() {
 
   const listen = () => {
     const l = new Listener({
-      lang: store.get().doctor.languageProfile,
+      lang: BROWSER_SPEECH_LANG,
       continuous: false,
       onFinal: (t) => setHeard(t.toLowerCase()),
       onState: setListening,

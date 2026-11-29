@@ -172,7 +172,7 @@ export interface PatientDetails {
   allergies: string[];
 }
 
-export type NoteGroup = 'complaints' | 'currentMedicines' | 'history' | 'allergies' | 'vitals' | 'tests' | 'lifestyle' | 'followUp';
+export type NoteGroup = 'complaints' | 'currentMedicines' | 'history' | 'allergies' | 'vitals' | 'tests' | 'lifestyle' | 'advice' | 'followUp';
 /** One line of the consultation record, with the words it came from. Saved only after the doctor accepts it. */
 export interface ConsultNote { group: NoteGroup; text: string; quote: string }
 export type SessionNote = ConsultNote & { id: string; state: 'new' | 'accepted' | 'ignored' };

@@ -5,9 +5,9 @@
 import type { ConsultNote, NoteGroup } from '../types';
 import { normalize } from './normalize';
 
-export const NOTE_GROUPS: NoteGroup[] = ['complaints', 'currentMedicines', 'history', 'allergies', 'vitals', 'tests', 'lifestyle', 'followUp'];
+export const NOTE_GROUPS: NoteGroup[] = ['complaints', 'currentMedicines', 'history', 'allergies', 'vitals', 'tests', 'lifestyle', 'advice', 'followUp'];
 export const NOTE_LABEL: Record<NoteGroup, string> = {
-  complaints: 'Complaints', currentMedicines: 'Medicines the patient already takes', history: 'Past health', allergies: 'Allergies', vitals: 'Readings said aloud', tests: 'Tests and reports', lifestyle: 'Habits', followUp: 'Follow-up',
+  complaints: 'Complaints', currentMedicines: 'Medicines the patient already takes', history: 'Past health', allergies: 'Allergies', vitals: 'Readings said aloud', tests: 'Tests and reports', lifestyle: 'Habits', advice: "Doctor's advice", followUp: 'Follow-up',
 };
 
 export interface GroundedConsult {
@@ -20,8 +20,9 @@ const tokens = (s: string) => s.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? [
 /** Joining words a note may add. None of them can change what is claimed. */
 const GLUE = new Set(['a', 'an', 'the', 'of', 'for', 'and', 'with', 'since', 'in', 'on', 'is', 'has', 'patient', 'to']);
 /** English negates before the thing ("no asthma"); Hindi, Telugu, Tamil and Kannada mostly after it ("sugar nahi hai", "sugar ledu"). */
-const NEGATION = /\b(?:no|not|never|denies|without|don'?t|isn'?t|doesn'?t)\b/i;
-const INDIC_NEGATION = /\b(?:nahi|nahin|nhi|ledu|levu|kaadu|illa|illai)\b|नहीं|नही|లేదు|లేవు|కాదు|இல்லை|ಇಲ್ಲ/i;
+/** Advice adds the commands: "avoid", "stop", "mat khao", "vaddu", "venda", "beda". Dropping one turns "do not" into "do". */
+const NEGATION = /\b(?:no|not|never|denies|without|don'?t|isn'?t|doesn'?t|avoid|stop|quit)\b/i;
+const INDIC_NEGATION = /\b(?:nahi|nahin|nhi|ledu|levu|kaadu|illa|illai|mat|vaddu|vadhu|venda|vendam|beda|bedi)\b|नहीं|नही|मत|లేదు|లేవు|కాదు|వద్దు|இல்லை|வேண்டாம்|ಇಲ್ಲ|ಬೇಡ/i;
 const RELATIVE = /\b(?:family|mother|father|brother|sister|mummy|papa|son|daughter|child|children|wife|husband|beta|beti|maa|bhai|behen|bahen|didi|nana|nani|dada|dadi|pati|patni)\b|माँ|मां|पिता|पापा|అమ్మ|నాన్న|அம்மா|அப்பா|ಅಮ್ಮ|ಅಪ್ಪ/i;
 
 /** Words read on each side of a quote, within its sentence: enough to see a "no", a relative or a question that the quote left out. */

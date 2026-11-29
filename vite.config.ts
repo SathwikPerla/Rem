@@ -25,6 +25,11 @@ export default defineConfig({
       WHATSAPP_APP_SECRET: 'test-secret',
       WHATSAPP_VERIFY_TOKEN: 'test-verify',
       PILOT_LANGUAGES: 'en,hi,te,ta,kn',
+      // Tests never reach WhatsApp, whatever .env says: without a token and number id the client stays in mock mode.
+      WHATSAPP_TOKEN: '',
+      WHATSAPP_PHONE_NUMBER_ID: '',
+      WHATSAPP_DISPLAY_NUMBER: '',
+      PRIVACY_URL: '',
       // Tests never reach Wispr Flow, whatever .env says: they inject a fake provider (server/stt).
       STT_PROVIDER: 'browser',
       WISPR_API_KEY: '',

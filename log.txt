@@ -602,3 +602,5 @@ Send path: accepted eat/avoid/advice go with the plan after Confirm & send (as b
 
 [2026-11-30] User: "push the code to github". Did: secret scan (no keys; .env is gitignored), created branch feat/prescription-pad-sarvam (was on main), committed everything (0d3fc02, no AI co-author line per CLAUDE.md) and pushed to origin. PR not opened: https://github.com/SathwikPerla/Rem/pull/new/feat/prescription-pad-sarvam
 Note: package.json still includes @playwright/test from the interrupted install (open item).
+
+[2026-11-30] User: "open the pull reqest". Did: opened PR #2 feat/prescription-pad-sarvam -> main: https://github.com/SathwikPerla/Rem/pull/2 (no AI attribution lines). Not merged.

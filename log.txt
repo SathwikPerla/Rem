@@ -610,3 +610,4 @@ WHATSAPP STATE (2026-11-29, end of night)
   1173/1180 pass, 7 failures (same count as the old env failures), typecheck + lint ok. Secret scan of changes: no .env key values found.
 2026-11-30 - User: "do it on main". Did: fast-forwarded main to include commit 77a1422 and committed this log entry on main. Not pushed. Branch feat/whatsapp-setup kept.
 2026-11-30 - User sent the GitHub link: "i dont see any commts on this". Cause: not pushed. Did: committed this entry and pushed main to origin.
+2026-11-30 - User: "keep current task.md and claude .md on gitignore they shoudlnt be on github only on myt local". (Replaces the 2026-11-27 request to commit currentTask.md.) Did: added CLAUDE.md and currentTask.md to .gitignore, untracked them (local files kept), committed and pushed main. They remain in older commits and on remote branches unless history is rewritten (not done).

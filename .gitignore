@@ -6,3 +6,5 @@ dist
 .env.*
 !.env.example
 server/data/
+CLAUDE.md
+currentTask.md

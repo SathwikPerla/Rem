@@ -26,8 +26,10 @@ const tokens = (s: string) => s.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? [
 /** Joining words a note may add. None of them can change what is claimed. */
 const GLUE = new Set(['a', 'an', 'the', 'of', 'for', 'and', 'with', 'since', 'in', 'on', 'is', 'has', 'patient', 'to']);
 /** English negates before the thing ("no asthma"); Hindi, Telugu, Tamil and Kannada mostly after it ("sugar nahi hai", "sugar ledu"). */
-const NEGATION = /\b(?:no|not|never|denies|without|don'?t|isn'?t|doesn'?t)\b/i;
-const INDIC_NEGATION = /\b(?:nahi|nahin|nhi|ledu|levu|kaadu|illa|illai)\b|नहीं|नही|లేదు|లేవు|కాదు|இல்லை|ಇಲ್ಲ/i;
+/** Advice adds the commands: "avoid", "stop", "mat khao", "vaddu", "venda", "beda". Dropping one turns "do not" into "do". */
+const NEGATION = /\b(?:no|not|never|denies|without|don'?t|isn'?t|doesn'?t|avoid|stop|quit)\b/i;
+// Telugu "don't" is often a verb ending: thinakandi (don't eat), tagakandi (don't drink), cheyakandi (don't do).
+const INDIC_NEGATION = /\b(?:nahi|nahin|nhi|ledu|levu|kaadu|illa|illai|mat|vaddu|vadhu|venda|vendam|beda|bedi|[a-z]+akandi)\b|नहीं|नही|मत|లేదు|లేవు|కాదు|వద్దు|இல்லை|வேண்டாம்|ಇಲ್ಲ|ಬೇಡ/i;
 const RELATIVE = /\b(?:family|mother|father|brother|sister|mummy|papa|son|daughter|child|children|wife|husband|beta|beti|maa|bhai|behen|bahen|didi|nana|nani|dada|dadi|pati|patni)\b|माँ|मां|पिता|पापा|అమ్మ|నాన్న|அம்மா|அப்பா|ಅಮ್ಮ|ಅಪ್ಪ/i;
 
 /** Words read on each side of a quote, within its sentence: enough to see a "no", a relative or a question that the quote left out. */
@@ -166,7 +168,13 @@ export function groundConsult(raw: unknown, transcript: string, opts: GroundOpti
         // The doctor's words with what came just before them: a "no" said in front stays with the line.
         if (!text) text = places[0].text.slice(0, 200);
         // Said twice in different ways ("no fever" ... "fever now") is left to the doctor's transcript: every place must agree.
-        if (!places.every((p) => keepsMeaning(text!, p))) continue;
+        if (!places.every((p) => keepsMeaning(text!, p))) {
+          // An instruction whose short wording lost a "no" (often a filler like "em ledu" in front) is kept in the doctor's exact words.
+          if (!REWORD_OK.includes(group) || text === places[0].text.slice(0, 200)) continue;
+          meaning = meaning ?? text;
+          text = places[0].text.slice(0, 200);
+          if (!places.every((p) => keepsMeaning(text!, p))) continue;
+        }
         if (meaning && !places.every((p) => meaningKeeps(meaning!, p))) meaning = undefined;
         shown = places[0].text;
       }

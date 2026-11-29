@@ -79,6 +79,14 @@ describe('instructions said in Telugu mixed with English (Sarvam translit)', () 
     expect(notes[1].text).toBe('to avoid ante em ledu, deep fried inka ekkuva masala vesina thinakandi');
     for (const n of notes) expect(SAID_TE).toContain(n.text);
   });
+  it('an instruction whose short wording lost a "no" said in front is kept in the exact words, with the "no"', () => {
+    const notes = run({ eat: [v('coconut water, curd rice', 'Em ledu, coconut water, curd rice ilantivi teesukuntundandi')], avoid: [v('deep fried inka ekkuva masala vesina thinakandi', 'deep fried inka ekkuva masala vesina thinakandi')] });
+    expect(notes.map((n) => n.text)).toEqual(['Em ledu, coconut water, curd rice ilantivi teesukuntundandi', 'deep fried inka ekkuva masala vesina thinakandi']);
+    expect(notes[0].meaning).toBeUndefined(); // "coconut water, curd rice" drops the "ledu": not offered as a meaning
+  });
+  it('the same lost "no" in a clinical fact still drops the line', () => {
+    expect(groundConsult({ ...empty, allergies: [v('penicillin allergy', 'penicillin allergy')] }, 'no penicillin allergy', {}).notes).toEqual([]);
+  });
   it('a meaning that drops a "no" is not shown', () => {
     const notes = groundConsult({ ...empty, avoid: [v('eat sweets', 'sweets thinakandi ledu')] }, 'sweets thinakandi ledu', { language: 'te' }).notes;
     expect(notes).toHaveLength(1);

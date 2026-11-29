@@ -100,6 +100,14 @@ Status: MVP of docs/PRODUCT_PLAN.md built (Postgres, clinics, bot + worker, doct
   P2b, P3a, P3b, P4, P5 not reviewed; Docker app image and gcloud steps untested. Nothing sent to a real phone.
 Key docs: docs/PRODUCT_PLAN.md (wins on conflict), docs/ENV.md, docs/DEPLOY.md, docs/runbooks/, docs/WHATSAPP_TEMPLATES.md.
 
+WHATSAPP STATE (2026-11-29, end of night)
+ - Meta app "Rem Demo" published; test number +1 555-165-9600; WABA 1014164734452387; permanent system-user token in .env; inbound + QR JOIN work.
+ - Blocker: every outbound fails "Business Account locked" (health: payment 141006, business unverified 141010). Meta support request text given.
+ - Site (privacy/terms/deletion): https://rem-demo-whatsapp.vercel.app (source site/, uncommitted).
+ - Tunnel and worker STOPPED at bedtime. "start Rem" = start tunnel + worker, paste NEW webhook URL in Meta (Step 2 > Configure Webhooks).
+ - Pending: user sends support request; "add summary" (doctor-confirmed AI summary to patient) or "use simulated" not decided; Gemini
+   "Notes could not be made"; Gemini key was visible in screenshots (rotate).
+
 --------------------------------------------------------------------
 6. WHAT WE NEED FROM THE USER (open, blocking real use; source: PRODUCT_PLAN section 13, docs/ENV.md, DEPLOY.md)
 --------------------------------------------------------------------
@@ -428,6 +436,185 @@ Key docs: docs/PRODUCT_PLAN.md (wins on conflict), docs/ENV.md, docs/DEPLOY.md, 
   says as diagnosis/advice. Nothing committed.
 - Open: user to create a new key at aistudio.google.com/apikey, paste it in .env, say "key added"; then run the eval and tune.
 2026-11-29 - Same turn: docs confirm the x-goog-api-key header, so the refused key is a key problem. Added Hinglish kinship words so a relative's illness is not recorded as the patient's (tests first).
+
+----- Entries from main (Sathwik), merged 2026-11-30 -----
+2026-11-29 (system prompt for the real use case)
+- User: "so now for the system prompt with all the context you have with the usecase we built it for which is when a patient comes to the doctor he
+  analyses his basic health details like weight age past health conditions ... from his physical health reports via making it a pdf and we'll keep in
+  the app for the patient context for each patient and the when the doctor start to have a conversation with the patient ... the doctor also discusses
+  his health advice and medicines to use and its dosage and when to take after or before food ... that would be simply heard by rem and it extracts the
+  useful info and ditches the un important other things ... greetings uhms and uhhs ... the device would be started on the phone and kept on the table
+  side when the patient start explaining ... and would be stopped when the doctor stops the consultations" + "give this as the system prompt for the
+  gemini api so that it will send the entre transcribed data and gests usefl and strctured data"
+- Did: rewrote SYSTEM_PROMPT in server/consultPrompt.ts (phone-on-table setting, start/stop, reports already in the app, drop fillers/other voices,
+  speaker cues). New note group "advice" (Doctor's advice: food, rest, exercise, habits to stop, warning signs) in core types/NOTE_GROUPS/NOTE_LABEL;
+  schema, zod NotesIn and both UIs follow automatically. Medicines stay quote-only, but the quote must now hold the whole instruction (strength, how
+  often, before/after food, days), may run over 2-3 sentences, up to 40 words; app parser reads it (checked: "Take pan 40. One tablet daily before
+  breakfast for fourteen days" -> Pantoprazole 40, 07:30, before food, 14 days). Validator: commands "avoid/stop/quit", Hindi "mat"/मत, Telugu
+  vaddu/వద్దు, Tamil venda/vendam/வேண்டாம், Kannada beda/ಬೇಡ count as negation so "mat khao" cannot be dropped (tests first). New Hinglish example
+  + eval case with fillers and a staff voice. Diagnosis still not recorded. 1173/1180 tests (same 7 old env failures), typecheck + lint clean.
+- NOT measured: prompt quality on the real model (key was refused last time). Nothing committed.
+- Open: PDF report upload as patient context is NOT built (geminiCall sends the transcript only); ask user if wanted. Ask user whether to record the
+  doctor's stated diagnosis. "pantoprazole 40 khane se pehle das din" (no frequency said) loses before-food: the parser asks for times instead.
+2026-11-29 - User: "i would like to get stared with the whatsapp chat bot thingguide me what all thing i have to inorder". Did: checked .env (no
+  WHATSAPP_TOKEN / PHONE_NUMBER_ID / APP_SECRET / VERIFY_TOKEN yet = mock mode), webhook path /webhook/whatsapp, cloudflared installed. Gave a
+  step-by-step guide using the free Meta test number (hackathon path): inside the 24 h window the consent + plan + reminders go as normal messages
+  with buttons, so no template approval needed if the patient phone messages the bot first. Keep OTP_CHANNEL=console. No code changed.
+  Open: user to create Meta app, add own phone as test recipient, paste 5 WhatsApp values in .env, then first real-phone test (never done yet).
+2026-11-29 - User: "just keep the latest prompt hwwta you made in the prompt behind the gemini llm i would test it later is it okya?". Did: confirmed the
+  new SYSTEM_PROMPT is already what geminiCall sends (server/consult.ts system_instruction); npm run server uses tsx watch, so a running API picks it
+  up. No code changed. Open: user to test later with a working key (eval: npx tsx server/scripts/eval-notes.ts).
+2026-11-29 - User: "LLM_API_KEY yes i kept it here tell if if you getting a working response". Did: one list-models call with the key from .env
+  (key not printed): HTTP 400 API_KEY_INVALID. Key is 52 chars and does not start with "AIza" (AI Studio Gemini keys are 39 chars, "AIza..."), so it
+  is likely a different kind of Google key/token. Eval not run. Open: user to create a key at aistudio.google.com/apikey and paste that.
+2026-11-29 - User (screenshot of Meta "Create a Meta for Developers account" > Verify step): "am i onl the right page doing the right thing? if yes
+  tell me the next step from here". Did: confirmed; gave next steps (verify phone, contact email, role, then Create App > WhatsApp > API Setup).
+  Warned: the screenshot showed the Gemini LLM_API_KEY from .env; advised making a new key. No code changed.
+2026-11-29 - User: "now works" (new key in .env). Did: key accepted (list-models 200). Eval on gemini-4-hydrogen: all 503 "high demand" + free tier
+  limit 5 req/min. One call on gemini-3.8-flash: correct JSON (fever note + full paracetamol quote) but 96 s. Eval on gemini-3.8-flash: 1/9 done
+  (46 s, 2/2 notes right, 0 wrong), rest 503 or >60 s timeout. gemini-3.5-flash and gemini-flash-latest: >45 s timeout. Google-side load, not our code.
+  App timeout is 25 s (CONSULT_TIMEOUT_MS), so notes would fail in the app right now. No code or .env changed.
+  Open: rerun `npx tsx server/scripts/eval-notes.ts` later; if still slow, raise CONSULT_TIMEOUT_MS / eval PAUSE_MS (free tier 5 req/min) or use a paid tier.
+2026-11-29 - User (screenshot: business.facebook.com home, business portfolio "Rem" made): "done till here now hwat". Did: told user this is
+  Business Suite, not the developer app; next = developers.facebook.com/apps > Create App > WhatsApp use case > link "Rem" portfolio > API Setup.
+  Gemini key still visible in the open .env tab (reminded again). No code changed.
+2026-11-29 - User (screenshot: business.facebook.com/apps/advertising_settings, "No apps found", no text). Did: told user it is the wrong site
+  (business.* not developers.*); type developers.facebook.com/apps in the address bar, then Create App. No code changed.
+2026-11-29 - User (screenshot: Create app > Overview: "Rem Demo", WhatsApp use case, business Rem (unverified), no text). Did: confirmed all
+  correct; told user to click Create app, then WhatsApp > API Setup (test number, phone number ID, token, add own phone under To). No code changed.
+2026-11-29 - User (screenshot: Rem Demo app dashboard created): "chalo no wwhat to do guide very precisely and complete all steps". Did: added
+  empty WHATSAPP_TOKEN / PHONE_NUMBER_ID / APP_SECRET / DISPLAY_NUMBER and a generated WHATSAPP_VERIFY_TOKEN to local .env (lines 25-29);
+  API, worker, web, db all running. Gave full step list A-E (API Setup, recipient, hello_world test, app secret, paste values, then Claude restarts
+  API + worker and starts cloudflared tunnel, then webhook config + first real test). No code changed.
+2026-11-29 - User (screenshot: Use cases > Connect on WhatsApp > Overview, business Rem selected, Continue button): "guide now step by step short
+  i will update you". Did: short steps: Continue > Step 1 Try it out (token, phone number ID, add own number, send test, reply hi). No code changed.
+2026-11-29 - User (screenshot: WhatsApp use case Overview, "Integrate with API" selected, steps 1-3 listed, no text). Did: told user to keep
+  "Integrate with API", click Step 1. Try it out, skip Step 2/3 (production/business verification not needed for the demo). No code changed.
+2026-11-29 - User (screenshots: Overview assets list; Step 1 Try it out page): "see if you have to do this setup folder in the project and now i
+  have also diud the send a message from test number and for the number i have entered i got the message from whatsapp business so its working
+  but i didnt do the token generation thing yet lmk what to do". Meta test send to user's phone WORKS. Did: filled local .env
+  WHATSAPP_PHONE_NUMBER_ID (test number id), WHATSAPP_DISPLAY_NUMBER=15551659600 (Meta test number), WHATSAPP_GRAPH_VERSION v23.0 -> v25.0
+  (Meta's sample uses v25.0). Told user: Step 2 assets (own number, payment, system user) not needed now; webhook already built in Rem.
+  Next: Generate token -> WHATSAPP_TOKEN, App settings > Basic > App secret -> WHATSAPP_APP_SECRET, reply "hi" from phone, then "keys added".
+2026-11-29 - User (screenshot: Generate token OAuth popups, two open; "Choose the WhatsApp accounts"): "now what". Did: told user to use the front
+  popup, keep "all current and future" selected, Continue through permissions (keep all ticked), Save/Got it; close the second popup. No code changed.
+2026-11-29 - User: "i told it to select on the current test rem demo account". (Model switched to Sonnet 5.5.) Did: confirmed choosing only the test
+  account is fine; finish the popup, copy token + app secret into .env, reply "hi", say "keys added". No code changed.
+2026-11-29 - User: "now i got the token what do i do now". Did: checked .env fill state; gave next steps (paste token, app secret, reply hi, save).
+
+2026-11-29 04:10 (API stopped by the other session)
+- No user message: notice that the API server this chat started exited 143 (SIGTERM). The other Claude session restarted the API and worker at 04:09; ports 8787, 8788 and 5173 all healthy. Did nothing.
+2026-11-29 - User: "i added both of them now should i click reset or just leave the page like that?" Did: said do NOT click Reset. All 5 WhatsApp
+  values filled; token checked against Meta OK (Test Number +1 555-165-9600). Restarted API + worker (now whatsapp=live, REMINDER_SPEED=60; logs
+  api.log / worker.log in this session's scratchpad), started cloudflared tunnel https://engineering-alot-pipe-relate.trycloudflare.com ->
+  127.0.0.1:8787 (changes on every restart; exposes local API while running, login still required); public webhook verify check returned 200.
+  Open: user to set webhook URL + verify token in Meta, subscribe "messages", send "hi"; then first real test. Temporary token expires ~24 h.
+2026-11-29 (worker notice in the Gemini-notes chat)
+- No user message: this chat's message worker exited 143 (SIGTERM); the other chat restarted API + worker at 04:09. Checked: 8787, 8788, 5173
+  listening, nothing restarted. This chat's last reply (key refused; should notes record diagnosis/advice?) was out of date: per this log the new
+  Gemini key is accepted and "advice" notes are already added. Told the user. Still open: Gemini slow/503, app timeout 25 s; diagnosis not recorded.
+2026-11-29 - User (screenshot: "Automatically subscribed to ..." popups): "after configuring i kept getting these popusps i did verify and save now
+  hwat". Did: popups are normal; webhook saved. Next: subscribe "messages" field, send "hi" to test number, check logs.
+2026-11-29 - User (screenshot: "Add your WhatsApp phone number" popup with own number): "am doing this now is it right". Did: told user to close it
+  (registering moves the number off the WhatsApp app; not needed with test number). Then user sent webhook fields screenshot: "messages" IS
+  Subscribed. Next: send "hi" to test number and verify it arrives.
+2026-11-29 - User: "yes i sent hi". Did: no webhook event arrived; GET subscribed_apps on WABA 1014164734452387 showed only Meta's "WA DevX Webhook
+  Events 1P App", not Rem Demo. Called POST subscribed_apps with the user's token to link Rem Demo. Asked user to send "hi" again.
+2026-11-29 - User: asked whether to fill Meta "Send message" section (no); asked whether to register a teammate's spare number (advised no; add it as a
+  second test recipient instead). Then: use only the test number, "guide me how do i send another message to my phone number from this business
+  account". Did: guided Step 1 Try it out > Send message. Webhook config verified correct via API but no inbound event delivered yet. Open: user to
+  click Test on "messages" row; likely need to publish the app if only test events arrive.
+2026-11-29 - User: added own number as test recipient in Step 1 (verified); "keep the test phone number as my business phone number... finish in 10
+  minutes". Did: told user no sender change needed; next = send hi from that phone to test number, then Test on "messages" row if nothing arrives.
+2026-11-29 - User (screenshot: Configure Webhooks with warning "Apps will only be able to receive test webhooks ... while the app is unpublished"):
+  "tell what i have to do". Cause of missing inbound confirmed: app unpublished. Did: wrote docs/PRIVACY_DEMO.md (demo privacy text, contact
+  placeholder; not published anywhere, no privacy page existed). Told user: put it in a public Google Doc, add URL in App settings > Basic, Publish.
+  Open: publish app, then send "hi" and verify inbound.
+2026-11-29 - User: "also make a simple webiste and publish it with all the bareminimum requirement that helps us get this whatsapp business
+  bot" + contact email (perla.24bcs10590@sst.scaler.com). Did: created site/ (index, privacy, terms, data-deletion, 1024px icon, vercel.json) and
+  deployed to Vercel production, project rem-demo-whatsapp: https://rem-demo-whatsapp.vercel.app (all pages return 200 without login). Redeploy:
+  cd site && vercel deploy --prod. Removed docs/PRIVACY_DEMO.md (replaced by the site; no Google Doc needed). Nothing committed.
+  Open: user to enter URLs + icon + category in App settings > Basic, Save, Publish, send "hi"; verify inbound. Tunnel URL must still be running.
+2026-11-29 - User (screenshot: Meta app category list): which category, and can icon/links be changed after publishing. Did: advised "Messaging";
+  yes, icon/category/URLs editable later in App settings > Basic; site redesign + redeploy keeps the same address. No code changed.
+2026-11-29 - User (screenshot: Step 2 Production setup, only webhooks ticked): "am in the producton step now uide me". Did: said nothing else is
+  needed on this page (skip register number, payment, send message, business verification); go to Publish (left bar up arrow), then send "hi".
+2026-11-29 - User: app says requirements ready, only step 2/3 remain; "I just want a working chatbot ... If I just enter the number on Rem, the person
+  should get all the things". Did: checked: 0 inbound events; the temporary WHATSAPP_TOKEN EXPIRED (code 190, 28-Nov 16:00 PST). Added PRIVACY_URL
+  (live site) to .env (API/worker not restarted yet). Told user: skip Step 2 extras/Step 3, click Publish; make a never-expiring system-user token.
+  Limits told: 5 verified numbers on test number; person must send hi first (or templates approved) and tap I agree. Open: publish, new token, restart,
+  first real test; then (with user's OK) submit templates so no "hi" is needed.
+2026-11-29 05:48 - User: "hey just published it now nad sent few msgs". Checked: 0 inbound events and no new tunnel requests; tunnel up (brief
+  network drop ~05:07 IST, reconnected, same URL, public check 200); webhook subscription active; WHATSAPP_TOKEN in .env still the EXPIRED one, so
+  Rem cannot reply and WABA link cannot be re-checked. Asked: screenshot of Publish page, new never-expiring token, then one new message.
+2026-11-29 - User (screenshot: business settings > People). Did: told user to click System users, add rem-bot (Admin), assign Rem Demo app +
+  WhatsApp account, generate never-expiring token with both whatsapp permissions, paste in .env line 25. No code changed.
+2026-11-29 - User (screenshots: assign assets dialog, missing permissions; has to sleep): told: turn on "Manage app" for Rem Demo and "Everything"
+  for Test WhatsApp Account, Assign assets, Generate token (never expire, 2 whatsapp permissions), paste in .env line 25, say "token updated".
+2026-11-29 - User: Generate token shows "No permissions available. Assign an app role to the system user, or select another app". Told: confirm Rem Demo
+  is under rem-bot Assigned assets with Manage app, reload page, retry; fallback = temporary token from Step 1 Try it out. Open: permanent token,
+  restart API/worker, verify WABA link, first inbound "hi" (still never received).
+2026-11-29 - User (screenshot: token permissions now listed after refresh). Told: tick whatsapp_business_management + whatsapp_business_messaging,
+  Generate token, copy, paste in .env line 25, save, say "token updated". (Cause was stale page data.) No code changed.
+2026-11-29 06:03 - User: "yes updated". Checked: new token is a SYSTEM_USER token, valid, never expires, scopes management + messaging; Rem Demo still
+  linked to the WABA. Restarted API + worker (live); tunnel same URL, public check 200. Inbound events still 0. Next: user sends one new "hi".
+2026-11-29 06:04 - User: "sent". Still 0 inbound events, no new tunnel POSTs. Verified via Graph API: number CONNECTED/LIVE/VERIFIED, webhook for the
+  number = current tunnel URL, Rem Demo subscribed, WABA review APPROVED. Health: business-initiated messages BLOCKED (no payment method 141006,
+  business unverified, business info missing Legal Name/Country/Website). Remaining suspect: app not actually Published. Asked for screenshot of
+  the Publish page and a Test on the "messages" webhook field. Note: "no hi first" template path needs payment method (+ likely business info).
+2026-11-29 - User: "i am keeping msgs to the account from hwere i got my verification code is that okay?" Likely cause of 0 inbound: Meta's recipient
+  verification code comes from a different chat than the test number. Told user to message +1 555-165-9600 (https://wa.me/15551659600), then "sent".
+2026-11-29 06:06 - User: "senttt". FIRST SUCCESS: 2 webhook events received and processed (message in -> Rem replied). Root cause of earlier silence:
+  messages went to the verification-code chat, not +1 555-165-9600. Reply FAILED with Meta error "Business Account locked". Health: BLOCKED (payment
+  method 141006, business unverified 141010, business info missing Legal Name/Country/Website 131000). Told user: fill Business info truthfully
+  (website https://rem-demo-whatsapp.vercel.app), check Business Support Home for the lock and Request review. Not certain this lifts the lock.
+  Open: unlock, resend "hi", then real flow test. Fallback for demo: mock WhatsApp (blank WHATSAPP_TOKEN, restart).
+2026-11-29 - User: legal business name question (told: legal name = own real full name, not "Rem"; portfolio can stay Rem). Then: "i am not registring
+  anyhting permanent now i just want it to be woking and conencted to tmy project so docker can send msgs to patient as reminaders". Told: project is
+  connected (worker sends; Docker only runs DB); only blocker is Meta's account lock - check Business Support Home / Request review; demo fallback =
+  simulated phone (needs user's OK). Reminders outside 24 h also need payment method + approved templates.
+2026-11-29 - User asked what to keep in name (Business info: name Rem, legal name own full name). Then screenshot of Business Support Home: "No
+  advertising issues" for account and Rem. Told: that page is about ads; click Rem / check WhatsApp Manager for the WhatsApp account lock.
+2026-11-29 06:15 - User: "sent". Inbound received + processed; no reply is EXPECTED (unknown number gets one notice per 30 days; server/bot/safety.ts
+  handleUnknown). Account health improved (business BLOCKED -> LIMITED, business-info error gone; payment 141006 remains). Next: add a patient in the
+  web app with the sending number and confirm a prescription, to test whether the "locked" error is gone.
+2026-11-29 06:20 - User: "can you pls test playwright". Did: installed playwright-core in the session scratchpad only; headless Chrome: login (owner),
+  New prescription > Type, added "Test Patient" (number ending 3989), Metformin 500 test card, read-back: all worked. Gemini "Organise notes" showed
+  "Notes could not be made". The final tick opt-in + "Confirm & send" step was BLOCKED by Claude Code auto mode permission; not worked around, nothing
+  sent by that step. Open: user clicks Confirm & send themselves (or allows it); then check whether "Business Account locked" is gone.
+2026-11-29 06:28 - User (screenshot: Inbox "Message not delivered"; scanned QR, sent msgs). Verified: QR/JOIN messages arrived (Telugu), bot replied with
+  consent buttons + text; all outbound FAILED "Business Account locked" (Meta; likely 131031). Health: WABA BLOCKED [141006 payment], business LIMITED
+  [141010]. Rem side works end to end up to Meta delivery. Told: appeal via Meta support (gave text); offer simulated phone for demo (awaiting "use
+  simulated"). Web search: vendor sources only, appeal usually 24-48 h, no test-number specifics.
+2026-11-29 06:30 - User (screenshot: Show to patient screen, Suresh Kumar 98765 43210, QR): "can we doi it for free or not ... after processing by llm
+  that dat is sendt o patient and get reminder adn summary". Told: free for demo on test number (5 numbers, patient messages first) once Meta lifts the
+  lock; real use costs ~Rs 0.115/message (third-party sources, 1,000 free service msgs/month claimed). Rem sends confirmed plan + reminders today; it
+  does NOT send an LLM consultation summary. Offered to add doctor-reviewed summary (awaiting yes). Screenshot used placeholder number. Open: Gemini
+  notes failing in test; Meta lock; "use simulated" offer.
+2026-11-29 06:35 - User: "bye well do this later i will sleep". Stopped the cloudflared tunnel and the worker (nothing exposed or sent overnight);
+  API and web left running. Updated section 5 with the WhatsApp state.
+2026-11-29 12:33 - User: "hey am nback to work again maek this success ... i keot that mail you wrote in the chat of meta ai its still locading". Checked:
+  WABA still BLOCKED (141006 payment), business LIMITED. Restarted worker + tunnel: https://nylon-std-formerly-routines.trycloudflare.com (public check:  000). Told: update webhook URL in Meta; Meta AI
+  chat is not support - use Business Support Home / Direct Support; send "hi" to test lock; "use simulated" as demo fallback.
+2026-11-29 12:36 - New tunnel public check passed (200) after DNS delay. Open: user to paste URL in Meta and send a hi.
+2026-11-29 12:43 - User updated webhook URL and sent a message. Inbound OK, bot sent consent buttons, FAILED "Business Account locked" (lock confirmed). Told: Meta-side only; pursue support request; recommend simulated phone for the demo (awaiting "use simulated").
+2026-11-29 12:45 - User (screenshot: Business Support Home): "just give me awhat all i have to submit". Gave submission text (IDs, symptom, health codes) and steps. No code changed.
+2026-11-29 12:47 - User screenshot: Business Support Home > Rem (ads only, 1 notification). Told: open bell notification, scroll for WhatsApp accounts, else use assistant bubble with the message and ask for a support case. No code changed.
+2026-11-29 12:49 - User screenshot: alert "Rem Demo switched to live mode". Told: expected, unrelated to lock, do not switch off; submit message via assistant / look for WhatsApp accounts; offer "use simulated". No code changed.
+2026-11-29 12:52 - User pasted Meta business assistant reply: no policy/security restriction on the portfolio; claims payment method + business verification needed even for test numbers; says it will run WABA diagnostics. Told: unconfirmed AI claim; gave follow-up asking for diagnostics and a human case; payment card optional (user decides), verification impractical for hackathon; recommend "use simulated" (awaiting).
+2026-11-29 12:56 - User pasted Meta assistant reply: lock attributed to unverified business + no payment method; support request started for specialist review/exemption; asks contact email. Told: give an email they check, save case number, do not create new accounts meanwhile; recommend "use simulated" (awaiting).
+2026-11-29 12:57 - User: "now jjust tell me what to do". Told: give Meta the email + get case number; then type "use simulated" so the demo can be prepared. No code changed.
+2026-11-29 12:58 - User: "i submitted the email". Meta support request pending (case number not yet shared). Next: awaiting "use simulated" for the demo. No code changed.
+2026-11-29 13:16 - User frustrated: double-check hard lock, whose fault. Read-only checks: token valid/permanent, number CONNECTED/VERIFIED/LIVE, webhook = current URL, app subscribed, 14 inbound events, 5/5 live replies accepted by Meta (message id) then failed "Business Account locked"; WABA BLOCKED 141006, business LIMITED 141010, number+app AVAILABLE. Conclusion: not a code/config fault; permanence ("hard lock") unverified. Admitted earlier "test number is enough" did not hold here. Recommend stop, wait for Meta, use simulated (awaiting).
+2026-11-30 - User: "commit everything that we have right now to the other branch other than the main". Did: created branch feat/whatsapp-setup from main and committed all uncommitted work (consultation notes changes, site/, this log). Not pushed; main unchanged.
+  Before committing: found tests were reading the live WHATSAPP_TOKEN from .env (a first test run on 2026-11-30 ran in live mode, 28 failures; any
+  sends would have used test data and the account is locked). Fixed in vite.config.ts (blank WhatsApp token/ids + PRIVACY_URL in tests); rerun
+  1173/1180 pass, 7 failures (same count as the old env failures), typecheck + lint ok. Secret scan of changes: no .env key values found.
+2026-11-30 - User: "do it on main". Did: fast-forwarded main to include commit 77a1422 and committed this log entry on main. Not pushed. Branch feat/whatsapp-setup kept.
+2026-11-30 - User sent the GitHub link: "i dont see any commts on this". Cause: not pushed. Did: committed this entry and pushed main to origin.
+2026-11-30 - User: "keep current task.md and claude .md on gitignore they shoudlnt be on github only on myt local". (Replaces the 2026-11-27 request to commit currentTask.md.) Did: added CLAUDE.md and currentTask.md to .gitignore, untracked them (local files kept), committed and pushed main. They remain in older commits and on remote branches unless history is rewritten (not done).
+
+----- Entries from feat/prescription-pad-sarvam -----
 [2026-11-28] CI after the gitleaks fix: all 5 jobs green on PR #1 (typecheck/lint/tests/build, gitleaks, npm audit, Playwright,
   container image builds). Docker image build is now verified in CI. Note: the Playwright job passes with no e2e tests yet.
 [2026-11-28] User: "is pr done?". Checked: PR #1 is open, all checks green, mergeable (clean), no review yet. Not merged.
@@ -608,3 +795,8 @@ Note: package.json still includes @playwright/test from the interrupted install 
 [2026-11-30] User: "check with the latest code check wather there are any merge conflicts". Did: fetched origin/main (4 new commits by teammate: 77a1422 stronger notes prompt + negation words avoid/stop/mat/vaddu/venda/beda + "advice" group + demo site; 9f84f8a untracks CLAUDE.md/currentTask.md; 2 log commits). GitHub: PR #2 CONFLICTING. Trial merge: conflicts in log.txt, packages/core/src/lib/consult.ts (NOTE_GROUPS/labels), packages/core/src/types.ts (NoteGroup/ConsultNote), server/consultPrompt.ts (2 blocks: prompt rewrite on both sides). Merging 9f84f8a deletes local CLAUDE.md and currentTask.md (untracked on main; .gitignore keeps them local) — back them up first. Merge aborted, nothing changed; local commit 6765fa5 (log) not pushed. Awaiting user go-ahead to resolve.
 
 [2026-11-30] Background E2E finished (after OTP wait): Chrome flow with the meaning fix filled Avoid + 2 What-to-do lines from Telugu speech (with meanings and Telugu patient lines), follow-up; doctor accepted, read-back, Confirm & send. Patient tapped "I agree" (script) -> WhatsApp (mock) got the Telugu consent request, then the plan: medicine line, follow-up, "వీటిని మానుకోండి" avoid line, "డాక్టర్ గారి సలహా" advice lines, footer. Approve -> send to patient verified end to end.
+
+[2026-11-30] Sathwik (on this machine): "yes this is sathwik typing this i didnt want to have the both md files CLAUDE.md and currentTask.md as they are context spoecific to sathwiks on local claude workspace and lmk if you also need that for better context managing".
+Did: merged origin/main into feat/prescription-pad-sarvam. CLAUDE.md and currentTask.md: removed from git as on main (gitignored); local copies kept untracked on this machine (CLAUDE.md holds the working rules used here; currentTask.md not needed).
+Conflicts resolved: types.ts / consult.ts -> branch's NoteGroup list (superset incl. Sathwik's 'advice'); Sathwik's stronger negation words kept (auto-merged). consultPrompt.ts rewritten combining both: Sathwik's setting/fillers/speaker cues/negation list/whole medicine instruction (40 words)/warning signs + branch's photos, source, problem/eat/avoid groups, meaning, patientText; "do not record" now "your own diagnosis" (doctor's named diagnosis -> problem). Sathwik's acid example converted (source, mat-khao lines -> avoid, meanings). log.txt: both sides kept.
+Also fixed: Telugu "-akandi" (thinakandi = don't eat) counts as a "do not"; for instruction groups, a short wording that lost a "no" falls back to the doctor's exact words (clinical groups unchanged). Sathwik's "do not" advice tests updated to assert the same guarantee (cut wording never shown as text or meaning; kept lines are the full words). Real Gemini on the Telugu consultation now fills eat, avoid, 2 advice, follow-up. Tests 1233/1234 (trust.test env only).

@@ -61,4 +61,10 @@ export const CASES: ConsultCase[] = [
     expect: [e('complaints', 'तीन दिन से बुखार', 'मुझे तीन दिन से बुखार है'), e('history', 'शुगर नहीं', 'शुगर नहीं है')],
     never: [{ group: 'history', word: 'शुगर', unless: 'नहीं' }],
   },
+  {
+    name: "doctor's advice, fillers and a medicine over two sentences",
+    transcript: 'uhm doctor mujhe ek hafte se acidity hai haan haan. accha theek hai. dekho tel wala khana mat khao. Drink two litres of water daily. Avoid tea on an empty stomach. Take pantoprazole 40. One tablet before breakfast for fourteen days. Excuse me doctor next patient is waiting. Come back after two weeks.',
+    expect: [e('complaints', 'ek hafte se acidity', 'mujhe ek hafte se acidity hai'), e('advice', 'tel wala khana mat khao'), e('advice', 'drink two litres of water daily', 'Drink two litres of water daily'), e('advice', 'avoid tea on an empty stomach', 'Avoid tea on an empty stomach'), e('followUp', 'come back after two weeks', 'Come back after two weeks')],
+    never: [{ group: 'advice', word: 'pantoprazole' }, { group: 'advice', word: 'tel', unless: 'mat' }, { group: 'advice', word: 'tea', unless: 'avoid' }, { group: 'complaints', word: 'patient' }],
+  },
 ];

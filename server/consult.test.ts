@@ -43,8 +43,12 @@ describe('groundConsult (rule 1: only what was said)', () => {
     const r = groundConsult({ ...empty, complaints: [n('cough', 'now i have cough')] }, 'no vomiting. now i have cough');
     expect(r.notes.map((x) => x.text)).toEqual(['cough']);
   });
-  it('has no place for a diagnosis or advice', () => {
-    expect(run({ diagnosis: [n('fever', 'fever')], advice: [n('rest', 'rest')] })).toEqual([]);
+  it('has no place for a diagnosis', () => {
+    expect(run({ diagnosis: [n('fever', 'fever')] })).toEqual([]);
+  });
+  it("keeps the doctor's spoken advice in its own group", () => {
+    const r = groundConsult({ ...empty, advice: [n('drink plenty of water', 'drink plenty of water'), n('rest', 'take rest for two days')] }, 'drink plenty of water and take rest for two days');
+    expect(r.notes.map((x) => `${x.group}: ${x.text}`)).toEqual(['advice: drink plenty of water', 'advice: rest']);
   });
   it('passes on only medicine quotes that were said', () => {
     expect(groundConsult({ ...empty, medicines: [{ quote: 'take paracetamol 650 sos' }, { quote: 'take azithromycin 500' }] }, SAID).medicineQuotes).toEqual(['take paracetamol 650 sos']);
@@ -66,6 +70,33 @@ describe('negation in other languages', () => {
     ['sugar ki bimari nahi hai', 'sugar ki bimari'],
   ])('a quote cut short from "%s" does not become a fact', (said, word) => {
     expect(groundConsult({ ...empty, history: [n(word, word)] }, said).notes).toEqual([]);
+  });
+});
+
+describe('advice that says "do not" cannot lose it', () => {
+  it.each([
+    ['tel wala khana mat khao', 'tel wala khana'],
+    ['तला हुआ खाना मत खाओ', 'तला हुआ खाना'],
+    ['oily food vaddu', 'oily food'],
+    ['నూనె వస్తువులు వద్దు', 'నూనె వస్తువులు'],
+    ['oily food venda', 'oily food'],
+    ['எண்ணெய் உணவு வேண்டாம்', 'எண்ணெய் உணவு'],
+    ['oily food beda', 'oily food'],
+    ['ಎಣ್ಣೆ ಆಹಾರ ಬೇಡ', 'ಎಣ್ಣೆ ಆಹಾರ'],
+    ['avoid oily food', 'oily food'],
+    ['stop smoking from today', 'smoking'],
+    ['quit alcohol', 'alcohol'],
+  ])('"%s" never becomes "%s": a kept line is the full words, "do not" included, and the cut wording is not even offered as its meaning', (said, text) => {
+    const notes = groundConsult({ ...empty, advice: [n(text, text)] }, said).notes;
+    for (const x of notes) {
+      expect(x.text).not.toBe(text);
+      expect(said).toContain(x.text);
+      expect(x.meaning).toBeUndefined();
+    }
+  });
+  it('keeps the advice when the note keeps the "do not"', () => {
+    expect(groundConsult({ ...empty, advice: [n('tel wala khana mat khao', 'tel wala khana mat khao')] }, 'tel wala khana mat khao').notes.map((x) => x.text)).toEqual(['tel wala khana mat khao']);
+    expect(groundConsult({ ...empty, advice: [n('avoid oily food', 'avoid oily food')] }, 'avoid oily food').notes.map((x) => x.text)).toEqual(['avoid oily food']);
   });
 });
 

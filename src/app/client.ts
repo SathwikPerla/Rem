@@ -155,7 +155,7 @@ async function call<T>(method: Parameters<typeof api>[0], path: string, body?: u
 }
 
 export const auth = {
-  requestCode: (phone: string) => call('POST', '/api/auth/otp/request', { phone }),
+  requestCode: (phone: string) => call<{ code?: string }>('POST', '/api/auth/otp/request', { phone }),
   verify: (phone: string, code: string) => call<Me>('POST', '/api/auth/otp/verify', { phone, code }),
   acceptInvite: (v: { phone: string; code: string; token: string; name: string }) => call<Me>('POST', '/api/auth/invites/accept', v),
   logout: () => call('POST', '/api/auth/logout', {}),

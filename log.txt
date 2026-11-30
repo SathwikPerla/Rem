@@ -940,3 +940,8 @@ Did: Dockerfile + docker-compose.yml already existed; tested them for real (star
 
 [2026-11-30] User: "i opend this local host link my home screen is blank" then a Safari screenshot (blank localhost:8080).
 Did: Chrome rendered fine (login + setup wizard). Cause in Safari: helmet sent upgrade-insecure-requests (CSP) and HSTS on plain http://localhost; Safari upgrades the script/CSS requests to https, they fail, blank page (Chrome exempts localhost). server/app.ts now sends both only when APP_ORIGIN is https. Test in server/health.test.ts. Docker image rebuilt; headers verified gone. Could not run WebKit locally (not installed). Not pushed.
+
+[2026-11-30] User: "push this code to the main branch and merge tell me if there are any merge conflicts". Did: branch fix/docker-and-safari; merged origin/main (new: WhatsApp click-to-send, d4bad31) - only log.txt conflicted, kept both; full suite 1150/1151 (trust env-only), typecheck, lint clean; PR #5, 5/5 CI green; merged.
+
+[2026-11-30] User: "while docter loging in after he enter the mobile number and ask for the code the codde should be displayed there only and dont say msg will be sent to whatsap".
+Did: /api/auth/otp/request returns the code when OTP_CHANNEL=console and not production (session.showLoginCode); never when codes are really sent. Login screen shows "Your login code" box with "Use this code"; wording no longer mentions WhatsApp ("Get code", "Enter your mobile number to get a 6-digit code"). Removed the dev-only "printed in the server log" line. Tests in server.test (console returns + logs in; whatsapp never returns). src+server tests pass, typecheck, lint clean. Docker rebuilt; verified in Chrome (code shown, Use this code, logs in). Not pushed.

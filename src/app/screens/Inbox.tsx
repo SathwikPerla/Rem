@@ -46,7 +46,7 @@ export default function Inbox() {
       <div className={id ? 'hidden lg:block' : ''}><PageTitle>Inbox</PageTitle></div>
       <div className="lg:grid lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:gap-6">
         <div className={id ? 'hidden lg:block' : ''}>
-          <div role="tablist" aria-label="Inbox sections" className="mb-3 flex gap-1 overflow-x-auto">
+          <div role="tablist" aria-label="Inbox sections" className="mb-3 flex flex-wrap gap-2">
             {SEGMENTS.map((s) => {
               const n = s === 'done' ? undefined : counts?.[s];
               return (

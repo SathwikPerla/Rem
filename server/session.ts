@@ -62,8 +62,15 @@ export const optionalSession = (req: Request) => sessionOf(req);
 
 // ───────────────────────────── login codes ─────────────────────────────
 
+/** The demo phone (DEMO_LOGIN_PHONE + DEMO_LOGIN_CODE): a fixed code, nothing sent. */
+const isDemoPhone = (phone: string) => !!env.DEMO_LOGIN_PHONE && !!env.DEMO_LOGIN_CODE && phone === env.DEMO_LOGIN_PHONE;
+/** Wrong demo codes in the last 10 minutes: the fixed code cannot be guessed by trying (10 tries, then wait). */
+let demoMisses: number[] = [];
+export const resetDemoLogin = () => { demoMisses = []; };
+
 /** Creates and sends a login code. Returns false when the phone has asked for too many in 10 minutes. */
 export async function sendLoginCode(phone: string): Promise<boolean> {
+  if (isDemoPhone(phone)) return true;
   const ph = lookupHash(phone);
   const recent = await db.otpCode.count({ where: { phoneHash: ph, createdAt: { gt: new Date(Date.now() - 10 * 60_000) } } });
   if (recent >= 3) return false;
@@ -77,6 +84,14 @@ export async function sendLoginCode(phone: string): Promise<boolean> {
 
 /** Checks a login code: five tries, expires, works once. */
 export async function consumeLoginCode(phone: string, code: string): Promise<boolean> {
+  if (isDemoPhone(phone)) {
+    const now = Date.now();
+    demoMisses = demoMisses.filter((t) => now - t < 10 * 60_000);
+    if (demoMisses.length >= 10) return false;
+    if (safeEqual(code, env.DEMO_LOGIN_CODE!)) return true;
+    demoMisses.push(now);
+    return false;
+  }
   const ph = lookupHash(phone);
   const otp = await db.otpCode.findFirst({ where: { phoneHash: ph, consumed: false, expiresAt: { gt: new Date() } }, orderBy: { createdAt: 'desc' } });
   if (!otp || otp.attempts >= MAX_ATTEMPTS) return false;

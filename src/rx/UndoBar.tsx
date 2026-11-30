@@ -7,7 +7,7 @@ const last4 = (phone?: string) => (phone ? phone.slice(-4) : '');
 
 /**
  * After Confirm the server holds the plan for 10 seconds (PRODUCT_PLAN decision 9). Undo by tap or by saying "undo" / "cancel".
- * Afterwards: "Sent", or live consent status while the patient is still in the room ("Waiting for Ramesh to tap I agree").
+ * Afterwards: "Sent", or "Prescription saved" with the hand send below while the patient has not agreed on WhatsApp yet.
  */
 export default function UndoBar({ name, phone, hold, consent, patientId }: { name: string; phone?: string; hold: { visitId: string; until: number } | undefined; consent: string; patientId?: string | null }) {
   const [now, setNow] = useState(Date.now());
@@ -41,7 +41,7 @@ export default function UndoBar({ name, phone, hold, consent, patientId }: { nam
   }
   return (
     <div role="status" className="rounded-xl border border-emerald-200 bg-primary-soft p-4 text-base text-emerald-900">
-      {live === 'given' ? <><b>Sent ✓</b> The plan goes to {name} on WhatsApp.</> : live === 'declined' ? <>{name} has declined messages from Rem. Nothing was sent.</> : <><b>Waiting for {name} to tap “I agree” on WhatsApp.</b> The plan is held and goes out as soon as they agree.</>}
+      {live === 'given' ? <><b>Sent ✓</b> The plan goes to {name} on WhatsApp.</> : live === 'declined' ? <>{name} has declined messages from Rem. Nothing was sent.</> : <><b>Prescription saved ✓</b> Send it to {name} on WhatsApp below. Automatic reminders start once {name} agrees on WhatsApp.</>}
     </div>
   );
 }

@@ -44,7 +44,7 @@ export default function TypedComposer() {
           </ul>
         )}
       </div>
-      <div className="grid grid-cols-[1fr_7rem] gap-2">
+      <div className="grid grid-cols-[minmax(0,1fr)_7rem] gap-2">
         <div>
           <label htmlFor="rx-dose" className="mb-1 block text-base font-medium text-ink">Dose</label>
           <input id="rx-dose" className={inputCls} inputMode="decimal" value={dose} onChange={(e) => setDose(e.target.value.replace(',', '.'))} />
@@ -62,7 +62,7 @@ export default function TypedComposer() {
           ))}
         </div>
       </fieldset>
-      <div className="grid grid-cols-[1fr_8rem] gap-2">
+      <div className="grid grid-cols-[minmax(0,1fr)_8rem] gap-2">
         <div>
           <label htmlFor="rx-days" className="mb-1 block text-base font-medium text-ink">For how long</label>
           <input id="rx-days" className={inputCls} inputMode="numeric" value={days} onChange={(e) => setDays(e.target.value.replace(/\D/g, ''))} />

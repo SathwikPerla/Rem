@@ -17,6 +17,7 @@ Every variable the code reads (`server/config.ts`, plus the few read elsewhere).
 | `PORT` | Listen port. Cloud Run sets it (8080); default 8787 | `8080` | no |
 | `HOST` | Bind address, default `0.0.0.0` | `0.0.0.0` | no |
 | `OTP_CHANNEL` | `whatsapp` in production (`console` prints codes to the log: dev only) | `whatsapp` | no |
+| `DEMO_LOGIN_PHONE`, `DEMO_LOGIN_CODE` | Hosted demo only (judges): this one 10-digit phone logs in with the fixed 6-digit code; no code is sent, other phones unchanged, 10 wrong tries per 10 min. Leave unset for real clinics | `9000000001`, `246810` | code: **yes** |
 | `OPS_ALERT_PHONE` | Rem on-call number (10 digits); gets `doctor_alert` when a P0 is unacknowledged at 30 min | `9XXXXXXXXX` | no (personal data: keep out of git) |
 | `OPS_METRICS_TOKEN` | Bearer token for `/metrics` and `/ops/alerts` (min 24 chars). Unset = both return 404 | `openssl rand -hex 24` | **yes** |
 | `GRIEVANCE_CONTACT` | Where a privacy complaint goes (shown in Help & privacy). Default `grievance@rem.health` | `grievance@rem.example.com` | no |

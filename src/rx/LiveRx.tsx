@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import { useSession } from '../app/session';
 import { useSearchParam } from '../app/router';
 import { Banner, Button, Card } from '../app/ui/kit';
@@ -20,6 +20,8 @@ import RxCard from './RxCard';
 import ShowToPatient from './ShowToPatient';
 import TypedComposer from './TypedComposer';
 import SendOnWhatsApp from './SendOnWhatsApp';
+import PhoneActionBar from './PhoneActionBar';
+import { useKeepAwake } from '../lib/wakeLock';
 import UndoBar from './UndoBar';
 import { attachEngine, createPatient, ensurePatient, loadDictionary, openPatient, rxContext, saveDictionary } from './server';
 import { io } from '../core';
@@ -176,6 +178,14 @@ export function LiveRx({ patientId, doctorName = 'your doctor', onDone }: { pati
     }
   };
 
+  // A phone that locks its screen stops the microphone: keep it on while listening, and say so if Rem had to stop.
+  const stoppedHidden = useCallback(() => {
+    if (!store.get().ui.listening) return;
+    toggleDoctorMic();
+    setUi({ banner: 'Rem stopped listening because the screen turned off or you left the app. Tap the mic to continue.' });
+  }, []);
+  useKeepAwake(ui.listening, stoppedHidden);
+
   const recipient = patient?.phone && patient.language
     ? { name: patient.name, phone: patient.phone, language: patient.language, partner: patient.companionOn && patient.companion ? { name: patient.companion.name, phone: patient.companion.phone, language: partnerLang(patient) } : null }
     : null;
@@ -202,7 +212,7 @@ export function LiveRx({ patientId, doctorName = 'your doctor', onDone }: { pati
           <div className="space-y-3">{items.map((it) => <RxCard key={it.id} item={it} readOnly onSay={sayAgain} />)}</div>
         </div>
       ) : (
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
           <div className="space-y-3">
             <PatientStrip onShow={() => setShowPatient(true)} />
             {patient && <DetailsCard />}
@@ -256,6 +266,7 @@ export function LiveRx({ patientId, doctorName = 'your doctor', onDone }: { pati
         </div>
       )}
 
+      {session.phase !== 'sent' && !sheetOpen && !showPatient && <PhoneActionBar hasPatient={!!patient} hasItems={!!items.length} busy={ending} onSend={() => void endConsultation()} />}
       {sheetOpen && recipient && (
         <ConfirmSheet
           items={items} recipient={recipient} doctorName={doctorName} optedIn={optedIn} consentGiven={consent === 'given'}

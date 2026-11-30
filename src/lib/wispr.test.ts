@@ -38,7 +38,7 @@ describe('pause detection', () => {
   it('a short pause inside a sentence does not end it', () => expect(run([[-70, 600], [-20, 800], [-70, 600], [-20, 800], [-70, 2000]])).toEqual(['start', 'end']));
   it('a click shorter than the minimum is not speech', () => expect(run([[-70, 600], [-20, 100], [-70, 3000]])).toEqual([]));
   it('steady noise raises the bar: it is not speech', () => expect(run([[-35, 600], [-33, 3000]])).toEqual([]));
-  it('is cut at the maximum length', () => expect(run([[-70, 600], [-20, 45_050]])).toEqual(['start', 'end']));
+  it('is cut at the maximum length (15 s), so long talk still reaches the screen', () => expect(run([[-70, 600], [-20, 15_050]])).toEqual(['start', 'end']));
 });
 
 describe('the clip sent to the server', () => {

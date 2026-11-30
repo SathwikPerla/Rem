@@ -44,6 +44,14 @@ export async function ensurePatient(p: { name: string; phone: string; language: 
   return r.status === 409 && r.data.error === 'name_mismatch' ? 'name_mismatch' : null;
 }
 
+/** Adds the patient to the clinic now (or finds them by number), so they are in Patients from the start of the prescription. */
+export async function createPatient(p: { name: string; phone: string; language: Lang }): Promise<
+  { ok: true; id: string; consent: string; created: boolean } | { ok: false; existingName?: string; error: string }> {
+  const r = await api<{ patient?: { id: string; consent: string }; error?: string; existingName?: string }>('POST', '/api/patients', p);
+  if (r.ok && r.data.patient) return { ok: true, id: r.data.patient.id, consent: r.data.patient.consent, created: r.status === 201 };
+  return { ok: false, error: r.data?.error ?? 'failed', existingName: r.data?.existingName };
+}
+
 export async function patientConsent(patientId: string): Promise<string | null> {
   const r = await api<{ patient: { consent: string } }>('GET', `/api/patients/${patientId}`);
   return r.ok ? r.data.patient.consent : null;

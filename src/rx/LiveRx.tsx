@@ -3,11 +3,12 @@ import { useSession } from '../app/session';
 import { useSearchParam } from '../app/router';
 import { Banner, Button, Card } from '../app/ui/kit';
 import { Icon } from '../app/ui/Icon';
-import { partnerLang, sessionPatient } from '../core';
-import { addSkipped, armAnswer, askField, cancel, dropSkipped, editTranscript, handleDoctorText, organiseNotes, readBack } from '../engine';
+import { partnerLang, patchSession, sessionPatient } from '../core';
+import { addSkipped, armAnswer, askField, cancel, dropSkipped, editTranscript, handleDoctorText, handleHeard, organiseNotes, readBack, TYPED_CONSULTATION_WORDS } from '../engine';
 import { LANG_NAME } from '../lib/i18n';
 import { itemStatus } from '../lib/item';
-import { hasNonEnglish, toEnglish } from '../lib/normalize';
+import { hasNonEnglish, normalize, toEnglish } from '../lib/normalize';
+import { parseDictation } from '../lib/parser';
 import { speechCfg, speechPath, voiceAvailable } from '../lib/wispr';
 import { toggleDoctorMic } from '../mic';
 import { emptySession, initialState, setPersistence, setUi, store, useStore } from '../state';
@@ -19,7 +20,7 @@ import RxCard from './RxCard';
 import ShowToPatient from './ShowToPatient';
 import TypedComposer from './TypedComposer';
 import UndoBar from './UndoBar';
-import { attachEngine, ensurePatient, loadDictionary, openPatient, rxContext, saveDictionary } from './server';
+import { attachEngine, createPatient, ensurePatient, loadDictionary, openPatient, rxContext, saveDictionary } from './server';
 import { io } from '../core';
 
 const last4 = (p?: string) => (p ? p.slice(-4) : '');
@@ -37,6 +38,7 @@ export function LiveRx({ patientId, doctorName = 'your doctor', onDone }: { pati
   const [sheetClosed, setSheetClosed] = useState(false);
   const [showPatient, setShowPatient] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const [patientNote, setPatientNote] = useState<string | null>(null);
 
   const session = useStore((s) => s.session);
   const ui = useStore((s) => s.ui);
@@ -132,6 +134,47 @@ export function LiveRx({ patientId, doctorName = 'your doctor', onDone }: { pati
     return r.id;
   };
 
+  // "Start prescription" on the form: the patient is added to the clinic now (or found by number, with their health details), and the
+  // prescription starts with everything already heard or filled in.
+  const startPatient = async (p: { name: string; phone: string; language: Patient['language'] & string }) => {
+    const r = await createPatient(p);
+    if (!r.ok) return { error: r.error, existingName: r.existingName };
+    await handleDoctorText(`New patient ${p.name}, ${p.phone}, reminders in ${LANG_NAME[p.language]}`);
+    setServerId(r.id);
+    setConsent(r.consent);
+    const h = await openPatient(r.id);
+    if (h) {
+      setOptedIn(h.optedIn);
+      patchSession({ details: h.details, detailsLoaded: true });
+    }
+    setPatientNote(r.created ? `${p.name} added to your patients.` : `${p.name} is already your patient: their health details are loaded.`);
+    return null;
+  };
+
+  // "End consultation": the mic stops, the last clip is transcribed, the form is filled one last time from everything said and written, and
+  // the read-back opens. Confirming it sends the plan, the reminders and the prescription PDF on WhatsApp (rule 2: never before that).
+  const [ending, setEnding] = useState(false);
+  const [endNote, setEndNote] = useState<string | null>(null);
+  const endConsultation = async () => {
+    setEnding(true);
+    setEndNote(null);
+    try {
+      if (store.get().ui.listening) toggleDoctorMic();
+      for (let i = 0; i < 60 && store.get().ui.transcribing; i++) await new Promise((r) => setTimeout(r, 250));
+      await organiseNotes();
+      setSheetClosed(false);
+      await readBack();
+      // The read-back only opens when every card is complete: say which card stops it and go there.
+      const open = store.get().session.items.filter((i) => itemStatus(i) !== 'green');
+      if (open.length) {
+        setEndNote(`${open.length === 1 ? `${open[0].name} needs` : `${open.length} cards need`} you before the prescription can be sent. Fix the highlighted card${open.length === 1 ? '' : 's'}, then tap End consultation again.`);
+        document.getElementById(`card-${open[0].id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    } finally {
+      setEnding(false);
+    }
+  };
+
   const recipient = patient?.phone && patient.language
     ? { name: patient.name, phone: patient.phone, language: patient.language, partner: patient.companionOn && patient.companion ? { name: patient.companion.name, phone: patient.companion.phone, language: partnerLang(patient) } : null }
     : null;
@@ -153,7 +196,7 @@ export function LiveRx({ patientId, doctorName = 'your doctor', onDone }: { pati
       {session.phase === 'sent' ? (
         <div className="space-y-3">
           <UndoBar name={patient?.name ?? 'the patient'} phone={patient?.phone} hold={session.hold} consent={consent} patientId={serverId} />
-          {!session.hold && <Button variant="primary" onClick={() => { store.set({ session: emptySession() }); setServerId(null); onDone?.(); }}>Next patient</Button>}
+          {!session.hold && <Button variant="primary" onClick={() => { store.set({ session: emptySession() }); setServerId(null); setPatientNote(null); onDone?.(); }}>Next patient</Button>}
           <div className="space-y-3">{items.map((it) => <RxCard key={it.id} item={it} readOnly onSay={sayAgain} />)}</div>
         </div>
       ) : (
@@ -193,7 +236,7 @@ export function LiveRx({ patientId, doctorName = 'your doctor', onDone }: { pati
             <FreeText />
           </div>
           <div className="space-y-3">
-            <NotesPanel doctorName={doctorName} />
+            <NotesPanel doctorName={doctorName} onStartPatient={startPatient} patientNote={patientNote} onEnd={endConsultation} canEnd={!!items.length && !ending} endNote={hasProblem ? endNote : null} />
             {!!items.length && <h2 className="pt-1 text-sm font-semibold uppercase tracking-wide text-subtle">Medicine, routine and follow-up cards · change them here</h2>}
             {items.map((it) => <RxCard key={session.flash?.itemId === it.id ? `${it.id}:${session.flash.n}` : it.id} item={it} readOnly={false} flashN={session.flash?.itemId === it.id ? session.flash.n : undefined} onSay={sayAgain} />)}
           </div>
@@ -206,7 +249,7 @@ export function LiveRx({ patientId, doctorName = 'your doctor', onDone }: { pati
             <Button variant="danger" onClick={() => void cancel()}>Cancel</Button>
             {hasProblem && <button type="button" className="min-h-12 text-base font-medium text-amber-900 underline" onClick={showFirst}>{needing.length} card{needing.length === 1 ? '' : 's'} need{needing.length === 1 ? 's' : ''} you · Show</button>}
             <div className="ml-auto">
-              {session.phase === 'readback' && !hasProblem ? <Button variant="primary" onClick={() => setSheetClosed(false)}>Open read-back</Button> : <Button variant="primary" disabled={!items.length} onClick={() => { void organiseNotes(); void readBack(); }}>Done · read back</Button>}
+              {session.phase === 'readback' && !hasProblem ? <Button variant="primary" onClick={() => setSheetClosed(false)}>Open read-back</Button> : <Button variant="primary" icon="check" disabled={!items.length || ending} title={!items.length ? 'Add at least one medicine first' : undefined} onClick={() => void endConsultation()}>{ending ? 'Ending…' : 'End consultation'}</Button>}
             </div>
           </div>
         </div>
@@ -322,11 +365,28 @@ function OpenQuestion({ canListen }: { canListen: boolean }) {
   );
 }
 
+/** A sentence that names a medicine the app knows ("Dolo 650 twice a day"), read by the app's own parser. */
+const looksLikeMedicine = (t: string) => parseDictation(normalize(t), []).items.some((it) => it.type === 'medicine' && it.nameState === 'ok');
+
 /** The same input as the mic, in words: also how a patient is started, a routine or follow-up is added, or a card is corrected. */
 function FreeText() {
   const [text, setText] = useState('');
   return (
-    <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (text.trim()) { void handleDoctorText(text); setText(''); } }}>
+    <form className="flex gap-2" onSubmit={(e) => {
+      e.preventDefault();
+      if (!text.trim()) return;
+      // A pasted or typed consultation is read like speech heard in the room (only clearly prescribed medicines become cards, and it never
+      // runs into the last card), then fills the form. A short line is a command or dictation, as before.
+      // Several sentences (pasted notes, a typed conversation) are read like speech; one line is dictation or a command, as before.
+      const long = text.trim().split(/\s+/).length >= TYPED_CONSULTATION_WORDS;
+      const parts = text.trim().split(/(?<=[.!?।])\s+/).filter(Boolean);
+      // Before the patient is set, each sentence on its own: a medicine is held for the patient, the rest is kept as the conversation.
+      const run = parts.length > 1 && sessionPatient() ? handleHeard(text)
+        : parts.length > 1 ? parts.reduce((p, part) => p.then(() => (looksLikeMedicine(part) ? handleDoctorText(part) : handleHeard(part))), Promise.resolve())
+        : handleDoctorText(text);
+      void run.then(() => { if (long) void organiseNotes(); });
+      setText('');
+    }}>
       <input aria-label="Type instead of speaking" className="min-h-12 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 text-base" placeholder="Type here, e.g. New patient Ramesh, 9876543210, in Telugu" value={text} onChange={(e) => setText(e.target.value)} />
       <Button type="submit">Send</Button>
     </form>

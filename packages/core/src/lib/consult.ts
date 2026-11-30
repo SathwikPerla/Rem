@@ -9,7 +9,7 @@ import { normalize } from './normalize';
 export const NOTE_GROUPS: NoteGroup[] = ['problem', 'complaints', 'currentMedicines', 'history', 'allergies', 'vitals', 'tests', 'eat', 'avoid', 'advice', 'lifestyle', 'followUp'];
 export const NOTE_LABEL: Record<NoteGroup, string> = {
   problem: 'Problem, as the doctor named it', complaints: 'Complaints', currentMedicines: 'Medicines the patient already takes', history: 'Past health', allergies: 'Allergies', vitals: 'Readings', tests: 'Tests and reports',
-  eat: 'Foods to eat', avoid: 'Foods and things to avoid', advice: 'What to do and when', lifestyle: 'Habits', followUp: 'Follow-up',
+  eat: 'Foods to eat', avoid: 'Things to avoid', advice: 'What to do and when', lifestyle: 'Habits', followUp: 'Follow-up',
 };
 /** Accepted lines in these groups go to the patient with the plan, in the patient's language. Every other group stays in the record. */
 export const PATIENT_GROUPS: NoteGroup[] = ['eat', 'avoid', 'advice'];
@@ -31,6 +31,10 @@ const NEGATION = /\b(?:no|not|never|denies|without|don'?t|isn'?t|doesn'?t|avoid|
 // Telugu "don't" is often a verb ending: thinakandi (don't eat), tagakandi (don't drink), cheyakandi (don't do).
 const INDIC_NEGATION = /\b(?:nahi|nahin|nhi|ledu|levu|kaadu|illa|illai|mat|vaddu|vadhu|venda|vendam|beda|bedi|[a-z]+akandi)\b|नहीं|नही|मत|లేదు|లేవు|కాదు|వద్దు|இல்லை|வேண்டாம்|ಇಲ್ಲ|ಬೇಡ/i;
 const RELATIVE = /\b(?:family|mother|father|brother|sister|mummy|papa|son|daughter|child|children|wife|husband|beta|beti|maa|bhai|behen|bahen|didi|nana|nani|dada|dadi|pati|patni)\b|माँ|मां|पिता|पापा|అమ్మ|నాన్న|அம்மா|அப்பா|ಅಮ್ಮ|ಅಪ್ಪ/i;
+/** "Em ledu, …" / "Kuch nahi, …" at the start of a line is a filler ("well, nothing much"), not a "no" about what follows. */
+const LEADING_FILLER = /^\s*(?:(?:okay|ok|haan|accha|achha|inka|ante)[\s,]+)*(?:em|emi|emee|kuch)\s+(?:ledu|nahi|nahin)\s*[,.]\s*/i;
+const dropFiller = (s: string) => s.replace(LEADING_FILLER, '');
+
 
 /** Words read on each side of a quote, within its sentence: enough to see a "no", a relative or a question that the quote left out. */
 const BEFORE = 5;
@@ -63,6 +67,8 @@ interface Span {
   quote: string;
   after: string;
   question: boolean;
+  /** From the start of the sentence before to the end of the quote: where a duration said just before may come from. */
+  context: string;
 }
 
 /** Every place the quote was said. A model may cut a quote short, so each place is judged with its surroundings. */
@@ -79,12 +85,15 @@ function spans(transcript: string, said: Said[], quote: string): Span[] {
     while (end + 1 < said.length && end - last < AFTER && said[end + 1].sentence === said[last].sentence && !CLAUSE_END.test(said[end].word)) end++;
     const lead = said.slice(Math.max(start, i - 3), i + Math.min(q.length, 2)).map((w) => w.word).join(' ');
     const after = transcript.slice(said[last].to, said[end].to);
+    let ctx = i;
+    while (ctx > 0 && said[ctx - 1].sentence >= said[i].sentence - 1) ctx--;
     out.push({
       text: transcript.slice(said[start].from, said[last].to) + (INDIC_NEGATION.test(after) ? after : ''),
       before: transcript.slice(said[start].from, said[i].from),
       quote: transcript.slice(said[i].from, said[last].to),
       after,
       question: said[i].question || ASKED.test(lead),
+      context: transcript.slice(said[ctx].from, said[last].to),
     });
   }
   return out;
@@ -99,7 +108,7 @@ function saidInQuote(text: string, quote: string): boolean {
 
 /** A note may not drop a "no" or a relative: "no diabetes" is not diabetes, and a mother's asthma is not the patient's. */
 function keepsMeaning(text: string, at: Span): boolean {
-  const negated = NEGATION.test(`${at.before} ${at.quote}`) || INDIC_NEGATION.test(`${at.quote} ${at.after}`);
+  const negated = NEGATION.test(`${at.before} ${at.quote}`) || INDIC_NEGATION.test(`${dropFiller(at.quote)} ${at.after}`);
   if (negated && !NEGATION.test(text) && !INDIC_NEGATION.test(text)) return false;
   return !RELATIVE.test(`${at.before} ${at.quote}`) || RELATIVE.test(text);
 }
@@ -120,11 +129,49 @@ function photoKeepsMeaning(text: string, reading: string): boolean {
  * reading, never used unless the doctor chooses it. Clinical facts (problem, history, allergies …) get no such allowance.
  */
 const REWORD_OK: NoteGroup[] = ['eat', 'avoid', 'advice', 'followUp'];
-const AVOIDS = /\b(?:avoid|stop|don'?t|do not|no|not|never|without)\b/i;
+
+/**
+ * Words said in an Indian language, in its script or in Latin letters ("sugar ledu", "tel wala khana mat khao", "thinakandi"): such a line
+ * may be shown translated into English. A line said in English never is (a different English word would be a swap, not a translation).
+ */
+const INDIC_SCRIPT = /[\u0900-\u0DFF]/;
+const INDIC_WORDS = new RegExp('\\b(?:' + [
+  // Hindi
+  'hai', 'hain', 'hoon', 'tha', 'thi', 'nahi', 'nahin', 'nhi', 'mat', 'aur', 'ka', 'ki', 'ke', 'ko', 'se', 'mein', 'karo', 'kariye', 'kijiye', 'lijiye', 'lo', 'khao', 'khaiye', 'piyo', 'piyiye', 'roz', 'subah', 'raat', 'baad', 'pehle', 'wala', 'wali', 'baar', 'din', 'hafte', 'mahine', 'dawa', 'goli', 'khana', 'paani', 'thanda', 'garam', 'zyada', 'kam', 'thoda', 'bahut', 'phir', 'milte', 'aana', 'aaiye', 'dikhana', 'chahiye', 'kuch',
+  // Telugu
+  'ledu', 'levu', 'undi', 'unnayi', 'ante', 'inka', 'roju', 'rojulu', 'meeru', 'mee', 'nenu', 'naa', 'chesi', 'cheyandi', 'vaddu', 'tarvatha', 'tarvata', 'taruvata', 'malli', 'randi', 'raavali', 'kavali', 'chala', 'konchem', 'ekkuva', 'takkuva', 'udayam', 'ratri', 'rathri', 'madhyahnam', 'bhojanam', 'mundu', 'okasari', 'rendu', 'moodu', 'saarlu', 'sarlu', 'vaaram', 'nela', 'kuda', 'sare', 'kaadu', 'paina', 'paine',
+  // Tamil
+  'illa', 'illai', 'venda', 'vendam', 'saapidunga', 'saapdunga', 'kudinga', 'seyyunga', 'naal', 'appuram', 'munnadi', 'pinnadi', 'thanni', 'romba', 'konjam',
+  // Kannada
+  'beda', 'bedi', 'maadi', 'tinni', 'kudiyiri', 'dina', 'aamele', 'mele', 'munche', 'swalpa', 'jaasti',
+].join('|') + ')\\b|[a-z]{2,}(?:andi|indi|undi|akandi|ijiye|iyega|ulu|alu|unga|kollu)\\b', 'i');
+/** Number words said without a unit, which normalize() leaves as words ("zone two", "do baar"). */
+const NUMBER_WORDS: Record<string, number> = {
+  one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, once: 1, twice: 2, thrice: 3, half: 0.5,
+  ek: 1, do: 2, teen: 3, char: 4, chaar: 4, paanch: 5, panch: 5, chhe: 6, saat: 7, aath: 8, nau: 9, das: 10, aadha: 0.5,
+  okati: 1, oka: 1, rendu: 2, moodu: 3, mudu: 3, naalugu: 4, aidu: 5, aaru: 6, eedu: 7, enimidi: 8, tommidi: 9, padi: 10, ara: 0.5,
+  onnu: 1, moonu: 3, naalu: 4, anju: 5, ondu: 1, eradu: 2, mooru: 3, nalku: 4,
+};
+const EN_NUMBER_WORDS = new Set(['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'once', 'twice', 'thrice', 'half']);
+/** Numbers in words said (any language) or, with `english`, in an English line ("Do not…" is not Hindi "do" = 2). */
+const numbersIn = (s: string, english = false) => new Set([
+  ...(s.match(/\d+(?:\.\d+)?/g) ?? []).map(Number),
+  ...(english ? [] : (normalize(s).match(/\d+(?:\.\d+)?/g) ?? []).map(Number)),
+  ...tokens(s).filter((w) => !english || EN_NUMBER_WORDS.has(w)).map((w) => NUMBER_WORDS[w]).filter((n): n is number => n !== undefined),
+]);
+/** A translation may not bring a number (a dose, a duration, a count) that the words said do not have: "Mujhe headache" is not "for 3 days". */
+function numbersKept(text: string, said: string): boolean {
+  const have = numbersIn(said);
+  // "come at once" means now, not one time.
+  return [...numbersIn(text.replace(/\bat once\b/gi, ' '), true)].every((n) => have.has(n));
+}
+
+export const notEnglish = (s: string) => INDIC_SCRIPT.test(s) || INDIC_WORDS.test(s);
+const AVOIDS = /\b(?:avoid|stop|don'?t|do not|no|not|never|without|unwell|unable|uncomfortable|unhappy|loss of)\b/i;
 
 /** A meaning may not drop a "no" or a relative either; "avoid" counts as keeping a "no". */
 function meaningKeeps(meaning: string, at: { before: string; quote: string; after: string } | null, reading?: string): boolean {
-  const negated = at ? NEGATION.test(`${at.before} ${at.quote}`) || INDIC_NEGATION.test(`${at.quote} ${at.after}`) : NEGATION.test(reading ?? '') || INDIC_NEGATION.test(reading ?? '');
+  const negated = at ? NEGATION.test(`${at.before} ${at.quote}`) || INDIC_NEGATION.test(`${dropFiller(at.quote)} ${at.after}`) : NEGATION.test(reading ?? '') || INDIC_NEGATION.test(dropFiller(reading ?? ''));
   if (negated && !AVOIDS.test(meaning) && !INDIC_NEGATION.test(meaning)) return false;
   return !at || !RELATIVE.test(`${at.before} ${at.quote}`) || RELATIVE.test(meaning);
 }
@@ -144,44 +191,57 @@ export function groundConsult(raw: unknown, transcript: string, opts: GroundOpti
   for (const group of NOTE_GROUPS) {
     for (const entry of list(o[group])) {
       const e = (entry ?? {}) as Record<string, unknown>;
-      let text = str(e.text, 200);
+      const modelText = str(e.text, 200);
       const quote = str(e.quote, 400);
-      if (!text || !quote) continue;
+      if (!modelText || !quote) continue;
       const fromPhoto = e.source === 'photo';
-      let meaning = str(e.meaning, 200) ?? undefined;
-      // Reworded (usually translated into English): kept only for instructions, as the doctor's own words, with the rewording as its meaning.
-      if (!saidInQuote(text, quote)) {
-        if (!REWORD_OK.includes(group)) continue;
-        meaning = text;
-        text = '';
-      }
+      const grounded = saidInQuote(modelText, quote);
+      // Said in an Indian language: seen in the words themselves, or stated by the model for a line whose words the list does not know.
+      const indic = notEnglish(quote) || e.said_in === 'other';
+      // The English to show: the model's line when it is a translation, or its separate "meaning". Only for words not said in English.
+      const english = indic ? (grounded ? str(e.meaning, 200) : modelText) : null;
+      let text: string = grounded ? modelText : '';
+      let meaning: string | undefined = !indic && !grounded ? modelText : undefined;
+      // English said in other words ("influenza" for "viral fever") is a swap, not a translation: only instructions keep it, as said.
+      if (!grounded && !indic && !REWORD_OK.includes(group)) continue;
       let shown: string;
+      let ok: (t: string) => boolean;
       if (fromPhoto) {
         if (!opts.photo) continue;
         if (!text) text = quote.slice(0, 200);
         if (!photoKeepsMeaning(text, quote)) continue;
-        if (meaning && !meaningKeeps(meaning, null, quote)) meaning = undefined;
+        ok = (t) => meaningKeeps(t, null, quote) && numbersKept(t, quote);
         shown = quote;
       } else {
         const places = spans(transcript, said, quote);
         if (!places.length || places.some((p) => p.question)) continue;
-        // The doctor's words with what came just before them: a "no" said in front stays with the line.
-        if (!text) text = places[0].text.slice(0, 200);
         // Said twice in different ways ("no fever" ... "fever now") is left to the doctor's transcript: every place must agree.
-        if (!places.every((p) => keepsMeaning(text!, p))) {
-          // An instruction whose short wording lost a "no" (often a filler like "em ledu" in front) is kept in the doctor's exact words.
-          if (!REWORD_OK.includes(group) || text === places[0].text.slice(0, 200)) continue;
+        // Numbers may come from the quote or the sentence just before it ("teen din se … . Headache, fever hai"), never from further away.
+        ok = (t) => places.every((p) => meaningKeeps(t, p) && numbersKept(t, p.context));
+        // The doctor's words with what came just before them: a "no" said in front stays with the line.
+        const exact = places[0].text.slice(0, 200);
+        if (!text) text = exact;
+        if (!places.every((p) => keepsMeaning(text, p))) {
+          // A short wording that lost a "no" (often a filler like "em ledu" in front) falls back to the exact words, for instructions.
+          if (text === exact || !(REWORD_OK.includes(group) || english)) continue;
           meaning = meaning ?? text;
-          text = places[0].text.slice(0, 200);
-          if (!places.every((p) => keepsMeaning(text!, p))) continue;
+          text = exact;
+          if (!places.every((p) => keepsMeaning(text, p))) continue;
         }
-        if (meaning && !places.every((p) => meaningKeeps(meaning!, p))) meaning = undefined;
         shown = places[0].text;
       }
+      let translatedNote = false;
+      if (english && ok(english)) {
+        // Said in Telugu, Hindi, Tamil or Kannada (or mixed): the line is the English, the words said are kept beside it to check.
+        text = english;
+        meaning = undefined;
+        translatedNote = true;
+      } else if (!grounded && !REWORD_OK.includes(group)) continue; // a clinical fact whose translation lost a "no" or a relative
+      if (meaning && !ok(meaning)) meaning = undefined;
       const key = `${group}:${tokens(text).join(' ')}`;
       if (seen.has(key)) continue;
       seen.add(key);
-      const note: ConsultNote = { group, text, quote: shown, source: fromPhoto ? 'photo' : 'voice', ...(meaning && meaning.toLowerCase() !== text.toLowerCase() ? { meaning } : {}) };
+      const note: ConsultNote = { group, text, quote: shown, source: fromPhoto ? 'photo' : 'voice', ...(translatedNote ? { translated: true } : {}), ...(meaning && meaning.toLowerCase() !== text.toLowerCase() ? { meaning } : {}) };
       const translated = str(e.patientText, 300);
       if (PATIENT_GROUPS.includes(group) && translated && opts.language && opts.language !== 'en') note.patientText = translated;
       notes.push(note);

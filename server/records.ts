@@ -7,12 +7,12 @@ import { patientLanguage, patientName, patientPhone, visitItems } from './helper
 import { loadPatient } from './people';
 import { S } from './strings';
 
-const dir = join(dirname(fileURLToPath(import.meta.url)), 'fonts');
-const FONT: Record<Lang, string> = { en: 'NotoSans-Regular.ttf', hi: 'NotoSansDevanagari-Regular.ttf', te: 'NotoSansTelugu-Regular.ttf', ta: 'NotoSansTamil-Regular.ttf', kn: 'NotoSansKannada-Regular.ttf' };
-const LATIN = /[\x00-\x7F–—•‘’“”]/;
+export const dir = join(dirname(fileURLToPath(import.meta.url)), 'fonts');
+export const FONT: Record<Lang, string> = { en: 'NotoSans-Regular.ttf', hi: 'NotoSansDevanagari-Regular.ttf', te: 'NotoSansTelugu-Regular.ttf', ta: 'NotoSansTamil-Regular.ttf', kn: 'NotoSansKannada-Regular.ttf' };
+const LATIN = /[\x00-\x7F–—•·‘’“”]/;
 
 /** Draw text where Latin runs (medicine names, digits) use Noto Sans and the rest uses the patient's script font. */
-function mixed(doc: PDFKit.PDFDocument, text: string, lang: Lang, size: number, opts: PDFKit.Mixins.TextOptions = {}) {
+export function mixed(doc: PDFKit.PDFDocument, text: string, lang: Lang, size: number, opts: PDFKit.Mixins.TextOptions = {}) {
   doc.fontSize(size);
   const runs: { latin: boolean; s: string }[] = [];
   for (const ch of text) {

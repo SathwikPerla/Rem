@@ -306,6 +306,10 @@ function overheardChange(old: Item, heard: Item): Item {
   return syncItem({ ...out, uncertain: [...unclear], ...(was.length ? { heardChange: `was ${was.join(', ')}` } : {}) });
 }
 
+const wordCount = (t: string) => t.trim().split(/\s+/).filter(Boolean).length;
+/** Typed text this long is consultation text (pasted notes, a typed conversation), not a short command. */
+export const TYPED_CONSULTATION_WORDS = 6;
+
 /** The whole conversation is kept with the visit, whether or not it made a card. */
 function record(text: string) {
   patchSession((x) => ({ transcript: x.transcript ? `${x.transcript} ${text}` : text }));
@@ -383,12 +387,28 @@ async function processText(raw: string, confidence: number) {
   }
 
   if (!inProgress()) {
+    // A medicine typed before the patient is set is held, and becomes a card as soon as the patient is set (never dropped silently).
+    if (s.phase !== 'sent' && parseDictation(n, dictWords()).items.some((it) => it.type === 'medicine')) {
+      record(applied);
+      patchSession((x) => ({ pendingMeds: [...(x.pendingMeds ?? []), applied] }));
+      await say('Noted. It becomes a card when you set the patient.');
+      return;
+    }
+    // Typed or pasted consultation text before the patient is named is kept, like speech, so the form can be filled from it.
+    if (s.phase !== 'sent' && wordCount(applied) >= TYPED_CONSULTATION_WORDS) {
+      record(applied);
+      noteDetails(applied);
+      await say('Added to the conversation. Set the patient to add medicines.');
+      return;
+    }
     await say(s.phase === 'sent'
       ? 'The plan was sent. Say "new patient" to start the next one.'
       : 'Say "new patient" first, with the name, phone number and reminder language.');
     return;
   }
   const touched = await dictation(n, applied, confidence);
+  // What was typed is part of the conversation even when it makes no card (advice, foods, the problem), so the form is filled from it too.
+  if (!touched) record(applied);
   if (store.get().session.phase === 'readback') {
     if (!touched) await say("I didn't apply that. Please say it again, or say confirm.");
     else await afterChange();
@@ -422,6 +442,7 @@ async function newPatient(applied: string) {
   // What was heard, filled in or photographed before the patient was named belongs to this consultation: it is kept, not wiped.
   const prev = st.session;
   const carried = !prev.patientId && prev.phase !== 'sent' ? { transcript: prev.transcript, notes: prev.notes, notesRun: prev.notesRun, photos: prev.photos, skipped: prev.skipped } : {};
+  const held = !prev.patientId && prev.phase !== 'sent' ? prev.pendingMeds ?? [] : [];
   store.set({
     session: {
       ...emptySession(), ...carried, patientId: patient.id, phase: 'dictating',
@@ -436,6 +457,12 @@ async function newPatient(applied: string) {
     patchSession({ pending: q.pending });
     await say(q.text);
   } else await greetPatient(sessionPatient()!, returning);
+  // Medicines typed before the patient was set become cards now, read as typed (already in the transcript, so it is not added again).
+  for (const t of held) {
+    const keep = store.get().session.transcript;
+    await dictation(normalize(t), t, 1);
+    patchSession({ transcript: keep });
+  }
 }
 
 async function greetPatient(p: Patient, returning = false) {
@@ -651,7 +678,15 @@ export async function organiseNotes(force = false): Promise<void> {
   patchSession((x) => {
     const kept = (x.notes ?? []).filter((n) => n.state !== 'new');
     const known = new Set(kept.map(noteKey));
-    return { notesRun: { status: 'done', from }, notes: [...kept, ...r.notes.filter((n) => !known.has(noteKey(n))).map((n): SessionNote => ({ ...n, id: uid(), state: 'new' }))] };
+    // A proposal that comes back again keeps its id, so a line the doctor is reading or editing stays put while the form refills.
+    const before = new Map((x.notes ?? []).filter((n) => n.state === 'new').map((n) => [noteKey(n), n.id]));
+    // When the doctor speaks again after an earlier fill, the lines that are new this time are marked, so the update is easy to see.
+    const refill = !!x.notes?.length;
+    const added = r.notes.filter((n) => !known.has(noteKey(n))).map((n): SessionNote => {
+      const id = before.get(noteKey(n));
+      return { ...n, id: id ?? uid(), state: 'new', ...(refill && !id ? { fresh: true } : {}) };
+    });
+    return { notesRun: { status: 'done', from }, notes: [...kept.map(({ fresh: _f, ...k }) => k), ...added] };
   });
   // A medicine the model noticed that has no card is only offered, read by the app's own parser from the words said.
   for (const quote of r.medicineQuotes) {
@@ -741,6 +776,11 @@ export function editNote(id: string, text: string) {
   const next: SessionNote = changed ? { ...note, text: t, source: 'typed', patientText: undefined, meaning: undefined, state: 'accepted' } : { ...note, state: 'accepted' };
   patchSession((x) => ({ notes: x.notes!.map((n) => (n.id === id ? next : n)) }));
   void cardsFromNote(next);
+}
+
+/** The doctor checked the whole form and accepts every line still proposed, in one tap. */
+export function acceptAllNotes() {
+  for (const n of store.get().session.notes ?? []) if (n.state === 'new') decideNote(n.id, 'accepted');
 }
 
 export function decideNote(id: string, state: 'accepted' | 'ignored') {
@@ -1030,6 +1070,42 @@ export async function askField(itemId: string, field: 'dose' | 'times' | 'durati
 }
 
 /** Doctor typed a dose on the card. It goes through the same plausibility re-entry as a spoken dose. */
+/**
+ * The doctor types what a card is missing ("1-0-1 after food for 5 days", "morning and night", "5 days", "twice a day"). Everything in
+ * the text is applied at once, read by the app's own parser together with the card's name and dose; what the card already had stays.
+ * Anything still unclear stays marked on the card (rule 3), and a line that cannot be read is said so, on the card's own terms.
+ */
+export function fillMissing(itemId: string, text: string): Promise<void> {
+  chain = chain.then(async () => {
+    const it = getItem(itemId);
+    const typed = text.trim();
+    if (!it || !typed) return;
+    const base = `${it.name} ${it.dose !== undefined ? `${it.dose} ${it.unit ?? 'mg'}` : ''}`;
+    const read = reparseSegment(it, normalize(`${base} ${typed}`), dictWords());
+    if (!read) {
+      await say(`Sorry, I could not read that for ${it.name}. Type the times and the days, for example: 1-0-1 after food for 5 days.`);
+      return;
+    }
+    const gaveTimes = read.schedule.length > 0 || !!read.proposal;
+    const gaveDays = read.durationValue !== undefined;
+    updateItem(itemId, (x) => ({
+      ...read,
+      name: x.name, nameState: x.nameState, candidates: x.candidates, typed: x.typed, heardAs: x.heardAs, brand: x.brand,
+      ...(read.dose === undefined && x.dose !== undefined ? { dose: x.dose, unit: x.unit } : {}),
+      ...(!gaveTimes ? { schedule: x.schedule, freq: x.freq, proposal: x.proposal } : {}),
+      ...(!gaveDays ? { durationValue: x.durationValue, durationUnit: x.durationUnit, durationDays: x.durationDays } : {}),
+      uncertain: read.uncertain.filter((u) => !(u === 'times' && gaveTimes && !read.uncertain.includes('times')) && !(u === 'duration' && gaveDays)),
+    }));
+    // The card's open question (if any) has been answered by what was typed.
+    const p = store.get().session.pending;
+    if (p && 'itemId' in p && p.itemId === itemId) patchSession({ pending: null });
+    log('doctor', `${it.name}: ${typed}`);
+    record(`${it.name} ${typed}`);
+    await afterChange();
+  }).catch((e) => console.error(e));
+  return chain;
+}
+
 export async function typeDose(itemId: string, text: string) {
   const it = getItem(itemId);
   const m = text.trim().replace(',', '.').match(/^(\d+(?:\.\d+)?)\s*(mg|mcg|g|iu|units?|ml)?$/i);

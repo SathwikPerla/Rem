@@ -33,11 +33,12 @@ export type VadEvent = 'start' | 'end' | null;
 export interface VadOpts { floorMs: number; minSpeechMs: number; pauseMs: number; maxMs: number; marginDb: number; minDb: number }
 /** Quiet frames (50 ms each) the rolling noise floor is taken from. */
 const FLOOR_FRAMES = 60;
-export const VAD_DEFAULTS: VadOpts = { floorMs: 500, minSpeechMs: 150, pauseMs: 1300, maxMs: 45_000, marginDb: 10, minDb: -50 };
+export const VAD_DEFAULTS: VadOpts = { floorMs: 500, minSpeechMs: 150, pauseMs: 1300, maxMs: 15_000, marginDb: 10, minDb: -50 };
 
 /**
  * Cuts speech into utterances from mic levels (dBFS) fed every ~50 ms. The first `floorMs` set the room's noise floor; speech is a level
- * `marginDb` above it (never below `minDb`). An utterance ends after `pauseMs` of quiet, or at `maxMs`.
+ * `marginDb` above it (never below `minDb`). An utterance ends after `pauseMs` of quiet, or at `maxMs` (15 s: in a long stretch of talk
+ * the words still reach the screen, and the prescription form, every few seconds).
  */
 export class Vad {
   private floor: number[] = [];

@@ -48,7 +48,7 @@ beforeEach(resetDb);
 /** The patient (as one clinic knows them) created by the test. */
 const patient = async () => (await db.clinicPatient.findFirst({ include: patientInclude }))!;
 const text = (m: Pick<Message, 'bodyEnc'>) => decrypt(m.bodyEnc!);
-const pdfMessages = async () => db.message.count({ where: { side: 'patient', kind: 'document' } });
+const pdfMessages = async () => db.message.count({ where: { side: 'patient', kind: 'document', attachment: 'records_pdf' } });
 
 const inbound = (agent: request.Agent, from: string, text: string, payload?: string) => agent.post('/api/dev/inbound').send({ from, text, payload }).expect(200);
 const msgs = async (side?: 'patient' | 'partner') => db.message.findMany({ where: side ? { side } : {}, orderBy: { seq: 'asc' } });
@@ -442,6 +442,8 @@ describe('privacy: history, sharing, records (rule 4)', () => {
     const buf = await buildRecordsPdf((await patient()).id);
     expect(buf!.subarray(0, 4).toString()).toBe('%PDF');
     expect(buf!.length).toBeGreaterThan(2000);
+    // The plan itself already carried the prescription PDF.
+    expect(await db.message.count({ where: { side: 'patient', kind: 'document', attachment: 'rx_pdf' } })).toBe(1);
     const before = await db.message.count({ where: { side: 'patient' } });
     await inbound(a.agent, PATIENT, 'send my records');
     expect(await pdfMessages()).toBe(1);

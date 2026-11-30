@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { patchSession } from '../core';
-import { addOwnNote, decideNote, editNote, editTranscript, handleDoctorText, organiseNotes } from '../engine';
+import { addOwnNote, decideNote, editNote, editTranscript, fillMissing, handleDoctorText, organiseNotes } from '../engine';
 import { io } from '../core';
 import { vi } from 'vitest';
 import { initialState, store } from '../state';
@@ -24,7 +24,7 @@ describe('the prescription pad', () => {
     render(<NotesPanel doctorName="Dr. Sharma" />);
     expect(screen.getByText('Dr. Sharma')).toBeTruthy();
     expect(screen.getByText('Ramesh Kumar')).toBeTruthy();
-    for (const f of ['Issue', 'Medicines prescribed and when to take them', 'Reminders for the patient', 'Foods to eat', 'Foods to avoid', 'What to do', 'Follow-up']) expect(screen.getByRole('region', { name: f })).toBeTruthy();
+    for (const f of ['Issue', 'Medicines prescribed and when to take them', 'Reminders for the patient', 'Foods to eat', 'Things to avoid', 'What to do', 'Follow-up']) expect(screen.getByRole('region', { name: f })).toBeTruthy();
   });
 
   it("a typed line is the doctor's own, accepted as written", () => {
@@ -64,10 +64,20 @@ describe('the prescription pad', () => {
     expect(store.get().session.notes![0]).toMatchObject({ text: 'avoid cold drinks and ice cream', quote: 'avoid cold drinks', source: 'typed', state: 'accepted', patientText: undefined });
   });
 
-  it('every line has Edit; a proposal also has Accept and Ignore', () => {
+  it('each line has small Edit and Remove buttons; one Accept all at the bottom accepts every proposal', () => {
+    patchSession({ notes: [note({ group: 'eat', text: 'have khichdi', quote: 'have khichdi' }), note({ group: 'avoid', text: 'avoid oily food', quote: 'avoid oily food' }), note({ group: 'advice', text: 'walk daily', quote: 'walk daily' })] });
+    render(<NotesPanel />);
+    expect(screen.queryByRole('button', { name: 'Accept' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Remove: walk daily' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Accept all 2' }));
+    expect(store.get().session.notes!.map((n) => n.state)).toEqual(['accepted', 'accepted', 'ignored']);
+    expect(screen.getByRole('button', { name: 'Accepted' })).toBeTruthy();
+  });
+
+  it('editing a line from the form saves the doctor\u2019s words', () => {
     patchSession({ notes: [note({ group: 'eat', text: 'have khichdi', quote: 'have khichdi' })] });
     render(<NotesPanel />);
-    fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit: have khichdi' }));
     fireEvent.change(screen.getByLabelText('Edit: have khichdi'), { target: { value: 'have khichdi and curd rice' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(store.get().session.notes![0]).toMatchObject({ text: 'have khichdi and curd rice', state: 'accepted' });
@@ -77,9 +87,9 @@ describe('the prescription pad', () => {
     patchSession({ patientId: undefined });
     render(<NotesPanel />);
     expect(screen.getByLabelText('Patient name')).toBeTruthy();
-    // The fields work before the patient is named; medicines wait for the patient (their cards carry the reminders).
+    // Every field works before the patient is named; a medicine typed now is held and becomes a card when the patient is set.
     expect((screen.getByLabelText('Add to Foods to eat') as HTMLInputElement).disabled).toBe(false);
-    expect((screen.getByLabelText('Add to Medicines') as HTMLInputElement).disabled).toBe(true);
+    expect((screen.getByLabelText('Add to Medicines') as HTMLInputElement).disabled).toBe(false);
     expect((screen.getByRole('button', { name: 'Start prescription' }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.change(screen.getByLabelText('Patient name'), { target: { value: 'Sita Devi' } });
     fireEvent.change(screen.getByLabelText('Patient phone'), { target: { value: '98765 43211' } });
@@ -117,6 +127,46 @@ describe('the prescription pad', () => {
     expect(store.get().log.filter((l) => l.role === 'doctor').map((l) => l.text)).toEqual(['coconut water, curd rice teesukondi']);
     expect(io.organise).toHaveBeenCalledWith('coconut water, curd rice teesukondi', expect.anything(), expect.anything());
     io.organise = null;
+  });
+
+  it('typed or pasted consultation text is kept for the form even when it makes no card, also before the patient is named', async () => {
+    await handleDoctorText('This is a viral fever. Avoid cold drinks and oily food. Drink lots of water.');
+    expect(store.get().session.transcript).toContain('Avoid cold drinks and oily food');
+    store.replace({ ...initialState(), onboarded: true });
+    await handleDoctorText('Em ledu, coconut water, curd rice ilantivi teesukuntundandi. deep fried thinakandi.');
+    expect(store.get().session.transcript).toContain('coconut water, curd rice');
+    // A short command is not consultation text.
+    store.replace({ ...initialState(), onboarded: true });
+    await handleDoctorText('repeat');
+    expect(store.get().session.transcript).toBe('');
+  });
+
+  it('a medicine typed before the patient is set is held, shown, and becomes a card when the patient is set', async () => {
+    store.replace({ ...initialState(), onboarded: true });
+    await handleDoctorText('Dolo 650 twice a day for 3 days');
+    expect(store.get().session.pendingMeds).toEqual(['Dolo 650 twice a day for 3 days']);
+    expect(store.get().session.items).toEqual([]);
+    render(<NotesPanel />);
+    expect(screen.getByRole('list', { name: 'Waiting for the patient' }).textContent).toContain('Dolo 650');
+    await handleDoctorText('New patient Sita Devi, 9876543219, reminders in Hindi');
+    const s = store.get().session;
+    expect(s.items.map((i) => [i.name, i.dose])).toEqual([['Paracetamol', 650]]);
+    expect(s.pendingMeds).toBeUndefined();
+    expect(s.transcript.match(/Dolo 650/g)).toHaveLength(1); // not recorded twice
+  });
+
+  it.each([
+    ['1-0-1 for 5 days', ['08:00', '20:30'], 5, []],
+    ['after breakfast and dinner 5 days', ['08:00', '20:30'], 5, []],
+    ['morning and night', ['08:00', '20:30'], undefined, ['missing:duration']],
+    ['5 days', [], 5, ['missing:times']],
+  ])('typing the missing value "%s" on a card fills everything it gives', async (typed, times, days, flags) => {
+    await handleDoctorText('Paracetamol 500 mg');
+    const id = store.get().session.items[0].id;
+    expect(store.get().session.items[0].flags).toEqual(['missing:times', 'missing:duration']);
+    await fillMissing(id, typed);
+    const it0 = store.get().session.items[0];
+    expect([it0.name, it0.dose, it0.schedule.map((e) => e.time), it0.durationValue, it0.flags]).toEqual(['Paracetamol', 500, times, days, flags]);
   });
 
   it('foods to avoid never become a card', async () => {

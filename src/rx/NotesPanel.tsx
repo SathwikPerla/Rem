@@ -2,27 +2,28 @@ import { useEffect, useRef, useState } from 'react';
 import { Button, Card } from '../app/ui/kit';
 import { Icon } from '../app/ui/Icon';
 import { sessionPatient } from '../core';
-import { addOwnNote, addPhoto, decideNote, editNote, handleDoctorText, organiseNotes, removePhoto } from '../engine';
+import { acceptAllNotes, addOwnNote, addPhoto, decideNote, editNote, handleDoctorText, organiseNotes, removePhoto } from '../engine';
 import { NOTE_GROUPS, NOTE_LABEL, PATIENT_GROUPS } from '../lib/consult';
 import { LANG_NAME, planLine, reminderLine } from '../lib/i18n';
 import { itemStatus } from '../lib/item';
 import { useStore } from '../state';
 import type { Item, Lang, NoteGroup, SessionNote, SessionPhoto } from '../types';
 
-/** A pause this long after listening stops means the consultation (and its last transcription) is over. */
-const SETTLE_MS = 1500;
-/** While the mic is still on, the fields are filled again once no new words have arrived for this long (one call per pause, not per word). */
-const LIVE_MS = 6000;
+/** After the mic stops, this long for the last words to settle, then the form is filled: ready before the doctor adds the photo. */
+const SETTLE_MS = 800;
+/** Fewer words than this is only an introduction, not a consultation. */
+const MIN_WORDS = 6;
 const MAX_SIDE = 2000;
 const MAX_PDF_BYTES = 8 * 1024 * 1024;
 /** One shared empty list: a new [] on every read would make the store selector re-render forever. */
 const NONE: SessionPhoto[] = [];
+const NO_TEXT: string[] = [];
 
 /** The fields of the prescription pad, in the order a doctor writes them. Medicines and reminders sit between "Issue" and "Foods to eat". */
 const FIELDS: { label: string; groups: NoteGroup[]; add: NoteGroup; hint: string }[] = [
   { label: 'Issue', groups: ['problem', 'complaints'], add: 'problem', hint: 'e.g. viral fever' },
   { label: 'Foods to eat', groups: ['eat'], add: 'eat', hint: 'e.g. khichdi, coconut water' },
-  { label: 'Foods to avoid', groups: ['avoid'], add: 'avoid', hint: 'e.g. no cold drinks or oily food' },
+  { label: 'Things to avoid', groups: ['avoid'], add: 'avoid', hint: 'e.g. cold drinks, oily food, phone before sleep' },
   { label: 'What to do', groups: ['advice'], add: 'advice', hint: 'e.g. walk 30 minutes every morning' },
   { label: 'Follow-up', groups: ['followUp'], add: 'followUp', hint: 'e.g. review after 5 days' },
 ];
@@ -100,7 +101,8 @@ const SOURCE_BADGE = {
   typed: ['Typed by you', 'bg-emerald-100 text-emerald-800', ''],
 } as const;
 
-/** One line of the pad: where it came from, what the patient will read, and Accept / Ignore while it is only a proposal. */
+/** One line of the pad: what it says, where it came from, what the patient will read. Small edit and remove buttons; accepting is one
+ * button for the whole form (at the bottom). */
 function NoteLine({ n, lang }: { n: SessionNote; lang?: string }) {
   const toPatient = PATIENT_GROUPS.includes(n.group);
   const [badge, cls, said] = SOURCE_BADGE[n.source ?? 'voice'];
@@ -114,31 +116,34 @@ function NoteLine({ n, lang }: { n: SessionNote; lang?: string }) {
           <Button type="submit" variant="primary" disabled={!text.trim()}>Save</Button>
           <Button variant="ghost" onClick={() => { setText(n.text); setEditing(false); }}>Cancel</Button>
         </form>
-        {said && <p className="mt-1 text-sm text-muted">{said}: “{n.quote}”</p>}
+        {said && <p className="mt-1 text-xs text-muted">{said}: “{n.quote}”</p>}
       </li>
     );
   }
   return (
-    <li className={`rounded-lg border p-2 ${n.state === 'new' ? 'border-dashed border-amber-300 bg-warn-soft/40' : toPatient ? 'border-emerald-200' : 'border-line'}`}>
-      <p className="text-base text-ink">{n.state === 'accepted' && <span aria-label="Accepted" className="mr-1 font-semibold text-primary">✓</span>}{n.text}</p>
-      <p className="text-sm text-muted">
-        <span className={`mr-1 rounded px-1.5 py-0.5 text-xs font-semibold ${cls}`}>{badge}</span>
-        {said && <>{said}: “{n.quote}”</>}
-      </p>
-      {n.meaning && (
-        <p className="mt-1 text-sm text-ink">
-          <span className="font-medium">Meaning</span> <span className="text-muted">(Gemini’s reading, check it)</span>: {n.meaning}
-          <button type="button" className="ml-2 font-medium text-primary underline" onClick={() => editNote(n.id, n.meaning!)}>Use meaning</button>
+    <li className={`flex items-start gap-2 rounded-lg border px-2 py-1.5 ${n.state === 'new' ? 'border-dashed border-amber-300 bg-warn-soft/40' : toPatient ? 'border-emerald-200' : 'border-line'}`}>
+      <div className="min-w-0 flex-1">
+        <p className="text-base text-ink">
+          {n.fresh && <span className="mr-2 rounded bg-primary px-1.5 py-0.5 text-xs font-semibold text-white">New</span>}
+          {n.state === 'accepted' && <span aria-label="Accepted" className="mr-1 font-semibold text-primary">✓</span>}
+          {n.text.charAt(0).toUpperCase() + n.text.slice(1)}
         </p>
-      )}
-      {toPatient && lang && lang !== 'en' && (
-        <p className="mt-1 text-sm text-ink"><span className="font-medium">Patient gets ({LANG_NAME[lang as keyof typeof LANG_NAME]}):</span> {n.patientText ?? <span className="text-amber-900">no translation, sent as written</span>}</p>
-      )}
-      <div className="mt-1 flex flex-wrap gap-2">
-        {n.state === 'new' && <Button onClick={() => decideNote(n.id, 'accepted')}>Accept</Button>}
-        <Button variant="ghost" onClick={() => { setText(n.text); setEditing(true); }}>Edit</Button>
-        <Button variant="ghost" onClick={() => decideNote(n.id, 'ignored')}>{n.state === 'new' ? 'Ignore' : 'Remove'}</Button>
+        <p className="truncate text-xs text-muted" title={said ? `${said}: ${n.quote}` : undefined}>
+          <span className={`mr-1 rounded px-1 py-px font-semibold ${cls}`}>{badge}</span>
+          {n.translated && <span className="mr-1 rounded bg-amber-100 px-1 py-px font-semibold text-amber-900">Translated</span>}
+          {said && <>“{n.quote}”</>}
+        </p>
+        {n.meaning && (
+          <p className="text-xs text-ink">Meaning <span className="text-muted">(Gemini’s reading)</span>: {n.meaning}
+            <button type="button" className="ml-1 font-medium text-primary underline" onClick={() => editNote(n.id, n.meaning!)}>Use</button>
+          </p>
+        )}
+        {toPatient && lang && lang !== 'en' && (
+          <p className="text-xs text-ink"><span className="font-medium">Patient gets ({LANG_NAME[lang as keyof typeof LANG_NAME]}):</span> {n.patientText ?? <span className="text-amber-900">sent as written</span>}</p>
+        )}
       </div>
+      <button type="button" aria-label={`Edit: ${n.text}`} title="Edit" onClick={() => { setText(n.text); setEditing(true); }} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-muted hover:bg-surface-muted hover:text-ink"><Icon name="pencil" className="h-4 w-4" /></button>
+      <button type="button" aria-label={`Remove: ${n.text}`} title="Remove" onClick={() => decideNote(n.id, 'ignored')} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-muted hover:bg-surface-muted hover:text-rose-700"><Icon name="x" className="h-4 w-4" /></button>
     </li>
   );
 }
@@ -170,9 +175,15 @@ const scrollToCard = (id: string) => document.getElementById(`card-${id}`)?.scro
 /** Medicines prescribed, one line each in plain words, from the cards (the cards are where they are changed). */
 function Medicines({ items, disabled }: { items: Item[]; disabled?: boolean }) {
   const meds = items.filter((i) => i.type === 'medicine');
+  const held = useStore((s) => s.session.pendingMeds ?? NO_TEXT);
   // Typed like speech: the app's own parser makes the card, and anything unclear is asked on the card (rule 3).
   const add = <AddLine label="Medicines" hint="Paracetamol 650 1-0-1 after food 5 days" disabled={disabled} onAdd={(t) => void handleDoctorText(t)} />;
-  if (!meds.length) return <><p className="text-base text-muted">{disabled ? 'Set the patient first: medicines become cards with reminders for that patient.' : 'None yet. Say them, add them from the photo, or type them here.'}</p>{add}</>;
+  const waiting = !!held.length && (
+    <ul className="mb-1 space-y-1" aria-label="Waiting for the patient">
+      {held.map((t, i) => <li key={i} className="rounded-lg border border-dashed border-slate-300 px-2 py-1 text-base text-ink">{t} <span className="text-sm text-muted">· becomes a card when you set the patient</span></li>)}
+    </ul>
+  );
+  if (!meds.length) return <>{waiting}<p className="text-base text-muted">{disabled && !held.length ? 'Type them now; they become cards with reminders when you set the patient.' : !held.length ? 'None yet. Say them, add them from the photo, or type them here.' : ''}</p>{add}</>;
   return (
     <>
     <ol className="space-y-1">
@@ -241,32 +252,55 @@ export function Reminders({ items, lang }: { items: Item[]; lang?: string }) {
 const LANGS = Object.keys(LANG_NAME) as Lang[];
 
 /** No patient yet: the pad starts here. The same words as saying "New patient …", so the engine checks the number and language the same way. */
-function PatientEntry() {
+export type StartPatient = (p: { name: string; phone: string; language: Lang }) => Promise<{ error: string; existingName?: string } | null>;
+
+function PatientEntry({ onStart }: { onStart?: StartPatient }) {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [lang, setLang] = useState<Lang | ''>('');
-  const ok = name.trim().length > 1 && /^[6-9]\d{9}$/.test(phone) && !!lang;
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<{ error: string; existingName?: string } | null>(null);
+  const ok = name.trim().length > 1 && /^[6-9]\d{9}$/.test(phone) && !!lang && !busy;
+  const start = async (useName = name.trim()) => {
+    setProblem(null);
+    if (!onStart) return void handleDoctorText(`New patient ${useName}, ${phone}, reminders in ${LANG_NAME[lang as Lang]}`);
+    setBusy(true);
+    const r = await onStart({ name: useName, phone, language: lang as Lang });
+    setBusy(false);
+    if (r) setProblem(r);
+  };
   return (
-    <form aria-label="Patient" className="mt-2 grid gap-2 sm:grid-cols-[2fr_1.4fr_1fr_auto]" onSubmit={(e) => { e.preventDefault(); if (ok) void handleDoctorText(`New patient ${name.trim()}, ${phone}, reminders in ${LANG_NAME[lang as Lang]}`); }}>
-      <input aria-label="Patient name" placeholder="Patient name" className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-base" value={name} onChange={(e) => setName(e.target.value)} />
-      <input aria-label="Patient phone" placeholder="Phone (10 digits)" inputMode="numeric" className="num min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-base" value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))} />
+    <>
+    <form aria-label="Patient" className="mt-2 flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); if (ok) void start(); }}>
+      <input aria-label="Patient name" placeholder="Patient name" className="min-h-11 min-w-40 flex-[2] rounded-lg border border-slate-300 bg-white px-3 text-base" value={name} onChange={(e) => setName(e.target.value)} />
+      <input aria-label="Patient phone" placeholder="Phone (10 digits)" inputMode="numeric" className="num min-h-11 min-w-36 flex-[1.4] rounded-lg border border-slate-300 bg-white px-3 text-base" value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))} />
       <select aria-label="Reminder language" className="min-h-11 rounded-lg border border-slate-300 bg-white px-2 text-base" value={lang} onChange={(e) => setLang(e.target.value as Lang)}>
         <option value="">Language</option>
         {LANGS.map((l) => <option key={l} value={l}>{LANG_NAME[l]}</option>)}
       </select>
-      <Button type="submit" variant="primary" disabled={!ok} className="whitespace-nowrap">Start prescription</Button>
+      <Button type="submit" variant="primary" disabled={!ok} className="whitespace-nowrap">{busy ? 'Adding…' : 'Start prescription'}</Button>
     </form>
+    {problem && (
+      <p role="alert" className="mt-1 text-sm text-rose-700">
+        {problem.existingName
+          ? <>This number belongs to <span className="font-medium">{problem.existingName}</span> in your clinic. <button type="button" className="font-medium underline" onClick={() => void start(problem.existingName)}>Use {problem.existingName}</button> or check the number.</>
+          : problem.error === 'number_locked' ? 'This number was reported as a wrong number for this name. Check the number.'
+          : problem.error === 'too_many_profiles' ? 'Too many patients already share this number.'
+          : 'The patient could not be added. Check your connection and try again.'}
+      </p>
+    )}
+    </>
   );
 }
 
 /**
  * The prescription pad: who prescribes, for whom, the issue, medicines and when to take them, foods to eat and avoid, what to do, the
  * follow-up, and the reminders that follow from them. It fills itself from the conversation and the prescription photo, but every line is
- * a proposal until the doctor accepts it (rule 1), and only accepted lines are saved or sent. Accepted "Foods to eat", "Foods to avoid" and
+ * a proposal until the doctor accepts it (rule 1), and only accepted lines are saved or sent. Accepted "Foods to eat", "Things to avoid" and
  * "What to do" go to the patient with the plan (shown in the read-back first, rule 2). An accepted follow-up or routine with a time becomes a
  * card, and so a reminder. Fills by itself when listening stops or a photo is added; the doctor can also ask for it.
  */
-export default function NotesPanel({ doctorName }: { doctorName?: string }) {
+export default function NotesPanel({ doctorName, onStartPatient, patientNote, onEnd, canEnd, endNote }: { doctorName?: string; onStartPatient?: StartPatient; patientNote?: string | null; onEnd?: () => void; canEnd?: boolean; endNote?: string | null }) {
   const session = useStore((s) => s.session);
   const listening = useStore((s) => s.ui.listening);
   const busy = useStore((s) => !!s.ui.transcribing);
@@ -277,16 +311,17 @@ export default function NotesPanel({ doctorName }: { doctorName?: string }) {
   // Only a mic that was on and has gone off ends a consultation: typed lines never send on their own.
   const heard = useRef(false);
   useEffect(() => {
-    if (listening) heard.current = true;
-    // A short line (only the patient's introduction) is not a consultation yet.
-    if (!heard.current || busy || words < 12) return;
-    // After each transcription: filled while the mic is still on once the talk pauses, and once more when the mic stops.
-    const t = setTimeout(() => { if (!listening) heard.current = false; void organiseNotes(); }, listening ? LIVE_MS : SETTLE_MS);
+    if (listening) { heard.current = true; return; }
+    // The conversation has ended (the mic was on and is now off): once its last clip is transcribed, the form is filled. A photo added
+    // afterwards fills it again from both.
+    if (!heard.current || busy || words < MIN_WORDS) return;
+    const t = setTimeout(() => { heard.current = false; void organiseNotes(); }, SETTLE_MS);
     return () => clearTimeout(t);
   }, [listening, busy, transcript, words]);
 
   const shown = notes.filter((n) => n.state !== 'ignored');
   const proposed = shown.filter((n) => n.state === 'new').length;
+  const fresh = shown.filter((n) => n.fresh).length;
   const status = notesRun?.status;
   const record = shown.filter((n) => RECORD_ONLY.includes(n.group));
   const today = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -305,16 +340,22 @@ export default function NotesPanel({ doctorName }: { doctorName?: string }) {
           {status === 'working' ? (photos.length ? 'Reading…' : 'Filling in…') : 'Fill from conversation'}
         </Button>
       </div>
-      {!patient && <PatientEntry />}
+      {!patient && <PatientEntry onStart={onStartPatient} />}
+      {patient && patientNote && <p role="status" className="mt-2 rounded-lg bg-primary-soft px-3 py-2 text-sm font-medium text-emerald-900">{patientNote}</p>}
       <Photos />
       <p className="mt-2 text-sm text-muted">
-        Fills in by itself from what is said and written, or tap Fill from conversation. Dashed lines are proposals: accept, edit or ignore each. Only accepted lines are saved or sent.{!patient && ' Set the patient before sending; everything here is kept.'}
+        Fills in by itself as soon as the conversation ends (when you stop the mic), again each time you speak and stop the mic once more, and when you add the prescription photo. Dashed lines are proposals: edit or remove any that are wrong, then Accept all at the bottom. Only accepted lines are saved or sent.{!patient && ' Set the patient before sending; everything here is kept.'}
         {proposed > 0 && <span className="font-medium text-amber-900"> {proposed} to check.</span>}
       </p>
+      {status === 'working' && <p role="status" className="mt-2 flex items-center gap-2 rounded-lg bg-primary-soft px-3 py-2 text-sm font-medium text-emerald-900"><span className="h-2 w-2 animate-pulse rounded-full bg-primary" aria-hidden />{photos.length ? 'Reading the conversation and the prescription photo…' : 'Filling the form from the conversation…'}</p>}
+      {busy && !listening && status !== 'working' && <p role="status" className="mt-2 text-sm text-muted">Finishing the transcript, then the form fills in…</p>}
       {status === 'not_configured' && <p role="status" className="mt-2 text-sm text-amber-900">No Gemini key on the server, so nothing fills in by itself. Type lines into the fields; the prescription works without it.</p>}
       {status === 'key_rejected' && <p role="status" className="mt-2 text-sm text-amber-900">Gemini refused the API key. Check LLM_API_KEY on the server. The prescription works without it.</p>}
       {status === 'offline' && <p role="status" className="mt-2 text-sm text-amber-900">This screen lost its connection to the server. Reload the page; what you dictated is kept only until then, so note anything important.</p>}
+      {status === 'rate_limited' && <p role="status" className="mt-2 text-sm text-amber-900">Gemini’s free limit for this model is used up for now. Try again in a few minutes, switch LLM_MODEL on the server, or use a paid key. You can type lines into the fields meanwhile.</p>}
+      {status === 'busy' && <p role="status" className="mt-2 text-sm text-amber-900">Gemini is busy right now. Tap Fill from conversation again in a moment.</p>}
       {status === 'failed' && <p role="status" className="mt-2 text-sm text-amber-900">The fields could not be filled. Try again. The prescription is not affected.</p>}
+      {status === 'done' && fresh > 0 && !listening && <p role="status" className="mt-2 text-sm font-medium text-primary">Updated from what you just said: {fresh} new line{fresh === 1 ? '' : 's'}, marked New. Lines you already accepted are kept; remove any that no longer apply.</p>}
       {status === 'done' && !shown.length && <p role="status" className="mt-2 text-sm text-muted">Nothing to fill in from what was said or written.</p>}
 
       <div className="mt-3 space-y-3">
@@ -330,7 +371,7 @@ export default function NotesPanel({ doctorName }: { doctorName?: string }) {
           return i !== 0 ? field : (
             <div key="issue-meds" className="space-y-3">
               {field}
-              <Field label="Medicines prescribed and when to take them"><Medicines items={items} disabled={!patient} /></Field>
+              <Field label="Medicines prescribed and when to take them"><Medicines items={items} /></Field>
               <Field label="Reminders for the patient"><Reminders items={items} lang={lang} /></Field>
             </div>
           );
@@ -348,6 +389,21 @@ export default function NotesPanel({ doctorName }: { doctorName?: string }) {
             })}
           </Field>
         )}
+      </div>
+      <div className="mt-4 space-y-3 border-t border-line pt-3">
+        {(proposed > 0 || shown.length > 0) && (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm text-muted">{proposed > 0 ? `${proposed} line${proposed === 1 ? '' : 's'} to check. Edit or remove any that are wrong, then accept.` : 'All lines accepted. Only accepted lines are saved or sent.'}</p>
+            <Button variant={proposed > 0 ? 'primary' : 'secondary'} icon="check" disabled={proposed === 0} onClick={() => acceptAllNotes()}>{proposed > 0 ? `Accept all ${proposed}` : 'Accepted'}</Button>
+          </div>
+        )}
+        {onEnd && patient && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-surface-muted p-3">
+            <p className="text-sm text-muted">{canEnd ? `Ends the consultation. After you confirm the read-back, ${patient.name} gets the plan, the reminders and this prescription as a PDF on WhatsApp${patient.language ? ` in ${LANG_NAME[patient.language]}` : ''}.` : 'Add at least one medicine to end the consultation and send the prescription.'}</p>
+            <Button variant="primary" disabled={!canEnd} onClick={onEnd}>End consultation</Button>
+          </div>
+        )}
+        {endNote && <p role="alert" className="rounded-lg border border-amber-300 bg-warn-soft px-3 py-2 text-sm font-medium text-amber-900">{endNote}</p>}
       </div>
     </Card>
   );

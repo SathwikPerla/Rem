@@ -15,7 +15,7 @@ export const GEMINI_DEFAULT_URL = 'https://generativelanguage.googleapis.com/v1b
 export const GEMINI_DEFAULT_MODEL = 'gemini-4-hydrogen';
 
 const source = { type: 'string', enum: ['voice', 'photo'] };
-const note = { type: 'object', properties: { text: { type: 'string' }, quote: { type: 'string' }, source, meaning: { type: 'string' }, patientText: { type: 'string' } }, required: ['text', 'quote', 'source'] };
+const note = { type: 'object', properties: { text: { type: 'string' }, quote: { type: 'string' }, source, said_in: { type: 'string', enum: ['english', 'other'] }, meaning: { type: 'string' }, patientText: { type: 'string' } }, required: ['text', 'quote', 'source', 'said_in'] };
 const SCHEMA = {
   type: 'object',
   properties: {
@@ -53,7 +53,8 @@ export const geminiCall: ConsultCall = async (transcript, signal, extra = {}) =>
       system_instruction: SYSTEM_PROMPT,
       input: [{ type: 'text', text: inputText(transcript, extra) }, ...(extra.photos ?? []).map((p) => ({ type: p.mime === 'application/pdf' ? 'document' : 'image', data: p.data, mime_type: p.mime }))],
       store: false,
-      generation_config: { thinking_level: 'low' },
+      // Lite models refuse the low thinking setting (minimum budget 512): they get their default.
+      ...(/-lite/.test(env.LLM_MODEL) ? {} : { generation_config: { thinking_level: 'low' } }),
       response_format: { type: 'text', mime_type: 'application/json', schema: SCHEMA },
     }),
     signal,
@@ -79,7 +80,7 @@ export function stripIdentity(transcript: string, names: string[]): string {
   return out.replace(/\s+/g, ' ').trim();
 }
 
-export type ConsultResult = ({ ok: true } & GroundedConsult) | { ok: false; reason: 'not_configured' | 'key_rejected' | 'failed' };
+export type ConsultResult = ({ ok: true } & GroundedConsult) | { ok: false; reason: 'not_configured' | 'key_rejected' | 'rate_limited' | 'busy' | 'failed' };
 
 export async function organiseConsult(transcript: string, names: string[], call?: ConsultCall, timeoutMs = CONSULT_TIMEOUT_MS, extra: ConsultExtra = {}): Promise<ConsultResult> {
   if (!call && !consultConfigured()) return { ok: false, reason: 'not_configured' };
@@ -99,7 +100,8 @@ export async function organiseConsult(transcript: string, names: string[], call?
     // Never the transcript, the photo or the key: only what kind of failure it was.
     const known = e instanceof Error && /^(gemini_http_\d+|gemini_key_rejected|timeout)$/.test(e.message) ? e.message : 'bad_answer';
     log.warn('consult_notes_failed', { reason: known, photos: photos.length });
-    return { ok: false, reason: known === 'gemini_key_rejected' ? 'key_rejected' : 'failed' };
+    // Told apart so the doctor's screen can say what to do: a used-up free quota (429) or a busy model (503) is not a broken key.
+    return { ok: false, reason: known === 'gemini_key_rejected' ? 'key_rejected' : known === 'gemini_http_429' ? 'rate_limited' : known === 'gemini_http_503' ? 'busy' : 'failed' };
   } finally {
     clearTimeout(timer);
   }

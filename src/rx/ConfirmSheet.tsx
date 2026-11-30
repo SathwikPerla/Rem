@@ -70,7 +70,7 @@ export default function ConfirmSheet({ items, recipient, doctorName, optedIn, co
   const blockers = confirmBlockers();
   // Every line filled in from the conversation or the photo is decided by the doctor before anything is set: none slips through unchecked.
   const ready = blockers.length === 0 && unaccepted === 0 && seen && (!needsTick || tick) && replaces !== undefined && !busy;
-  const why = blockers[0] ?? (unaccepted ? `Accept or ignore the ${unaccepted} filled-in line${unaccepted === 1 ? '' : 's'} on the prescription first. Tap Change.` : !seen ? 'Scroll to the end of the list to unlock Confirm.' : needsTick && !tick ? 'Tick that the patient agreed to get WhatsApp messages.' : replaces === undefined ? 'Checking what this plan replaces…' : null);
+  const why = blockers[0] ?? (unaccepted ? `Check the ${unaccepted} filled-in line${unaccepted === 1 ? '' : 's'} on the prescription and tap Accept all first. Tap Change.` : !seen ? 'Scroll to the end of the list to unlock Confirm.' : needsTick && !tick ? 'Tick that the patient agreed to get WhatsApp messages.' : replaces === undefined ? 'Checking what this plan replaces…' : null);
 
   const lang = recipient.language;
   const s = T[lang];
@@ -93,14 +93,15 @@ export default function ConfirmSheet({ items, recipient, doctorName, optedIn, co
       )}
     >
       <p className="mb-3 text-base font-medium text-ink">Rem only records what you said. Check every card.</p>
-      {unaccepted > 0 && <div className="mb-3"><Banner tone="warn" icon="alert" role="status">{unaccepted} line{unaccepted === 1 ? '' : 's'} filled in from the conversation or photo {unaccepted === 1 ? 'is' : 'are'} not checked yet. Accept or ignore {unaccepted === 1 ? 'it' : 'each'} before sending. <button type="button" className="font-medium underline" onClick={onChange}>Change</button></Banner></div>}
+      {unaccepted > 0 && <div className="mb-3"><Banner tone="warn" icon="alert" role="status">{unaccepted} line{unaccepted === 1 ? '' : 's'} filled in from the conversation or photo {unaccepted === 1 ? 'is' : 'are'} not checked yet. Tap Accept all on the prescription (after removing any that are wrong) before sending. <button type="button" className="font-medium underline" onClick={onChange}>Change</button></Banner></div>}
       <section aria-label="Recipient" className="rounded-lg border border-line bg-surface-muted p-3">
         <p className="text-xs font-semibold uppercase tracking-wide text-subtle">To</p>
         <p className="text-lg font-semibold text-ink">{recipient.name}</p>
         <p className="num text-base text-ink">{groupPhone(recipient.phone)}</p>
         <p className="text-base text-muted">Reminders in {LANG_NAME[lang]}</p>
         {recipient.partner && <p className="text-base text-muted">Partner {recipient.partner.name}{recipient.partner.phone ? <> · ending <span className="num">{recipient.partner.phone.slice(-4)}</span></> : null} · {LANG_NAME[recipient.partner.language]}</p>}
-        {!consentGiven && <p className="mt-1 text-sm text-amber-900">{recipient.name} will first be asked to agree on WhatsApp. The plan follows.</p>}
+        <p className="mt-1 text-sm text-ink">On WhatsApp: the plan, then this prescription as a PDF, then the reminders at each time.</p>
+        {!consentGiven && <p className="mt-1 text-sm text-amber-900">{recipient.name} will first be asked to agree on WhatsApp. The plan and the PDF follow.</p>}
         <Button className="mt-2 w-full" onClick={onShowPatient}>Show to patient · Scan to connect</Button>
       </section>
 

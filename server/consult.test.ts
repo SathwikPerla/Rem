@@ -159,7 +159,7 @@ describe('the Gemini request', () => {
   });
   it('a provider error or a timeout is "failed", never a throw, and logs no content', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    expect(await organiseConsult('fever', [], async () => { throw new Error('gemini_http_429'); })).toEqual({ ok: false, reason: 'failed' });
+    expect(await organiseConsult('fever', [], async () => { throw new Error('gemini_http_500'); })).toEqual({ ok: false, reason: 'failed' });
     expect(await organiseConsult('secret words', [], () => new Promise(() => {}), 30)).toEqual({ ok: false, reason: 'failed' });
     expect(JSON.stringify(warn.mock.calls)).not.toMatch(/secret|fever/);
     warn.mockRestore();
@@ -189,6 +189,12 @@ describe('notes in the patient record', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     consultHook.call = async () => { throw new Error('gemini_key_rejected'); };
     expect((await post(w.cookies.ownerA, '/api/summarize', { transcript: 'fever' }).expect(200)).body).toEqual({ ok: false, reason: 'key_rejected' });
+    vi.restoreAllMocks();
+  });
+  it.each([['gemini_http_429', 'rate_limited'], ['gemini_http_503', 'busy'], ['gemini_http_500', 'failed']])('tells a used-up free limit and a busy model apart (%s -> %s)', async (err, reason) => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    consultHook.call = async () => { throw new Error(err); };
+    expect((await post(w.cookies.ownerA, '/api/summarize', { transcript: 'fever' }).expect(200)).body).toEqual({ ok: false, reason });
     vi.restoreAllMocks();
   });
   it('says when no key is set', async () => {

@@ -179,8 +179,9 @@ export type NoteGroup = 'problem' | 'complaints' | 'currentMedicines' | 'history
  * was read; the doctor compares it with the photo). `patientText`: for lines that go to the patient ('avoid', 'advice'), the same line in
  * the patient's language, shown to the doctor before it is sent.
  */
-export interface ConsultNote { group: NoteGroup; text: string; quote: string; source?: 'voice' | 'photo' | 'typed'; patientText?: string; meaning?: string }
-export type SessionNote = ConsultNote & { id: string; state: 'new' | 'accepted' | 'ignored' };
+export interface ConsultNote { group: NoteGroup; text: string; quote: string; source?: 'voice' | 'photo' | 'typed'; patientText?: string; meaning?: string; translated?: boolean }
+/** `fresh`: added by the latest fill after an earlier one (the doctor spoke again), so the form can show what changed. */
+export type SessionNote = ConsultNote & { id: string; state: 'new' | 'accepted' | 'ignored'; fresh?: boolean };
 export interface SessionPhoto { id: string; name: string; mime: 'image/jpeg' | 'image/png' | 'image/webp' | 'application/pdf'; /** base64, no data: prefix */ data: string }
 
 export interface Session {
@@ -207,11 +208,13 @@ export interface Session {
   details?: PatientDetails;
   notes?: SessionNote[];
   /** `from` is what the notes were last made from (transcript and photos), so the same input is not sent twice. */
-  notesRun?: { status: 'working' | 'done' | 'failed' | 'not_configured' | 'key_rejected' | 'offline'; from: string };
+  notesRun?: { status: 'working' | 'done' | 'failed' | 'not_configured' | 'key_rejected' | 'rate_limited' | 'busy' | 'offline'; from: string };
   /** Listening mode: medicines that were mentioned (or are on the prescription photo) but not drafted, so nothing disappears unseen. */
   skipped?: { id: string; name: string; text: string; from?: 'photo' }[];
   /** Live mode only: photos or PDFs of the doctor's written prescription, read together with the transcript. Memory only, never saved. */
   photos?: SessionPhoto[];
+  /** Medicines typed before the patient was set: they become cards as soon as the patient is set. */
+  pendingMeds?: string[];
   /** Live mode: `details` includes everything saved before, so saving replaces it (a removed entry stays removed). */
   detailsLoaded?: boolean;
   /** Live mode: the server is holding the plan for the 10-second undo. */

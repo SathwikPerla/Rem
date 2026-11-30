@@ -66,23 +66,65 @@ describe('instructions said in Telugu mixed with English (Sarvam translit)', () 
   const SAID_TE = 'Okay, what foods to eat? Em ledu, coconut water, curd rice ilantivi teesukuntundandi. Inka foods to avoid ante em ledu, deep fried inka ekkuva masala vesina thinakandi. Mottham weekki oka one fifty minutes meeru zone two cardio chesetattu chusukondi. Review after 5 days.';
   const run = (o: object) => groundConsult({ ...empty, ...o }, SAID_TE, { language: 'te' }).notes;
 
-  it('lines the model put into English are kept, as the doctor said them, with the English as the meaning', () => {
+  it('each line said in Telugu is shown in English, the words said kept beside it to check', () => {
     const notes = run({
       eat: [v('eat coconut water, curd rice', 'coconut water, curd rice ilantivi teesukuntundandi')],
       avoid: [v('avoid deep fried and more masala food', 'deep fried inka ekkuva masala vesina thinakandi')],
       advice: [v('do 150 minutes zone 2 cardio a week', 'Mottham weekki oka one fifty minutes meeru zone two cardio chesetattu chusukondi')],
     });
-    expect(notes.map((n) => [n.group, n.meaning])).toEqual([
-      ['eat', 'eat coconut water, curd rice'], ['avoid', 'avoid deep fried and more masala food'], ['advice', 'do 150 minutes zone 2 cardio a week'],
+    expect(notes.map((n) => [n.group, n.text, n.translated])).toEqual([
+      ['eat', 'eat coconut water, curd rice', true], ['avoid', 'avoid deep fried and more masala food', true], ['advice', 'do 150 minutes zone 2 cardio a week', true],
     ]);
-    // The line itself is the doctor's words, with the words just before it: here the "em ledu" filler in front stays with it.
-    expect(notes[1].text).toBe('to avoid ante em ledu, deep fried inka ekkuva masala vesina thinakandi');
-    for (const n of notes) expect(SAID_TE).toContain(n.text);
+    for (const n of notes) expect(SAID_TE).toContain(n.quote);
+  });
+  it('clinical facts said in Hindi or Telugu are translated too, keeping the "no" and the relative', () => {
+    const said = 'teen din se khansi hai. sugar nahi hai. maa ko sugar hai.';
+    const r = groundConsult({ ...empty, complaints: [v('cough for 3 days', 'teen din se khansi hai')], history: [v('no sugar', 'sugar nahi hai'), v('mother has sugar', 'maa ko sugar hai')] }, said, {}).notes;
+    expect(r.map((n) => n.text)).toEqual(['cough for 3 days', 'no sugar', 'mother has sugar']);
+  });
+  it.each([
+    ['drops the "no"', 'history', 'has sugar', 'sugar nahi hai'],
+    ['drops the relative', 'history', 'has sugar', 'maa ko sugar hai'],
+  ])('a translation that %s is not shown', (_n, group, text, quote) => {
+    expect(groundConsult({ ...empty, [group]: [v(text, quote)] }, `${quote}.`, {}).notes).toEqual([]);
+  });
+  it('the doctor\'s Telugu lines become English lines', () => {
+    const said = 'Plant vegetarian diet paine undandi, junk food thinakandi. Two weeks tarvatha malli randi.';
+    const r = groundConsult({ ...empty,
+      eat: [v('Follow a plant-based vegetarian diet.', 'Plant vegetarian diet paine undandi')],
+      avoid: [v('Do not eat junk food.', 'junk food thinakandi')],
+      followUp: [v('Come back after 2 weeks.', 'Two weeks tarvatha malli randi')],
+    }, said, {}).notes;
+    expect(r.map((n) => [n.text, n.translated])).toEqual([['Follow a plant-based vegetarian diet.', true], ['Do not eat junk food.', true], ['Come back after 2 weeks.', true]]);
+  });
+  it('a line in words the list does not know is translated when the model says it was not English', () => {
+    const r = groundConsult({ ...empty, followUp: [{ ...v('Come back after 2 weeks.', 'rendu vaaralaku tirigi ra'), said_in: 'other' }] }, 'rendu vaaralaku tirigi ra', {}).notes;
+    expect(r.map((n) => n.text)).toEqual(['Come back after 2 weeks.']);
+  });
+  it('a translation may not bring a number the words do not have ("Mujhe headache" is not "for 3 days")', () => {
+    const said = 'Mujhe teen din se fever hai. Mujhe headache.';
+    const r = groundConsult({ ...empty, complaints: [v('Headache for 3 days.', 'Mujhe headache'), v('Fever for 3 days.', 'Mujhe teen din se fever hai')] }, said, {}).notes;
+    expect(r.map((n) => n.text)).toEqual(['Fever for 3 days.']);
+  });
+  it('a duration said in the sentence just before may be carried, but not one from further away', () => {
+    const said = 'Mujhe pichle teen din se achha feel nahi ho raha hai. Mujhe headache, fever aur halki cough ho rahi hai. Paanch saal pehle operation hua tha. Mujhe body pain hai.';
+    const r = groundConsult({ ...empty, complaints: [
+      v('Headache, fever and mild cough for 3 days.', 'Mujhe headache, fever aur halki cough ho rahi hai'),
+      v('Body pain for 3 days.', 'Mujhe body pain hai'),
+    ] }, said, {}).notes;
+    expect(r.map((n) => n.text)).toEqual(['Headache, fever and mild cough for 3 days.']);
+  });
+  it('"unwell" keeps the "nahi" of "achha feel nahi"', () => {
+    const said = 'Mujhe pichle teen din se achha feel nahi ho raha hai.';
+    expect(groundConsult({ ...empty, complaints: [v('Feeling unwell for 3 days.', said.slice(0, -1))] }, said, {}).notes.map((n) => n.text)).toEqual(['Feeling unwell for 3 days.']);
+  });
+  it('English said in other words is a swap, not a translation: still dropped for clinical facts', () => {
+    expect(groundConsult({ ...empty, history: [v('diabetes', 'I have sugar')] }, 'I have sugar', {}).notes).toEqual([]);
   });
   it('an instruction whose short wording lost a "no" said in front is kept in the exact words, with the "no"', () => {
     const notes = run({ eat: [v('coconut water, curd rice', 'Em ledu, coconut water, curd rice ilantivi teesukuntundandi')], avoid: [v('deep fried inka ekkuva masala vesina thinakandi', 'deep fried inka ekkuva masala vesina thinakandi')] });
-    expect(notes.map((n) => n.text)).toEqual(['Em ledu, coconut water, curd rice ilantivi teesukuntundandi', 'deep fried inka ekkuva masala vesina thinakandi']);
-    expect(notes[0].meaning).toBeUndefined(); // "coconut water, curd rice" drops the "ledu": not offered as a meaning
+    // A leading "Em ledu," is a filler ("well, nothing much"), not a "no": the English line is shown.
+    expect(notes.map((n) => n.text)).toEqual(['coconut water, curd rice', 'deep fried inka ekkuva masala vesina thinakandi']);
   });
   it('the same lost "no" in a clinical fact still drops the line', () => {
     expect(groundConsult({ ...empty, allergies: [v('penicillin allergy', 'penicillin allergy')] }, 'no penicillin allergy', {}).notes).toEqual([]);
@@ -176,5 +218,13 @@ describe('the plan on WhatsApp carries the accepted advice', () => {
     expect(plan.indexOf(T.hi.avoidHeader)).toBeGreaterThan(plan.indexOf('Paracetamol'));
     expect(plan).toContain('• ठंडे पेय न लें');
     expect(plan).not.toContain('viral fever'); // the record-only groups never go to the patient
+    // Then the prescription as a PDF, a real one, in the patient's language.
+    const pdfMsg = (await outTo(PHONE)).find((m) => m.attachment === 'rx_pdf');
+    expect(pdfMsg).toMatchObject({ class: 'plan', kind: 'document' });
+    expect(pdfMsg!.text).toContain('Dr. Sharma');
+    const { buildPrescriptionPdf } = await import('./prescriptionPdf');
+    const buf = await buildPrescriptionPdf(p.id);
+    expect(buf!.subarray(0, 4).toString()).toBe('%PDF');
+    expect(buf!.length).toBeGreaterThan(5000);
   });
 });

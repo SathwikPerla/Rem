@@ -157,7 +157,7 @@ describe('confirm sheet', () => {
     const confirm = screen.getByRole('button', { name: /Confirm & send/ }) as HTMLButtonElement;
     await waitFor(() => expect(screen.queryByText(/Checking what this plan replaces/)).toBeNull());
     expect(confirm.disabled).toBe(true);
-    expect(screen.getAllByText(/Accept or ignore/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Accept all/).length).toBeGreaterThan(0);
     act(() => store.set((s) => ({ session: { ...s.session, notes: [{ ...note, state: 'accepted' }] } })));
     await waitFor(() => expect(confirm.disabled).toBe(false));
     expect(within(screen.getByLabelText('Advice sent to the patient')).getByText(/avoid oily food/)).toBeTruthy();

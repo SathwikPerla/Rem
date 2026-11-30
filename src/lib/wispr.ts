@@ -1,5 +1,7 @@
 /* Server dictation (Wispr Flow or Sarvam AI), client side: record an utterance with MediaRecorder, cut it on a pause, send it to POST /api/transcribe (the server holds the key). The 'wispr' path name means "the server's provider". */
 import { api } from '../api';
+import { patchSession } from '../core';
+import { LANGS, type Lang } from '@rem/core';
 import { rmsDb } from '../rx/audio';
 import { claimActive, releaseActive, recognitionSupported, type ListenerOpts } from './speech';
 
@@ -150,9 +152,20 @@ export type TranscribeResult = { ok: true; text: string } | { ok: false; reason:
 export async function transcribe(blob: Blob): Promise<TranscribeResult> {
   const audio = await blobToWavBase64(blob);
   if (!audio) return { ok: false, reason: 'failed' };
-  const r = await api<{ text?: string }>('POST', '/api/transcribe', { audio });
-  if (r.ok && typeof r.data.text === 'string') return { ok: true, text: r.data.text };
+  const r = await api<{ text?: string; language?: string }>('POST', '/api/transcribe', { audio });
+  if (r.ok && typeof r.data.text === 'string') {
+    noteHeardLanguage(r.data.language, r.data.text);
+    return { ok: true, text: r.data.text };
+  }
   return { ok: false, reason: r.status === 503 ? 'not_configured' : 'failed' };
+}
+
+/** Counts the words of a clip under the language the speech service detected: only a hint for the patient's reminder language. */
+export function noteHeardLanguage(language: string | undefined, text: string) {
+  const lang = LANGS.find((l) => l === language) as Lang | undefined;
+  const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+  if (!lang || !words) return;
+  patchSession((s) => ({ heardLanguages: { ...s.heardLanguages, [lang]: (s.heardLanguages?.[lang] ?? 0) + words } }));
 }
 
 // ───────────── the listener ─────────────

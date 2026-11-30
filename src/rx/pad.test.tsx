@@ -97,6 +97,23 @@ describe('the prescription pad', () => {
     expect((screen.getByRole('button', { name: 'Start prescription' }) as HTMLButtonElement).disabled).toBe(false);
   });
 
+  it('the patient boxes fill from the conversation, and never over what the doctor typed', async () => {
+    store.replace({ ...initialState(), onboarded: true });
+    render(<NotesPanel />);
+    fireEvent.change(screen.getByLabelText('Patient name'), { target: { value: 'Dr typed' } });
+    await act(async () => patchSession({ transcript: 'naa peru Lakshmi. number 98480 22338. reminders Telugu lo pampandi', heardLanguages: { te: 20 } }));
+    expect((screen.getByLabelText('Patient name') as HTMLInputElement).value).toBe('Dr typed'); // the doctor's own words stay
+    expect((screen.getByLabelText('Patient phone') as HTMLInputElement).value).toBe('9848022338');
+    expect((screen.getByLabelText('Reminder language') as HTMLSelectElement).value).toBe('te');
+    expect(screen.getByRole('status').textContent).toMatch(/Filled from the conversation: phone, language/);
+    // An empty box fills, and a later, different number replaces only what was filled automatically.
+    fireEvent.change(screen.getByLabelText('Patient name'), { target: { value: '' } });
+    await act(async () => patchSession({ transcript: 'naa peru Lakshmi. number 98480 22338. reminders Telugu lo pampandi. sorry, number 91234 56789 kaadu, 98480 22339' }));
+    expect((screen.getByLabelText('Patient name') as HTMLInputElement).value).toBe('Lakshmi');
+    expect((screen.getByLabelText('Patient phone') as HTMLInputElement).value).toBe('9848022338'); // now ambiguous: the earlier fill stays, nothing guessed
+    expect((screen.getByRole('button', { name: 'Start prescription' }) as HTMLButtonElement).disabled).toBe(false);
+  });
+
   it('fills from the conversation before the patient is named, and keeps it all when the patient is named', async () => {
     store.replace({ ...initialState(), onboarded: true });
     const said = 'coconut water curd rice teesukuntundandi. deep fried thinakandi. review after 5 days';

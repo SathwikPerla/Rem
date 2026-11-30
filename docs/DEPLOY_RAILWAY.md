@@ -5,6 +5,8 @@ Do not host the frontend separately: login cookies and the origin check need the
 The production path for real clinics stays [DEPLOY.md](DEPLOY.md) (Google Cloud, Mumbai).
 
 ## 1. Project
+`railway.json` (in the repo) sets the Dockerfile build, the `/healthz` health check and restarts on failure for both services.
+
 1. railway.com -> New project -> **Deploy from GitHub repo** -> `SathwikPerla/Rem` (branch `main`). Railway finds the `Dockerfile`. This service is **web**.
 2. In the project: **+ New -> Database -> PostgreSQL**.
 3. **+ New -> GitHub repo** again (same repo) -> name it **worker** -> Settings -> Deploy -> Custom start command: `node_modules/.bin/tsx server/worker.ts`. No public domain.
@@ -35,7 +37,11 @@ Postgres -> Connect -> copy the **public** URL, then on your laptop:
 ```sh
 DATABASE_URL='<public Postgres URL>' npx prisma migrate deploy
 ```
-Redeploy web and worker afterwards.
+Optional, demo data (Demo Clinic, owner phone 9000000001, synthetic patients). Use the same DATA_KEY and HASH_KEY as on Railway, or the data is unreadable there:
+```sh
+DATABASE_URL='<public Postgres URL>' DATA_KEY='<same as Railway>' HASH_KEY='<same as Railway>' npm run db:seed
+```
+Then set `DEMO_LOGIN_PHONE=9000000001` so the demo login opens that clinic. Redeploy web and worker afterwards.
 
 ## 4. Check
 - Open the link on a laptop and a phone: log in with the demo phone and code; the first login creates the clinic.

@@ -5,8 +5,8 @@
   "buildCommand": "npx vite build",
   "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://YOUR-RENDER-SERVICE.onrender.com/api/:path*" },
-    { "source": "/webhook/:path*", "destination": "https://YOUR-RENDER-SERVICE.onrender.com/webhook/:path*" },
+    { "source": "/api/:path*", "destination": "https://rem-iugo.onrender.com/api/:path*" },
+    { "source": "/webhook/:path*", "destination": "https://rem-iugo.onrender.com/webhook/:path*" },
     { "source": "/(.*)", "destination": "/index.html" }
   ],
   "headers": [

@@ -979,3 +979,6 @@ Did: new src/lib/patientFromTalk.ts (runs in the browser, no AI; the server keep
 [2026-12-01] User: "push everything that i have now"
 - Committed Finalchecklist.md, docs/BAILEYS_PLAN.md, docs/TWILIO_PLAN.md, docs/pitch/ (deck.html + Rem-pitch-deck.pdf) as 00b9f0b. Left .DS_Store out.
 - Pushed branch feat/whatsapp-click-to-send to origin for the first time (now tracking). No PR opened yet: https://github.com/SathwikPerla/Rem/pull/new/feat/whatsapp-click-to-send
+
+[2026-12-01] User: "do it on main"
+- Fast-forwarded local main to origin/main (includes PR #7), merged feat/whatsapp-click-to-send into it (clean, no conflicts), pushed main. Checklist, Baileys/Twilio plans and pitch deck are now on main. Working branch is now main.

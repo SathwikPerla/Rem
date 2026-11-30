@@ -267,7 +267,16 @@ function skip(name: string, text: string, from?: 'photo') {
 export function addSkipped(id: string): Promise<void> {
   chain = chain.then(async () => {
     const hit = store.get().session.skipped?.find((k) => k.id === id);
-    if (!hit || !inProgress()) return;
+    if (!hit) return;
+    const s = store.get().session;
+    if (!inProgress()) {
+      if (s.phase === 'sent') return;
+      // Before the patient is set the medicine is held, like a typed one, and becomes a card as soon as the patient is set.
+      dropSkipped(id);
+      patchSession((x) => ({ pendingMeds: [...(x.pendingMeds ?? []), hit.text] }));
+      await say(`${hit.name} noted. It becomes a card when you set the patient.`);
+      return;
+    }
     dropSkipped(id);
     const transcript = store.get().session.transcript;
     // A line read from the photo is the doctor's own shorthand ("1-1-1 after food x 5 days"): normalised like speech before it is read.

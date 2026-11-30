@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { patchSession } from '../core';
-import { addOwnNote, decideNote, editNote, editTranscript, fillMissing, handleDoctorText, organiseNotes } from '../engine';
+import { addOwnNote, addSkipped, decideNote, editNote, editTranscript, fillMissing, handleDoctorText, organiseNotes } from '../engine';
 import { io } from '../core';
 import { vi } from 'vitest';
 import { initialState, store } from '../state';
@@ -153,6 +153,16 @@ describe('the prescription pad', () => {
     expect(s.items.map((i) => [i.name, i.dose])).toEqual([['Paracetamol', 650]]);
     expect(s.pendingMeds).toBeUndefined();
     expect(s.transcript.match(/Dolo 650/g)).toHaveLength(1); // not recorded twice
+  });
+
+  it('"Add" on a mentioned medicine before the patient is set holds it, and it becomes a card when the patient is set', async () => {
+    store.replace({ ...initialState(), onboarded: true });
+    patchSession({ skipped: [{ id: 'k1', name: 'Paracetamol', text: 'paracetamol 650 twice a day for 5 days' }] });
+    await addSkipped('k1');
+    expect(store.get().session.skipped).toEqual([]);
+    expect(store.get().session.pendingMeds).toEqual(['paracetamol 650 twice a day for 5 days']);
+    await handleDoctorText('New patient Sita Devi, 9876543219, reminders in Hindi');
+    expect(store.get().session.items.map((i) => [i.name, i.dose])).toEqual([['Paracetamol', 650]]);
   });
 
   it.each([

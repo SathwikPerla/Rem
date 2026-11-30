@@ -9,7 +9,7 @@ import { LANG_NAME } from '../lib/i18n';
 import { itemStatus } from '../lib/item';
 import { hasNonEnglish, normalize, toEnglish } from '../lib/normalize';
 import { parseDictation } from '../lib/parser';
-import { speechCfg, speechPath, voiceAvailable } from '../lib/wispr';
+import { voiceAvailable } from '../lib/wispr';
 import { toggleDoctorMic } from '../mic';
 import { emptySession, initialState, setPersistence, setUi, store, useStore } from '../state';
 import type { Patient } from '../types';
@@ -214,7 +214,6 @@ export function LiveRx({ patientId, doctorName = 'your doctor', onDone }: { pati
                 <div>
                   <p className="text-base text-ink">{ui.micBlocked ? 'Mic blocked. Switch to Type.' : ui.transcribing ? 'Transcribing…' : ui.listening ? 'Listening… tap to pause' : 'Tap to speak'}</p>
                   {ui.listening && <p className="text-sm text-muted">Listening to the whole consultation. Tell the patient.</p>}
-                  {speechPath() === 'wispr' && <p className="text-sm text-subtle">Speech by {speechCfg.label}</p>}
                 </div>
               </div>
             )}

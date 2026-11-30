@@ -103,6 +103,21 @@ describe('auth', () => {
     const r = await agent.post('/api/auth/otp/verify').send({ phone: '9999999999', code: lastCode }).expect(200);
     expect(r.body.role).toBe('OWNER');
   });
+  it('local/demo setups (OTP_CHANNEL=console) return the login code to show on screen, and it logs in', async () => {
+    const agent = request.agent(app);
+    const r = await agent.post('/api/auth/otp/request').send({ phone: '9999999997' }).expect(200);
+    expect(r.body.code).toMatch(/^\d{6}$/);
+    expect(r.body.code).toBe(lastCode);
+    await agent.post('/api/auth/otp/verify').send({ phone: '9999999997', code: r.body.code }).expect(200);
+  });
+  it('when codes are really sent (OTP_CHANNEL=whatsapp) the code is never in the reply', async () => {
+    const { env } = await import('./config');
+    const was = env.OTP_CHANNEL;
+    env.OTP_CHANNEL = 'whatsapp';
+    onTestFinished(() => void (env.OTP_CHANNEL = was));
+    const r = await request(app).post('/api/auth/otp/request').send({ phone: '9999999996' }).expect(200);
+    expect(r.body.code).toBeUndefined();
+  });
   it('a phone with a pending invite is sent to the invite link, not given a clinic of its own', async () => {
     const { agent: owner } = await login(DOC_A);
     await owner.post('/api/clinic/invites').send({ phone: '9999999998' }).expect(201);

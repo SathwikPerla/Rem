@@ -19,10 +19,12 @@ authRouter.post('/otp/request', publicRoute, otpLimiter, async (req, res) => {
   const phone = body.success ? normalizePhone(body.data.phone) : null;
   if (!phone) return void res.status(400).json({ error: 'invalid_phone' });
   // Same reply for members and strangers, so the list of doctors can't be probed.
-  const reply = () => res.json({ ok: true, expiresInMinutes: OTP_MINUTES });
+  const reply = (code?: string) => res.json({ ok: true, expiresInMinutes: OTP_MINUTES, ...(code ? { code } : {}) });
   if (!(await canLogIn(phone))) return void reply();
-  if (!(await sendLoginCode(phone))) return void res.status(429).json({ error: 'too_many_requests' });
-  reply();
+  const sent = await sendLoginCode(phone);
+  if (!sent) return void res.status(429).json({ error: 'too_many_requests' });
+  // Local and demo setups (OTP_CHANNEL=console, never production) show the code on the login screen instead of sending it.
+  reply(sent.code);
 });
 
 async function signedIn(req: Request, res: Response, a: Account) {

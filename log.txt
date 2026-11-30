@@ -836,3 +836,21 @@ Also fixed: Telugu "-akandi" (thinakandi = don't eat) counts as a "do not"; for 
 [2026-11-30] User: "when i typed the missing value of the times and medicine and hit save it is not updateing there" (card Paracetamol 500 mg, times + duration missing). Cause: the card's "Type the missing value" answered only the first missing field (times) through Rem's question: "1-0-1 for 5 days" dropped the days (card stayed NEEDS INPUT), "5 days" was rejected as not a time, "twice a day …" rejected; the refusal showed only in the transcript. Fix: engine fillMissing(itemId, text): reads the typed text with the card's name and dose (reparseSegment), applies times, days and frequency together, keeps what the card had, clears the card's open question; unreadable text gets a clear example. Card box shows an example for what is missing ("e.g. 1-0-1 after food for 5 days"); a bare dose still goes to typeDose. Chrome: Paracetamol 500 mg NEEDS INPUT -> typed "1-0-1 after food for 5 days" -> CLEAR, 8:00 AM / 8:30 PM, 5 days; form updated. src 476/476, lint clean. Not pushed.
 
 [2026-11-30] User: "push the code to github". Did: key scan clean (.env, CLAUDE.md, currentTask.md ignored), main unchanged, committed all changes on feat/prescription-pad-sarvam and pushed (updates PR #2).
+
+[2026-11-30] User: "merge it also". Did: waited for CI on 7d74e54 (all 5 green), merged PR #2 into main with a merge commit (a7a0136), switched local checkout to main and pulled. The fast-forward from the old local main (which still tracked CLAUDE.md/currentTask.md) deleted the local copies; restored from the backup, still gitignored. Branch feat/prescription-pad-sarvam left on GitHub.
+
+[2026-11-30] User: "Speech by Sarvam AI remove this text form this page". Did: removed the "Speech by …" line under the mic on New prescription (LiveRx); unused imports dropped. Mic test page still shows it. src/rx tests pass, lint clean. Not pushed.
+[2026-11-30] User: "i wana make the ppt so give me the compleate ppt details so give me the compleate project idea and all so that
+  i can give the prompt to the runable ai and ask it to genarate the ppt for me" (with a screenshot of New prescription). Did: wrote
+  docs/PPT_PROMPT.md, a paste-ready prompt for Runable: 14 slides (problem, solution, flow, doctor app, WhatsApp side, 5 safety
+  rules, privacy, architecture, tech, built today, pricing/pilot from PRODUCT_PLAN s15/s17, ask) + design + speaker-note rules.
+  No invented stats (placeholders instead). No code changed. Open: user to add real screenshots, contact details, sourced figures.
+[2026-11-30] User: "based on tthe prompt it has genarated some output pdf change the prompt in such a way that i have to submit it to
+  the wisperflow hackathon ... give me the updated prompt ... genarate the pdf whcih i can submit for the hackathon pll". Did: rewrote
+  docs/PPT_PROMPT.md as a 12-slide Wispr Flow hackathon submission PDF (reads without a presenter; new "Why voice" and "How we use
+  Wispr Flow" slides; submission details: team, demo video, repo; slot for hackathon criteria). Flagged: live app uses Sarvam
+  (STT_PROVIDER=sarvam); Wispr adapter only tested with a mock; slide 6 has an EDIT ME line. No code changed.
+  Open: get a Wispr key and record the demo on Wispr before submitting, or edit slide 6.
+
+[2026-11-30] User: "add the medicine button on th eleft side above the mic is not working i mean if i click that button it is not filling in the priscription" (screenshot: "Paracetamol mentioned, not added … Add / Ignore", no patient set yet).
+Did: cause was addSkipped() returning silently when no patient was set. Now, before a patient, Add moves the medicine into pendingMeds (shown under Medicines as "Waiting for the patient") and says "<name> noted. It becomes a card when you set the patient."; Start prescription turns it into a card. With a patient it drafts the card at once as before. New test in src/rx/pad.test.tsx. src tests 477/477, tsc and lint clean. Not pushed.

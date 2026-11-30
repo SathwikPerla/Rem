@@ -8,3 +8,8 @@ dist
 server/data/
 CLAUDE.md
 currentTask.md
+
+# Local-only plans (not part of the demo)
+docs/BAILEYS_PLAN.md
+docs/TWILIO_PLAN.md
+.DS_Store

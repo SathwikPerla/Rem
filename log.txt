@@ -982,3 +982,8 @@ Did: new src/lib/patientFromTalk.ts (runs in the browser, no AI; the server keep
 
 [2026-12-01] User: "do it on main"
 - Fast-forwarded local main to origin/main (includes PR #7), merged feat/whatsapp-click-to-send into it (clean, no conflicts), pushed main. Checklist, Baileys/Twilio plans and pitch deck are now on main. Working branch is now main.
+
+[2026-12-01] User: "dont include un necessary stuff of baileyts  and twilio and meta account just comment them out  in env or keep them in gitignore"
+- .env.example: commented out the Twilio block (TWILIO_*) and the Meta WhatsApp Cloud API block (WHATSAPP_TOKEN/PHONE_NUMBER_ID/APP_SECRET/VERIFY_TOKEN/GRAPH_VERSION/TEMPLATE_PREFIX). All are optional or defaulted in server/config.ts, so dev/demo behaviour is unchanged (mock mode). Note: production still requires WHATSAPP_APP_SECRET + WHATSAPP_VERIFY_TOKEN.
+- docs/BAILEYS_PLAN.md and docs/TWILIO_PLAN.md removed from git (kept on disk) and added to .gitignore, plus .DS_Store.
+- Pitch deck left unchanged (its Twilio/Meta mentions are pitch content). Twilio/WhatsApp code in server/ untouched.

@@ -17,13 +17,10 @@ RUN npm ci
 COPY . .
 RUN npx prisma generate && npm run build
 
-# Production dependencies only. The server runs TypeScript through tsx, which is a dev dependency in package.json, so it is
-# added here at the exact version the lockfile pins (moving tsx to "dependencies" would let this line go).
+# Production dependencies only (tsx, which runs the TypeScript server, is a regular dependency).
 FROM base AS prod-deps
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev \
- && npm install --no-save --omit=dev --no-audit "tsx@$(node -p "require('./package-lock.json').packages['node_modules/tsx'].version")" \
- && npm cache clean --force
+RUN npm ci --omit=dev && npm cache clean --force
 
 # One-off job: apply migrations. Has the Prisma CLI (a dev dependency), so it uses the full dependency set.
 FROM build AS migrate

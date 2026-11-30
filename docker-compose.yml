@@ -1,12 +1,20 @@
-# Local full stack: Postgres, a one-off migration job, the API (with the built web app) and the worker. WhatsApp is in mock mode.
-#   docker compose up --build            -> http://localhost:8080  (login codes are printed in the api log)
-#   docker compose up -d db              -> only Postgres, for `npm run dev` / `npm test` on the host
-#   DATABASE_URL=postgresql://rem:rem@localhost:5432/rem_dev
-#   TEST_DATABASE_URL=postgresql://rem:rem@localhost:5432/rem_test   (created automatically by `npm test`)
+# Local full stack in one command: Postgres, migrations + demo data, the API (with the built web app) and the worker.
+#   docker compose up --build            -> http://localhost:8080  (login codes are printed in the api log: `docker compose logs -f api`)
+#   Demo logins: 9000000001 (doctor, owner) and 9000000002 (front desk); any other number signs up as a new doctor.
+#   Your .env (if present) supplies the API keys (Gemini, Sarvam, Twilio, ...); the database, host and port below always win.
+#   REM_SEED=false docker compose up --build   -> no demo clinic
+#   docker compose up -d db              -> only Postgres, for `npm run dev` / `npm test` on the host, on port 5433 (not 5432, so it
+#   never clashes with a Postgres already installed on the machine):
+#   DATABASE_URL=postgresql://rem:rem@localhost:5433/rem_dev
+#   TEST_DATABASE_URL=postgresql://rem:rem@localhost:5433/rem_test   (created automatically by `npm test`)
+#   docker compose down                  -> stop (add -v to also delete the database volume)
 # Set REM_PG_PORT / REM_API_PORT if a port is taken. The values below are local-only placeholders: never use them anywhere real.
 # DATA_KEY / HASH_KEY are left unset on purpose: outside production the app uses its built-in development key (with a warning).
 x-app-env: &app-env
   DATABASE_URL: postgresql://rem:rem@db:5432/rem_dev
+  # A host .env may say HOST=127.0.0.1 or point at a local database; inside the container these must be:
+  HOST: 0.0.0.0
+  TEST_DATABASE_URL: ''
   WHATSAPP_APP_SECRET: local-only-app-secret
   WHATSAPP_VERIFY_TOKEN: local-only-verify-token
   OPS_METRICS_TOKEN: local-only-ops-metrics-token-0123
@@ -21,6 +29,10 @@ x-app-env: &app-env
 x-app: &app
   build: { context: ., target: runtime }
   restart: unless-stopped
+  # API keys from your .env (optional file). Everything under `environment` overrides it.
+  env_file:
+    - path: .env
+      required: false
   environment: *app-env
   depends_on:
     migrate: { condition: service_completed_successfully }
@@ -34,7 +46,7 @@ services:
       POSTGRES_PASSWORD: rem
       POSTGRES_DB: rem_dev
     ports:
-      - '${REM_PG_PORT:-5432}:5432'
+      - '${REM_PG_PORT:-5433}:5432'
     volumes:
       - rem-pgdata:/var/lib/postgresql
     healthcheck:
@@ -43,10 +55,14 @@ services:
       timeout: 3s
       retries: 10
 
+  # Applies the migrations, then (unless REM_SEED=false) adds the demo clinic. The seed is idempotent: restarting never duplicates it.
   migrate:
     build: { context: ., target: migrate }
+    command: ['sh', '-c', 'node_modules/.bin/prisma migrate deploy && if [ "$$REM_SEED" != "false" ]; then node_modules/.bin/tsx server/scripts/seed.ts; fi']
     environment:
       DATABASE_URL: postgresql://rem:rem@db:5432/rem_dev
+      NODE_ENV: development
+      REM_SEED: ${REM_SEED:-true}
     depends_on:
       db: { condition: service_healthy }
     restart: 'no'

@@ -11,7 +11,7 @@ const STEPS = ['Clinic', 'Opening hours', 'Languages', 'Alerts'] as const;
 
 /** First-run setup for the owner (PRODUCT_PLAN 4.2 Onboarding): clinic details, required OPD hours, languages and time zone, then alerts. */
 export default function Setup({ onFinish }: { onFinish: () => void }) {
-  const { me, clinic, setClinic, logout } = useSession();
+  const { me, clinic, setClinic, setDoctorName, logout } = useSession();
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState<ClinicDraft>(() => draftOf(clinic));
   const [doctor, setDoctor] = useState(me && me.doctor.name !== 'Dr.' ? me.doctor.name : '');
@@ -44,6 +44,7 @@ export default function Setup({ onFinish }: { onFinish: () => void }) {
     setBusy(false);
     if (!r) return setFormError(messageFor('server_error'));
     if (!r.ok) return setFormError(messageFor(r.error));
+    setDoctorName(doctor.trim());
     setClinic(r.data.clinic);
     setStep(3);
   }

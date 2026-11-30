@@ -18,6 +18,8 @@ interface Session {
   retry: () => void;
   refreshClinic: () => Promise<void>;
   setClinic: (c: ClinicSettings) => void;
+  /** After the doctor changes their own name (setup wizard), so every screen shows it without a reload. */
+  setDoctorName: (name: string) => void;
   signedIn: (me: Me) => void;
   logout: () => Promise<void>;
 }
@@ -70,6 +72,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const value = useMemo<Session>(() => ({
     status, me, clinic,
     retry: () => void load(),
+    setDoctorName: (name) => setMe((m) => (m ? { ...m, doctor: { ...m.doctor, name } } : m)),
     refreshClinic: async () => void (me && (await loadClinic(me))),
     setClinic: setClinicState,
     signedIn: (who) => {

@@ -29,6 +29,12 @@ describe('POST /api/transcribe', () => {
     expect(r.body).toEqual({ error: 'stt_not_configured' });
   });
 
+  it('passes on the detected language as one of Rem\'s languages (te-IN -> te); an unsupported one is left out', async () => {
+    sttHook.provider = fake(async ({ onLanguage }) => { onLanguage?.('te-IN'); return 'meeru'; });
+    expect((await post(w.cookies.ownerA, clip()).expect(200)).body).toEqual({ text: 'meeru', language: 'te' });
+    sttHook.provider = fake(async ({ onLanguage }) => { onLanguage?.('bn-IN'); return 'x'; });
+    expect((await post(w.cookies.ownerA, clip()).expect(200)).body).toEqual({ text: 'x' });
+  });
   it('needs a login (401) and refuses the front desk (403)', async () => {
     sttHook.provider = fake(async () => 'x');
     await post(null, clip()).expect(401);

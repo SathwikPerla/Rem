@@ -5,7 +5,7 @@ import { inspectWav } from './index';
 import { sarvamProvider, splitWav, type SarvamSttClient } from './sarvam';
 
 /** The Sarvam adapter with a fake SDK client: nothing here reaches the network. */
-const fake = (impl: (req: Parameters<SarvamSttClient['speechToText']['transcribe']>[0]) => Promise<{ transcript: string }>) => {
+const fake = (impl: (req: Parameters<SarvamSttClient['speechToText']['transcribe']>[0]) => Promise<{ transcript: string; language_code?: string | null }>) => {
   const fn = vi.fn(impl);
   return { fn, client: { speechToText: { transcribe: fn } } as unknown as SarvamSttClient };
 };
@@ -20,6 +20,12 @@ describe('the Sarvam AI adapter', () => {
     expect('language_code' in req).toBe(false);
     expect(req.file.type).toBe('audio/wav');
     expect(req.file.size).toBe(silentWav(1).length);
+  });
+  it('reports the language Sarvam detected (for the reminder-language suggestion), and nothing when it is unknown', async () => {
+    const heard: string[] = [];
+    await sarvamProvider({ apiKey: 'k', client: fake(async () => ({ transcript: 'x', language_code: 'te-IN' })).client }).transcribe({ wav: silentWav(0.5), onLanguage: (c) => heard.push(c) });
+    await sarvamProvider({ apiKey: 'k', client: fake(async () => ({ transcript: 'x', language_code: 'unknown' })).client }).transcribe({ wav: silentWav(0.5), onLanguage: (c) => heard.push(c) });
+    expect(heard).toEqual(['te-IN']);
   });
   it('uses the configured mode and leaves keyterms out when there are none', async () => {
     const { fn, client } = fake(async () => ({ transcript: 'x' }));

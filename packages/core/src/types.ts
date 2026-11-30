@@ -213,6 +213,8 @@ export interface Session {
   skipped?: { id: string; name: string; text: string; from?: 'photo' }[];
   /** Live mode only: photos or PDFs of the doctor's written prescription, read together with the transcript. Memory only, never saved. */
   photos?: SessionPhoto[];
+  /** Words heard per language, as the speech service detected them clip by clip: used only to suggest the patient's reminder language. */
+  heardLanguages?: Partial<Record<Lang, number>>;
   /** Medicines typed before the patient was set: they become cards as soon as the patient is set. */
   pendingMeds?: string[];
   /** Live mode: `details` includes everything saved before, so saving replaces it (a removed entry stays removed). */

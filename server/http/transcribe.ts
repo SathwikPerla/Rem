@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { LANGS } from '@rem/core';
 import { z } from 'zod';
 import { log } from '../log';
 import { SttError, activeProvider, inspectWav, MAX_UTTERANCE_SECONDS } from '../stt';
@@ -41,8 +42,11 @@ transcribeRouter.post('/transcribe', guard('speech.transcribe'), async (req, res
   try {
     const dictionary = ((ctx.user.personalDictionary as { correct?: string }[] | null) ?? []).map((e) => e.correct).filter((w): w is string => !!w).slice(0, 50);
     // No language is sent: the doctor never picks one, and Wispr detects it per clip (owner's decision 2026-11-29).
-    const text = await provider.transcribe({ wav, dictionary });
-    res.json({ text });
+    // The language the provider heard (Sarvam reports one per clip): the screen uses it to suggest the patient's reminder language.
+    let heard: string | undefined;
+    const text = await provider.transcribe({ wav, dictionary, onLanguage: (code) => void (heard = code) });
+    const language = heard ? (LANGS as readonly string[]).find((l) => heard!.toLowerCase().startsWith(`${l}-`) || heard!.toLowerCase() === l) : undefined;
+    res.json({ text, ...(language ? { language } : {}) });
   } catch (e) {
     const code = e instanceof SttError ? e.code : 'unavailable';
     log.warn('stt_failed', { requestId: req.requestId, provider: provider.name, code });

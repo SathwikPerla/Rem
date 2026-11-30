@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button, Card } from '../app/ui/kit';
 import { Icon } from '../app/ui/Icon';
 import { sessionPatient } from '../core';
@@ -6,6 +6,7 @@ import { acceptAllNotes, addOwnNote, addPhoto, decideNote, editNote, handleDocto
 import { NOTE_GROUPS, NOTE_LABEL, PATIENT_GROUPS } from '../lib/consult';
 import { LANG_NAME, planLine, reminderLine } from '../lib/i18n';
 import { itemStatus } from '../lib/item';
+import { patientFromTalk } from '../lib/patientFromTalk';
 import { useStore } from '../state';
 import type { Item, Lang, NoteGroup, SessionNote, SessionPhoto } from '../types';
 
@@ -258,6 +259,20 @@ function PatientEntry({ onStart }: { onStart?: StartPatient }) {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [lang, setLang] = useState<Lang | ''>('');
+  // Filled from what was said (patientFromTalk), never over what the doctor typed: a box changes only while it is empty or still holds
+  // the value filled in before. The doctor checks the boxes and taps Start prescription.
+  const transcript = useStore((s) => s.session.transcript);
+  const heard = useStore((s) => s.session.heardLanguages);
+  const found = useMemo(() => patientFromTalk(transcript, heard), [transcript, heard]);
+  const auto = useRef<{ name?: string; phone?: string; lang?: Lang }>({});
+  useEffect(() => {
+    const a = auto.current;
+    if (found.name) setName((cur) => (cur === '' || cur === a.name ? ((a.name = found.name), found.name!) : cur));
+    if (found.phone) setPhone((cur) => (cur === '' || cur === a.phone ? ((a.phone = found.phone), found.phone!) : cur));
+    if (found.language) setLang((cur) => (cur === '' || cur === a.lang ? ((a.lang = found.language), found.language!) : cur));
+  }, [found]);
+  const filled = [name && name === auto.current.name && 'name', phone && phone === auto.current.phone && 'phone', lang && lang === auto.current.lang && 'language'].filter(Boolean) as string[];
+  const autoRing = (on: boolean) => (on ? ' border-primary ring-1 ring-primary/40' : '');
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<{ error: string; existingName?: string } | null>(null);
   const ok = name.trim().length > 1 && /^[6-9]\d{9}$/.test(phone) && !!lang && !busy;
@@ -272,14 +287,20 @@ function PatientEntry({ onStart }: { onStart?: StartPatient }) {
   return (
     <>
     <form aria-label="Patient" className="mt-2 flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); if (ok) void start(); }}>
-      <input aria-label="Patient name" placeholder="Patient name" className="min-h-11 min-w-40 flex-[2] rounded-lg border border-slate-300 bg-white px-3 text-base" value={name} onChange={(e) => setName(e.target.value)} />
-      <input aria-label="Patient phone" placeholder="Phone number" inputMode="numeric" className="num min-h-11 min-w-36 flex-[1.4] rounded-lg border border-slate-300 bg-white px-3 text-base" value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))} />
-      <select aria-label="Reminder language" className="min-h-11 rounded-lg border border-slate-300 bg-white px-2 text-base" value={lang} onChange={(e) => setLang(e.target.value as Lang)}>
+      <input aria-label="Patient name" placeholder="Patient name" className={`min-h-11 min-w-40 flex-[2] rounded-lg border border-slate-300 bg-white px-3 text-base${autoRing(filled.includes('name'))}`} value={name} onChange={(e) => setName(e.target.value)} />
+      <input aria-label="Patient phone" placeholder="Phone number" inputMode="numeric" className={`num min-h-11 min-w-36 flex-[1.4] rounded-lg border border-slate-300 bg-white px-3 text-base${autoRing(filled.includes('phone'))}`} value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))} />
+      <select aria-label="Reminder language" className={`min-h-11 rounded-lg border border-slate-300 bg-white px-2 text-base${autoRing(filled.includes('language'))}`} value={lang} onChange={(e) => setLang(e.target.value as Lang)}>
         <option value="">Language</option>
         {LANGS.map((l) => <option key={l} value={l}>{LANG_NAME[l]}</option>)}
       </select>
       <Button type="submit" variant="primary" disabled={!ok} className="whitespace-nowrap">{busy ? 'Adding…' : 'Start prescription'}</Button>
     </form>
+    {filled.length > 0 && (
+      <p role="status" className="mt-1 text-sm text-muted">
+        Filled from the conversation: {filled.join(', ')}
+        {filled.includes('language') && found.languageFrom === 'spoken' && found.language ? ` (most of it was heard in ${LANG_NAME[found.language]})` : ''}. Check, then tap Start prescription.
+      </p>
+    )}
     {problem && (
       <p role="alert" className="mt-1 text-sm text-rose-700">
         {problem.existingName

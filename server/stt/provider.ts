@@ -2,7 +2,8 @@
 export interface SttProvider {
   readonly name: string;
   /** `languages` left out = the provider detects the language itself (Rem never asks the doctor to choose one). */
-  transcribe(input: { wav: Buffer; languages?: string[]; dictionary?: string[] }): Promise<string>;
+  /** `onLanguage`: told the language the provider detected (BCP-47, e.g. te-IN), when it reports one. */
+  transcribe(input: { wav: Buffer; languages?: string[]; dictionary?: string[]; onLanguage?: (code: string) => void }): Promise<string>;
 }
 
 export type SttErrorCode = 'unauthorized' | 'timeout' | 'too_large' | 'bad_audio' | 'unavailable';

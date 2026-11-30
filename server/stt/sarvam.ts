@@ -15,7 +15,7 @@ export type SarvamMode = 'transcribe' | 'translate' | 'verbatim' | 'translit' | 
 
 /** The one SDK call the adapter uses, so tests can pass a fake (nothing in the test suite reaches the network). */
 export interface SarvamSttClient {
-  speechToText: { transcribe: (req: { file: File; model: 'saaras:v4'; mode: SarvamMode; keyterms?: string[] }, opts?: { timeoutInSeconds?: number; maxRetries?: number }) => PromiseLike<{ transcript: string }> };
+  speechToText: { transcribe: (req: { file: File; model: 'saaras:v4'; mode: SarvamMode; keyterms?: string[] }, opts?: { timeoutInSeconds?: number; maxRetries?: number }) => PromiseLike<{ transcript: string; language_code?: string | null }> };
 }
 
 export interface SarvamOptions {
@@ -72,7 +72,7 @@ export function sarvamProvider(o: SarvamOptions): SttProvider {
   const mode = o.mode ?? 'translit';
   return {
     name: 'sarvam',
-    async transcribe({ wav, dictionary }) {
+    async transcribe({ wav, dictionary, onLanguage }) {
       const keyterms = [...new Set((dictionary ?? []).map((w) => w.trim()).filter((w) => w && w.length <= 64))].slice(0, 50);
       const texts: string[] = [];
       try {
@@ -83,6 +83,7 @@ export function sarvamProvider(o: SarvamOptions): SttProvider {
           );
           if (!r || typeof r.transcript !== 'string') throw new SttError('unavailable');
           texts.push(r.transcript.trim());
+          if (r.language_code && r.language_code !== 'unknown') onLanguage?.(r.language_code);
         }
       } catch (e) {
         throw sttError(e);

@@ -150,3 +150,13 @@ describe('static site', () => {
     expect((await request(none).get('/')).status).toBe(404);
   });
 });
+
+describe('security headers on plain http', () => {
+  it('no HSTS or upgrade-insecure-requests when the app origin is http (Safari would load nothing on http://localhost)', async () => {
+    const { createApp } = await import('./app');
+    const res = await request(createApp()).get('/healthz');
+    expect(res.headers['strict-transport-security']).toBeUndefined();
+    expect(res.headers['content-security-policy']).not.toContain('upgrade-insecure-requests');
+    expect(res.headers['content-security-policy']).toContain("script-src 'self'");
+  });
+});

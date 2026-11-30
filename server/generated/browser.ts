@@ -34,15 +34,10 @@ export type User = Prisma.UserModel
 export type Membership = Prisma.MembershipModel
 /**
  * Model Invite
- * Replaces DOCTOR_PHONES. An owner invites front desk by phone; the super admin invites an owner (clinicId null = "create your clinic").
+ * An owner invites front desk by phone. (clinicId null: legacy "create your clinic" invites; doctors now sign up themselves.)
  * The token is shown once; only its hash is stored. Accepting needs the invitee's own phone OTP.
  */
 export type Invite = Prisma.InviteModel
-/**
- * Model AdminUser
- * Rem staff. A separate table: it cannot be used to log into the doctor app, and no patient data hangs off it.
- */
-export type AdminUser = Prisma.AdminUserModel
 /**
  * Model AuthSession
  * 
@@ -176,18 +171,3 @@ export type ErasureTombstone = Prisma.ErasureTombstoneModel
  * clinicId null = global default. A partial unique index (baseline migration) keeps one global row per key.
  */
 export type FeatureFlag = Prisma.FeatureFlagModel
-/**
- * Model ClinicVerification
- * A human check of a doctor's medical registration against the public council register (PRODUCT_PLAN 7). Append-only history per clinic.
- */
-export type ClinicVerification = Prisma.ClinicVerificationModel
-/**
- * Model OpsAction
- * The on-call log for an unacknowledged P0: who called the clinic, and how it went. Never any patient detail.
- */
-export type OpsAction = Prisma.OpsActionModel
-/**
- * Model SystemHeartbeat
- * One row per worker process name; the worker updates it every few seconds so the console can tell when it stopped.
- */
-export type SystemHeartbeat = Prisma.SystemHeartbeatModel

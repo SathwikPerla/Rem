@@ -136,7 +136,7 @@ export interface PatientDetail {
   doses: { days: DoseDay[]; totals: { taken: number; missed: number; scheduled: number } } | null;
   health: { details: PatientHealth; visits: { id: string; date: string; doctor: string; notes: ConsultNote[] }[] };
 }
-export interface ThreadMessage { id: string; direction: 'in' | 'out'; to: 'patient' | 'partner'; language: Lang; text: string; audio: boolean; status: string; sentAt: string }
+export interface ThreadMessage { id: string; direction: 'in' | 'out'; to: 'patient' | 'partner'; language: Lang; text: string; audio: boolean; sms?: boolean; status: string; sentAt: string }
 export interface Thread { shared: boolean; messages: ThreadMessage[] }
 
 export interface Members {
@@ -214,6 +214,7 @@ export const errorText: Record<string, string> = {
   not_found: 'That could not be found.',
   invalid_phone: 'Enter a valid 10-digit mobile number.',
   invalid_code: 'That code is not right or has expired.',
+  invite_pending: 'You have been invited to a clinic. Open the invite link you were sent to join it.',
   too_many_requests: 'Too many tries. Please wait a few minutes.',
   window_closed: 'It has been more than 24 hours since the patient wrote, so Rem cannot send a message. Please call instead.',
   clinic_phone_missing: 'Add the clinic phone in Clinic settings first.',

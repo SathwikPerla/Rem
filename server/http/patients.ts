@@ -114,7 +114,7 @@ patientsRouter.get('/patients/:id/messages', guard('patient.messages.read'), asy
     patient: patientView(p),
     shared: t2,
     messages: msgs.map((m) => ({
-      id: m.id, to: m.side, direction: m.direction, language: m.language, audio: m.kind === 'audio', buttons: m.buttons, buttonActions: m.buttonActions,
+      id: m.id, to: m.side, direction: m.direction, language: m.language, audio: m.kind === 'audio', sms: m.attachment === 'sms', buttons: m.buttons, buttonActions: m.buttonActions,
       doseEventId: m.doseEventId, status: m.mock ? 'mock' : m.status, sentAt: m.createdAt, text: m.bodyEnc ? decrypt(m.bodyEnc) : '',
     })),
   });

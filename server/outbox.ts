@@ -8,6 +8,7 @@ import { log, redactText } from './log';
 import type { PatientRec } from './people';
 import { templateSendable } from './templates';
 import { ttsConfigured } from './tts';
+import { sendSms } from './sms';
 import * as wa from './whatsapp';
 
 /**
@@ -18,7 +19,8 @@ import * as wa from './whatsapp';
 
 export type Recipient = { contactId: string } | { userId: string } | { phone: string };
 export interface Button { id: string; title: string }
-export type Attachment = 'voice' | 'records_pdf' | 'rx_pdf' | 'list';
+/** `sms`: the text goes as a plain SMS (no 24-hour window, no buttons). `twilio_wa`: the same text on WhatsApp, sent through Twilio. */
+export type Attachment = 'voice' | 'records_pdf' | 'rx_pdf' | 'list' | 'sms' | 'twilio_wa';
 
 export interface OutMessage {
   to: Recipient;
@@ -200,6 +202,7 @@ async function transmit(m: Loaded, to: string, pilot: readonly Lang[]): Promise<
 
   if (m.templateName === 'otp') return { result: await wa.sendOtpTemplate(to, JSON.parse(decrypt(m.paramsEnc!))[0]), kind: 'template' };
 
+  if (m.attachment === 'sms' || m.attachment === 'twilio_wa') return { result: await sendSms(to, text, m.attachment === 'twilio_wa'), kind: 'text' };
   if (m.attachment === 'voice') {
     if (!open) return { skip: 'window_closed' };
     const { synthesize } = await import('./tts');
@@ -269,14 +272,14 @@ async function sendOne(id: string, now: Date, pilot: readonly Lang[], out: Outbo
   const error = redactText(r.error);
   if (r.timeout && NEVER_RETRY_AFTER_TIMEOUT.has(m.class)) {
     await finish(m, { status: 'failed', error: 'timeout_unknown_outcome', attempts });
-    await failFlag(m, 'no answer from WhatsApp; it may still arrive, check before sending again');
+    await failFlag(m, `no answer from ${m.attachment === 'sms' ? 'the SMS service' : m.attachment === 'twilio_wa' ? 'Twilio' : 'WhatsApp'}; it may still arrive, check before sending again`);
     out.failed++;
   } else if (r.retryable && attempts < maxAttempts(m.class)) {
     await finish(m, { status: 'queued', error, attempts, notBefore: new Date(now.getTime() + backoffMs(attempts)) });
     out.retried++;
   } else {
     await finish(m, { status: 'failed', error, attempts });
-    await recordDeliveryFailure(m, 'WhatsApp refused it');
+    await recordDeliveryFailure(m, m.attachment === 'sms' ? 'the SMS service refused it' : m.attachment === 'twilio_wa' ? 'Twilio refused it' : 'WhatsApp refused it');
     out.failed++;
   }
 }

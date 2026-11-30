@@ -30,6 +30,9 @@ export function lookupHash(value: string): string {
   return createHmac('sha256', hashKey).update(value).digest('hex');
 }
 
+/** Keyed signature (base64url, 16 bytes) for links that must not be guessable or editable, e.g. the prescription PDF link in an SMS. */
+export const sign = (value: string) => createHmac('sha256', `link:${hashKey}`).update(value).digest().subarray(0, 16).toString('base64url');
+
 export const sha256 = (s: string) => createHash('sha256').update(s).digest('hex');
 export const randomToken = () => randomBytes(32).toString('base64url');
 export const otpCode = () => String(randomInt(0, 1_000_000)).padStart(6, '0');

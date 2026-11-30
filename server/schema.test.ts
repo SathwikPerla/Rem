@@ -224,7 +224,7 @@ describe('statuses, versions and flags', () => {
   });
 });
 
-const BOOTSTRAP = '9000000009'; // BOOTSTRAP_OWNER_PHONE in vite.config.ts
+const NEW_DOCTOR = '9000000009'; // any phone with no account signs up
 
 describe('seed and first login', () => {
   const app = createApp();
@@ -243,13 +243,12 @@ describe('seed and first login', () => {
     return agent;
   };
 
-  it('seeds a demo clinic with OPD hours, an owner, a front-desk user, an admin and patients', async () => {
+  it('seeds a demo clinic with OPD hours, an owner, a front-desk user and patients', async () => {
     const { clinicId } = await seedDemo();
     const clinic = await db.clinic.findUniqueOrThrow({ where: { id: clinicId }, include: { memberships: { include: { user: true } } } });
     expect(clinic).toMatchObject({ name: 'Demo Clinic', timezone: 'Asia/Kolkata', status: 'ACTIVE' });
     expect(Object.keys(clinic.opdHours as object)).toContain('mon');
     expect(clinic.memberships.map((m) => m.role).sort()).toEqual(['FRONT_DESK', 'OWNER']);
-    expect(await db.adminUser.findFirstOrThrow()).toMatchObject({ role: 'SUPER_ADMIN', active: true });
     expect(await db.clinicPatient.count()).toBe(2);
     const visit = await db.visit.findFirstOrThrow({ where: { clinicPatient: { messagingConsent: 'given' } } });
     expect(visitItems(visit).length).toBeGreaterThan(0);
@@ -258,7 +257,7 @@ describe('seed and first login', () => {
   });
   it('is safe to run twice', async () => {
     await seedDemo();
-    const counts = async () => [await db.clinic.count(), await db.user.count(), await db.membership.count(), await db.clinicPatient.count(), await db.visit.count(), await db.doseEvent.count(), await db.consentRecord.count(), await db.sharingGrant.count(), await db.adminUser.count()];
+    const counts = async () => [await db.clinic.count(), await db.user.count(), await db.membership.count(), await db.clinicPatient.count(), await db.visit.count(), await db.doseEvent.count(), await db.consentRecord.count(), await db.sharingGrant.count()];
     const first = await counts();
     await seedDemo();
     expect(await counts()).toEqual(first);
@@ -271,8 +270,8 @@ describe('seed and first login', () => {
     expect(patients.find((p) => p.name === 'Demo Patient Two')!.consent).toBe('pending');
     expect(await db.doseEvent.count({ where: { clinicPatient: { messagingConsent: 'pending' } } })).toBe(0);
   });
-  it('the development bootstrap phone gets its own clinic and an OWNER membership on first login', async () => {
-    const agent = await login(BOOTSTRAP);
+  it('a new phone signs up: its own clinic and an OWNER membership on first login', async () => {
+    const agent = await login(NEW_DOCTOR);
     const me = (await agent.get('/api/me').expect(200)).body.doctor;
     expect(me.name).toBe('Dr.');
     const m = await db.membership.findFirstOrThrow({ include: { clinic: true } });
@@ -280,7 +279,7 @@ describe('seed and first login', () => {
     expect(m.clinic.status).toBe('ACTIVE');
     await agent.patch('/api/me').send({ name: 'Dr. Rao', clinic: 'Rao Clinic' }).expect(200);
     expect((await db.clinic.findUniqueOrThrow({ where: { id: m.clinicId } })).name).toBe('Rao Clinic');
-    await login(BOOTSTRAP); // second login reuses the same account
+    await login(NEW_DOCTOR); // second login reuses the same account
     expect(await db.clinic.count()).toBe(1);
     expect(await db.user.count()).toBe(1);
   });

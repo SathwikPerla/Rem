@@ -11,8 +11,6 @@ import { log } from './log';
 import { runOutbox } from './outbox';
 import { runRetention } from './retention';
 import { tick } from './scheduler';
-import { workerBeat } from './admin/heartbeat';
-import { rollupUsage } from './admin/usage';
 
 /**
  * The worker process (`npm run worker`), PRODUCT_PLAN 11.4: node-cron, one instance. The API never sends or processes anything itself.
@@ -44,9 +42,6 @@ export const jobs = {
   consent: guarded('consent', () => runConsentJobs()),
   erasure: guarded('erasure', () => runErasureJob()),
   retention: guarded('retention', () => runRetention()),
-  // Super admin console (P4): the heartbeat it watches, and the hourly usage rollup for today and yesterday.
-  heartbeat: guarded('heartbeat', () => workerBeat()),
-  usage: guarded('usage', async () => { const now = Date.now(); await rollupUsage(new Date(now - 86_400_000)); await rollupUsage(new Date(now)); }),
 };
 
 export function startWorker() {
@@ -62,8 +57,6 @@ export function startWorker() {
   cron.schedule('*/10 * * * *', () => void jobs.pauses());
   cron.schedule('*/10 * * * *', () => void jobs.erasure());
   cron.schedule('17 3 * * *', () => void jobs.retention());
-  cron.schedule('*/15 * * * * *', () => void jobs.heartbeat());
-  cron.schedule('7 * * * *', () => void jobs.usage());
   log.info('worker_started', { whatsapp: whatsappLive ? 'live' : 'mock', reminderSpeed: env.REMINDER_SPEED });
 }
 

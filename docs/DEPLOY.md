@@ -11,7 +11,7 @@ export ENV=staging                      # or prod
 export PROJECT_ID=rem-$ENV              # unique project id
 export BILLING_ACCOUNT=XXXXXX-XXXXXX-XXXXXX
 export REGION=asia-south1
-export DOMAIN=rem.example.com           # app: $DOMAIN, admin: admin.$DOMAIN (staging: staging.rem.example.com ...)
+export DOMAIN=rem.example.com           # app: $DOMAIN (staging: staging.rem.example.com ...)
 export REPO=rem
 export IMAGE=$REGION-docker.pkg.dev/$PROJECT_ID/$REPO/rem:$(git rev-parse --short HEAD)
 ```
@@ -22,7 +22,7 @@ export IMAGE=$REGION-docker.pkg.dev/$PROJECT_ID/$REPO/rem:$(git rev-parse --shor
 gcloud projects create $PROJECT_ID && gcloud config set project $PROJECT_ID
 gcloud billing projects link $PROJECT_ID --billing-account=$BILLING_ACCOUNT
 gcloud services enable run.googleapis.com sqladmin.googleapis.com secretmanager.googleapis.com artifactregistry.googleapis.com \
-  cloudbuild.googleapis.com compute.googleapis.com iap.googleapis.com monitoring.googleapis.com logging.googleapis.com
+  cloudbuild.googleapis.com compute.googleapis.com monitoring.googleapis.com logging.googleapis.com
 ```
 
 ## 2. Artifact Registry and the image
@@ -88,7 +88,7 @@ gcloud projects add-iam-policy-binding $PROJECT_ID --member=serviceAccount:$SA -
 SECRETS=DATABASE_URL=DATABASE_URL:latest,DATA_KEY=DATA_KEY:latest,HASH_KEY=HASH_KEY:latest,OPS_METRICS_TOKEN=OPS_METRICS_TOKEN:latest,\
 WHATSAPP_VERIFY_TOKEN=WHATSAPP_VERIFY_TOKEN:latest,WHATSAPP_TOKEN=WHATSAPP_TOKEN:latest,WHATSAPP_APP_SECRET=WHATSAPP_APP_SECRET:latest,\
 VAPID_PRIVATE_KEY=VAPID_PRIVATE_KEY:latest,LLM_API_KEY=LLM_API_KEY:latest,GOOGLE_TTS_API_KEY=GOOGLE_TTS_API_KEY:latest
-VARS="NODE_ENV=production,APP_ORIGIN=https://$DOMAIN,ADMIN_ORIGIN=https://admin.$DOMAIN,OTP_CHANNEL=whatsapp,PRIVACY_URL=https://$DOMAIN/privacy,\
+VARS="NODE_ENV=production,APP_ORIGIN=https://$DOMAIN,OTP_CHANNEL=whatsapp,PRIVACY_URL=https://$DOMAIN/privacy,\
 WHATSAPP_PHONE_NUMBER_ID=XXXX,WHATSAPP_DISPLAY_NUMBER=91XXXXXXXXXX,PILOT_LANGUAGES=en,OPS_ALERT_PHONE=9XXXXXXXXX,VAPID_PUBLIC_KEY=XXXX,LLM_PROVIDER=anthropic"
 # (a value with a comma needs a different delimiter: see `gcloud topic escaping`)
 
@@ -113,45 +113,25 @@ gcloud run deploy rem-worker --image=$IMAGE --region=$REGION --service-account=$
   --liveness-probe=httpGet.path=/healthz,httpGet.port=8080
 ```
 
-Rules: migrations first, API next, then the worker (rolling restart; a second worker for a minute during a deploy is safe because queues use `FOR UPDATE SKIP LOCKED`). Roll back with `gcloud run services update-traffic rem-api --to-revisions=PREVIOUS=100`. Never put `BOOTSTRAP_OWNER_PHONE`, `ENABLE_DEV_ROUTES` or `ADMIN_DEV_EMAIL` in production: the server refuses to start.
+Rules: migrations first, API next, then the worker (rolling restart; a second worker for a minute during a deploy is safe because queues use `FOR UPDATE SKIP LOCKED`). Roll back with `gcloud run services update-traffic rem-api --to-revisions=PREVIOUS=100`. Never put `ENABLE_DEV_ROUTES` in production: the server refuses to start.
 
 ## 7. Custom domain, HTTPS, load balancer
 
-The app and admin share one external HTTPS load balancer (admin needs IAP, which needs the load balancer).
+The app sits behind one external HTTPS load balancer.
 
 ```sh
 gcloud compute addresses create rem-ip --global
 gcloud compute network-endpoint-groups create rem-api-neg --region=$REGION --network-endpoint-type=serverless --cloud-run-service=rem-api
 gcloud compute backend-services create rem-app-be --global --load-balancing-scheme=EXTERNAL_MANAGED
 gcloud compute backend-services add-backend rem-app-be --global --network-endpoint-group=rem-api-neg --network-endpoint-group-region=$REGION
-gcloud compute backend-services create rem-admin-be --global --load-balancing-scheme=EXTERNAL_MANAGED
-gcloud compute backend-services add-backend rem-admin-be --global --network-endpoint-group=rem-api-neg --network-endpoint-group-region=$REGION
 gcloud compute url-maps create rem-map --default-service=rem-app-be
-gcloud compute url-maps add-host-rule rem-map --hosts=admin.$DOMAIN --path-matcher-name=admin
-gcloud compute url-maps add-path-matcher rem-map --path-matcher-name=admin --default-service=rem-admin-be
-gcloud compute ssl-certificates create rem-cert --domains=$DOMAIN,admin.$DOMAIN --global
+gcloud compute ssl-certificates create rem-cert --domains=$DOMAIN --global
 gcloud compute target-https-proxies create rem-proxy --url-map=rem-map --ssl-certificates=rem-cert
 gcloud compute forwarding-rules create rem-https --global --load-balancing-scheme=EXTERNAL_MANAGED --address=rem-ip --target-https-proxy=rem-proxy --ports=443
-gcloud compute addresses describe rem-ip --global --format='value(address)'   # point DNS A records for $DOMAIN and admin.$DOMAIN here
+gcloud compute addresses describe rem-ip --global --format='value(address)'   # point the DNS A record for $DOMAIN here
 ```
 
 The certificate becomes active some minutes after DNS resolves (`gcloud compute ssl-certificates describe rem-cert`). Add the HTTP-to-HTTPS redirect (`url-maps import` with `httpsRedirect: true` on a port-80 map) and, in prod, Cloud Armor on `rem-app-be`. To force traffic through the load balancer, set `--ingress=internal-and-cloud-load-balancing` on `rem-api` afterwards. Test: `curl https://$DOMAIN/healthz`.
-
-## 8. Admin subdomain behind IAP, security keys only
-
-The admin console is the same service, reached as `admin.$DOMAIN` through `rem-admin-be` with IAP on. The app checks the IAP JWT itself (`IAP_AUDIENCE`).
-
-```sh
-gcloud iap oauth-brands list     # first time: configure the OAuth consent screen (Internal) in the console
-gcloud iap web enable --resource-type=backend-services --service=rem-admin-be
-gcloud iap web add-iam-policy-binding --resource-type=backend-services --service=rem-admin-be \
-  --member=group:rem-admins@YOURDOMAIN --role=roles/iap.httpsResourceAccessor
-AUD=$(gcloud compute backend-services describe rem-admin-be --global --format='value(id)')
-NUM=$(gcloud projects describe $PROJECT_ID --format='value(projectNumber)')
-gcloud run services update rem-api --region=$REGION --update-env-vars="^@^IAP_AUDIENCE=/projects/$NUM/global/backendServices/$AUD"
-```
-
-Security keys: in Google Workspace Admin, put the `rem-admins` group in an organizational unit with **2-Step Verification enforced, "Only security key"**, no backup codes. Admins are added to `AdminUser` through the seed/script, not by the console. The `PRODUCTION` / `STAGING` badge comes from the environment; check it after each deploy.
 
 ## 9. Meta webhook
 

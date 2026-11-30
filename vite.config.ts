@@ -9,9 +9,8 @@ loadDotEnv(); // so TEST_DATABASE_URL from .env reaches the test setup and every
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: { alias: { '@rem/core': fileURLToPath(new URL('./packages/core/src/index.ts', import.meta.url)) } },
-  server: { proxy: { '/api': process.env.REM_API_URL ?? 'http://127.0.0.1:8787', '/webhook': process.env.REM_API_URL ?? 'http://127.0.0.1:8787', '/admin-api': process.env.REM_API_URL ?? 'http://127.0.0.1:8787' } },
-  // Two entries: the doctor app (index.html) and the super admin console (admin/index.html, served on the admin host).
-  build: { rollupOptions: { input: { main: fileURLToPath(new URL('./index.html', import.meta.url)), admin: fileURLToPath(new URL('./admin/index.html', import.meta.url)) } } },
+  server: { proxy: { '/api': process.env.REM_API_URL ?? 'http://127.0.0.1:8787', '/webhook': process.env.REM_API_URL ?? 'http://127.0.0.1:8787' } },
+  build: { rollupOptions: { input: { main: fileURLToPath(new URL('./index.html', import.meta.url)) } } },
   test: {
     environment: 'node',
     testTimeout: 30_000,
@@ -21,7 +20,6 @@ export default defineConfig({
     fileParallelism: false,
     env: {
       DATABASE_URL: process.env.TEST_DATABASE_URL ?? TEST_DATABASE_URL,
-      BOOTSTRAP_OWNER_PHONE: '9000000009',
       WHATSAPP_APP_SECRET: 'test-secret',
       WHATSAPP_VERIFY_TOKEN: 'test-verify',
       PILOT_LANGUAGES: 'en,hi,te,ta,kn',

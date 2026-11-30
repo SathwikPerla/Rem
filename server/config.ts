@@ -22,6 +22,8 @@ const Env = z.object({
   APP_ORIGIN: z.string().default('http://127.0.0.1:5173'),
   /** console = print the OTP to the server log (development); whatsapp = send via an authentication template. */
   OTP_CHANNEL: z.enum(['console', 'whatsapp']).default('console'),
+  /** Free hosting with a single service (e.g. Render free): run the worker's jobs inside the API process. Normally the worker is its own process. */
+  RUN_WORKER_IN_API: z.enum(['true', 'false']).default('false'),
   /**
    * Demo login for a hosted demo (hackathon judges): this one 10-digit phone logs in with the fixed 6-digit DEMO_LOGIN_CODE, and no code is
    * sent. Every other phone is unchanged. Allowed in production on purpose; leave both unset for real clinics.

@@ -397,10 +397,10 @@ export default function NotesPanel({ doctorName, onStartPatient, patientNote, on
             <Button variant={proposed > 0 ? 'primary' : 'secondary'} icon="check" disabled={proposed === 0} onClick={() => acceptAllNotes()}>{proposed > 0 ? `Accept all ${proposed}` : 'Accepted'}</Button>
           </div>
         )}
-        {onEnd && patient && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-surface-muted p-3">
-            <p className="text-sm text-muted">{canEnd ? `Ends the consultation. After you confirm the read-back, ${patient.name} gets the plan, the reminders and this prescription as a PDF on WhatsApp${patient.language ? ` in ${LANG_NAME[patient.language]}` : ''}.` : 'Add at least one medicine to end the consultation and send the prescription.'}</p>
-            <Button variant="primary" disabled={!canEnd} onClick={onEnd}>End consultation</Button>
+        {onEnd && (
+          <div className="space-y-2 rounded-lg bg-surface-muted p-3">
+            <p className="text-sm text-muted">{!patient ? 'To send: enter the patient’s name and WhatsApp number at the top of this form, then tap Start prescription.' : !items.length ? 'To send: add at least one medicine.' : `Opens the read-back. Confirm it, and WhatsApp opens with everything typed for ${patient.name}. You press send there.`}</p>
+            <Button variant="primary" className="w-full" disabled={!patient || !canEnd} onClick={onEnd}>Send to patient</Button>
           </div>
         )}
         {endNote && <p role="alert" className="rounded-lg border border-amber-300 bg-warn-soft px-3 py-2 text-sm font-medium text-amber-900">{endNote}</p>}

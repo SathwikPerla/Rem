@@ -1,13 +1,14 @@
 import { itemStatus, syncItem, type Item } from '@rem/core';
 import { z } from 'zod';
 import { auditRequest } from '../audit';
-import { encrypt } from '../crypto';
+import { decrypt, encrypt, waNumber } from '../crypto';
 import { encryptItems } from '../helpers';
 import { hasOptIn, recordDoctorOptIn } from '../connect';
 import { noteIfForeign } from '../access';
 import { cancelVisit, undoUntil } from '../planning';
 import { findReplaced, linkKey, recordLinks, replacesView } from '../supersede';
-import { patientInclude } from '../people';
+import { loadPatient, patientInclude } from '../people';
+import { planShareText } from '../plan';
 import { lookupPatient, upsertPatient } from '../patients';
 import { repo } from '../tenant';
 import { clean } from './clinic';
@@ -126,6 +127,47 @@ visitsRouter.post('/visits', guard('visit.create'), async (req, res) => {
     visitId: visit.id, patientId: patient.id, consent: patient.messagingConsent, planSent: false, held: true, undoUntil: visit.undoUntil,
     replaces: replacesView(links, patient.timezone), ...(waiting ? { optIn: 'missing' } : {}),
   });
+});
+
+/**
+ * "Send on WhatsApp": the patient's number and the confirmed plan text, for the doctor to send from their own WhatsApp (click to chat).
+ * The doctor has confirmed the read-back (rule 2) and presses send in WhatsApp themselves, so it does not wait out the undo window, which
+ * holds back only what Rem sends. Otherwise the gates of an automatic send: not cancelled, a recorded opt-in, never to a number that said no.
+ */
+visitsRouter.get('/visits/:id/share', guard('visit.create'), async (req, res) => {
+  const id = req.params.id as string;
+  const visit = await repo(req.ctx!).visit.findFirst({ where: { id }, include: { doctor: true } });
+  if (!visit) {
+    await noteIfForeign(req, 'visit', id);
+    return void res.status(404).json({ error: 'not_found' });
+  }
+  if (visit.status !== 'active' && visit.status !== 'pending_send') return void res.status(409).json({ error: 'not_current' });
+  const p = await loadPatient(visit.clinicPatientId);
+  const contact = p?.profile.contact;
+  if (!p || !contact?.phoneEnc || contact.erasedAt || p.deceasedAt) return void res.status(409).json({ error: 'no_phone' });
+  if (contact.optedOutAt || p.numberLockedAt || p.messagingConsent === 'declined' || p.messagingConsent === 'withdrawn') return void res.status(409).json({ error: 'patient_said_no' });
+  if (p.messagingConsent !== 'given' && !hasOptIn(p)) return void res.status(409).json({ error: 'no_consent' });
+  await auditRequest(req, 'visit.share_link', { targetType: 'Visit', targetId: id });
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({ phone: waNumber(decrypt(contact.phoneEnc)), text: planShareText(p, visit, visit.doctor) });
+});
+
+/**
+ * The same doctor's tick as on the read-back ("Patient agreed to get WhatsApp messages"), for a prescription already confirmed without it.
+ * Records who and when. Never overrides a patient who said no, stopped, or reported a wrong number.
+ */
+visitsRouter.post('/visits/:id/opt-in', guard('patient.connect'), async (req, res) => {
+  const id = req.params.id as string;
+  const visit = await repo(req.ctx!).visit.findFirst({ where: { id } });
+  if (!visit) {
+    await noteIfForeign(req, 'visit', id);
+    return void res.status(404).json({ error: 'not_found' });
+  }
+  const p = await loadPatient(visit.clinicPatientId);
+  if (!p) return void res.status(404).json({ error: 'not_found' });
+  if (p.profile.contact?.optedOutAt || p.numberLockedAt || p.messagingConsent === 'declined' || p.messagingConsent === 'withdrawn') return void res.status(409).json({ error: 'patient_said_no' });
+  if (!hasOptIn(p)) await recordDoctorOptIn(req.ctx!, p);
+  res.json({ ok: true });
 });
 
 /** Undo: works inside the 10-second window, refused after it. Nothing is sent for a cancelled plan. */

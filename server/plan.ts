@@ -48,11 +48,8 @@ export async function sendConsentRequest(p: PatientRec, d: User, kind: 'first' |
   await db.clinicPatient.update({ where: { id: p.id }, data: kind === 'first' ? { consentRequestedAt: new Date(), consentNudgedAt: null, consentFlaggedAt: null } : { consentNudgedAt: new Date() } });
 }
 
-/**
- * The full plan as messages in the patient's language: numbered lines (never cut), the doctor's accepted "avoid" and "what to do" lines,
- * then a voice note when text-to-speech is set up.
- */
-export async function sendPlanMessages(p: PatientRec, visit: Visit, d: User, keyPrefix = `plan:${visit.id}`) {
+/** The confirmed plan in the patient's language: greeting, numbered medicine lines, then the doctor's accepted "eat", "avoid" and "what to do" lines. */
+export function planParts(p: PatientRec, visit: Visit, d: User) {
   const lang = patientLanguage(p);
   const s = T[lang];
   const items = visitItems(visit);
@@ -61,6 +58,47 @@ export async function sendPlanMessages(p: PatientRec, visit: Visit, d: User, key
   const greeting = fill(s.greeting, { patient: patientName(p), doctor: d.name });
   const lines = [...sorted.map((it, i) => `${i + 1}. ${planLine(it, lang)}`), ...adviceLines(readNotes(visit.notesEnc), lang)];
   const footer = fill(s.planFooter, { taken: s.taken });
+  return { lang, s, greeting, lines, footer };
+}
+
+/**
+ * The message a doctor sends by hand from their own WhatsApp (click to chat): what was confirmed, laid out under WhatsApp bold headings.
+ * Headings are words Rem already has in the patient's language, so nothing is added to the advice. No footer: it promises reminders and a
+ * "Taken" button, which a hand-sent message does not have. The issue has no translation, so only an English-language patient gets it.
+ */
+export function planShareText(p: PatientRec, visit: Visit, d: User): string {
+  const { lang, s, greeting } = planParts(p, visit, d);
+  const rx = S[lang].rx;
+  const items = visitItems(visit);
+  const notes = readNotes(visit.notesEnc);
+  const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+  const said = (...groups: string[]) => notes.filter((n) => groups.includes(n.group)).map((n) => `• ${cap((lang !== 'en' && n.patientText) || n.text)}`);
+  const block = (title: string, lines: string[], gap = '\n') => (lines.length ? `*${title.replace(/:\s*$/, '')}*\n${lines.join(gap)}` : '');
+  // planLine reads "name — how often — when — how long": the name goes in bold and each other part on its own line.
+  const medicines = items.filter((it) => it.type === 'medicine').map((it, i) => {
+    const [name, ...how] = planLine(it, lang).split(' — ');
+    return [`*${i + 1}. ${name}*`, ...how.map((h) => `• ${h}`)].join('\n');
+  });
+  const routines = items.filter((it) => it.type === 'routine').map((it) => `• ${planLine(it, lang)}`);
+  const date = visit.date.toLocaleDateString(`${lang}-IN`, { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' });
+  return [
+    `*${p.clinic.displayName || p.clinic.name}*\n${d.name}\n${rx.date}: ${date}`,
+    greeting,
+    lang === 'en' ? block(rx.issue, said('problem', 'complaints')) : '',
+    block(rx.medicines, medicines, '\n\n'),
+    block(s.eatHeader, said('eat')),
+    block(s.avoidHeader, said('avoid')),
+    block(s.adviceHeader, [...said('advice'), ...routines]),
+    block(rx.followUp, items.filter((it) => it.type === 'followup').map((it) => `• ${planLine(it, lang)}`)),
+  ].filter(Boolean).join('\n\n');
+}
+
+/**
+ * The full plan as messages in the patient's language: numbered lines (never cut), the doctor's accepted "avoid" and "what to do" lines,
+ * then a voice note when text-to-speech is set up.
+ */
+export async function sendPlanMessages(p: PatientRec, visit: Visit, d: User, keyPrefix = `plan:${visit.id}`) {
+  const { lang, s, greeting, lines, footer } = planParts(p, visit, d);
   const chunks = planChunks(greeting, lines, footer);
   for (const [i, text] of chunks.entries()) await sendTo(p, 'patient', { class: 'plan', text, idempotencyKey: `${keyPrefix}:${i}` });
   // The prescription as a PDF, right after the plan: what the doctor confirmed, in the patient's language, to keep or show a pharmacist.

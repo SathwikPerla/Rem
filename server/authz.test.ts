@@ -144,6 +144,8 @@ const MATRIX: Record<string, Row> = {
     },
   },
   'POST /api/visits/preview': { action: 'visit.create', body: () => ({ patient: { name: 'New Person', phone: '9111111111' }, items: parseDictation(normalize(WORLD.rx)).items }), expect: OWNER_ONLY(200, 200) },
+  'GET /api/visits/:id/share': { action: 'visit.create', params: { id: (w) => w.visit.id }, expect: OWNER_ONLY(200, 404) },
+  'POST /api/visits/:id/opt-in': { action: 'patient.connect', params: { id: (w) => w.visit.id }, expect: OWNER_ONLY(200, 404) },
   'POST /api/visits/:id/cancel': { action: 'visit.cancel', params: { id: (w) => w.visit.id }, expect: OWNER_ONLY(409, 404) }, // already released: too late, never cancellable
   'GET /api/patients/:id/plan': { action: 'plan.read', params: { id: patientId }, expect: OWNER_ONLY(200, 404) },
   'POST /api/patients/:id/plan-actions': { action: 'plan.stop', params: { id: patientId }, body: () => ({ kind: 'doctor_stopped', wholePlan: true }), expect: OWNER_ONLY(201, 404) },

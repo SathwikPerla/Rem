@@ -1,4 +1,5 @@
 import { teachableWord } from './engine-guards';
+import { handSend } from './lib/handSend';
 import { flushNow } from './state';
 import { editSessionPatient, firstName, getPatient, io, log, partnerLang, patchSession, pushMessages, say, sessionPatient, updatePatient } from './core';
 import { doseLooksHigh, riskyPartner } from './data/medicines';
@@ -1337,7 +1338,7 @@ export async function confirm() {
     }
     if (s.draft) updatePatient(p.id, s.draft);
     const until = r.undoUntil ?? 0;
-    patchSession({ phase: 'sent', pending: null, doneRequested: false, draft: undefined, createdPatientId: undefined, confirmName: undefined, hold: r.visitId && until > Date.now() ? { visitId: r.visitId, until } : undefined });
+    patchSession({ phase: 'sent', pending: null, doneRequested: false, draft: undefined, createdPatientId: undefined, confirmName: undefined, hold: r.visitId && until > Date.now() ? { visitId: r.visitId, until } : undefined, sentVisitId: r.visitId });
     await say(r.consent === 'declined'
       ? `${p.name} has declined messages from Rem, so nothing will be sent.`
       : `Sending to ${p.name}, number ending ${lastDigits(p.phone)}, in 10 seconds. Say cancel to stop.`);
@@ -1371,8 +1372,10 @@ export async function undoSend() {
   const { visitId, until } = s.hold;
   const r = until > Date.now() && io.live?.undo ? await io.live.undo(visitId) : 'too_late';
   if (r === 'ok') {
-    patchSession({ phase: 'readback', hold: undefined, readbackDone: false, doneRequested: false });
-    return say('Cancelled. Nothing was sent. The prescription is back on screen.');
+    patchSession({ phase: 'readback', hold: undefined, sentVisitId: undefined, readbackDone: false, doneRequested: false });
+    return say(handSend.wasOpened()
+      ? 'Cancelled. Rem will send nothing, but a message you already sent from WhatsApp stays sent. The prescription is back on screen.'
+      : 'Cancelled. Nothing was sent. The prescription is back on screen.');
   }
   patchSession({ hold: undefined });
   return say(r === 'too_late' ? 'It is too late to cancel: the plan has been released.' : 'Could not cancel. Please check the connection.');

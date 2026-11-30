@@ -54,12 +54,6 @@ enum UserStatus {
   DISABLED
 }
 
-enum AdminRole {
-  SUPER_ADMIN
-  OPS
-  SUPPORT
-}
-
 enum SessionKind {
   WEB
   MOBILE
@@ -416,7 +410,7 @@ model Membership {
   @@index([clinicId, role])
 }
 
-/// Replaces DOCTOR_PHONES. An owner invites front desk by phone; the super admin invites an owner (clinicId null = "create your clinic").
+/// An owner invites front desk by phone. (clinicId null: legacy "create your clinic" invites; doctors now sign up themselves.)
 /// The token is shown once; only its hash is stored. Accepting needs the invitee's own phone OTP.
 model Invite {
   id            String     @id @default(cuid())
@@ -427,7 +421,6 @@ model Invite {
   phoneEnc      String?
   tokenHash     String     @unique
   invitedByUserId  String?
-  invitedByAdminId String?
   expiresAt     DateTime
   acceptedAt    DateTime?
   revokedAt     DateTime?
@@ -437,17 +430,6 @@ model Invite {
 
   @@index([phoneHash])
   @@index([clinicId])
-}
-
-/// Rem staff. A separate table: it cannot be used to log into the doctor app, and no patient data hangs off it.
-model AdminUser {
-  id          String    @id @default(cuid())
-  email       String    @unique
-  name        String
-  role        AdminRole
-  active      Boolean   @default(true)
-  lastLoginAt DateTime?
-  createdAt   DateTime  @default(now())
 }
 
 model AuthSession {
@@ -1057,7 +1039,6 @@ model DataRequest {
   completedAt    DateTime?
   /// Never contains patient data.
   resolutionNote String?
-  handledByAdminId String?
 
   contact Contact  @relation(fields: [contactId], references: [id])
   profile Profile? @relation(fields: [profileId], references: [id])
@@ -1083,55 +1064,4 @@ model FeatureFlag {
   clinic Clinic? @relation(fields: [clinicId], references: [id], onDelete: Cascade)
 
   @@unique([key, clinicId])
-}
-
-// ───────────────────────── Super admin console (P4) ─────────────────────────
-// Nothing below holds patient data. Ids are not foreign keys on purpose: these rows are records of what staff did and must outlive a clinic edit.
-
-enum VerificationOutcome {
-  VERIFIED
-  REJECTED
-}
-
-/// A human check of a doctor's medical registration against the public council register (PRODUCT_PLAN 7). Append-only history per clinic.
-model ClinicVerification {
-  id                 String              @id @default(cuid())
-  clinicId           String
-  doctorName         String
-  registrationNumber String
-  /// State medical council (or NMC) the number was checked against.
-  council            String
-  outcome            VerificationOutcome
-  checkedByAdminId   String
-  checkedAt          DateTime            @default(now())
-  notes              String              @default("")
-
-  @@index([clinicId, checkedAt])
-}
-
-enum OpsActionKind {
-  called_reached
-  called_no_answer
-  left_message
-  other
-}
-
-/// The on-call log for an unacknowledged P0: who called the clinic, and how it went. Never any patient detail.
-model OpsAction {
-  id      String        @id @default(cuid())
-  flagId  String
-  clinicId String
-  adminId String
-  kind    OpsActionKind
-  note    String        @default("")
-  at      DateTime      @default(now())
-
-  @@index([flagId, at])
-}
-
-/// One row per worker process name; the worker updates it every few seconds so the console can tell when it stopped.
-model SystemHeartbeat {
-  name      String   @id
-  beatAt    DateTime
-  startedAt DateTime
 }

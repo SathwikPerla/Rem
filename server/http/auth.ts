@@ -36,6 +36,7 @@ authRouter.post('/otp/verify', publicRoute, async (req, res) => {
   const phone = body.success ? normalizePhone(body.data.phone) : null;
   if (!body.success || !phone || !(await consumeLoginCode(phone, body.data.code))) return void res.status(401).json({ error: 'invalid_code' });
   const account = await loginAccount(phone);
+  if (account === 'invite_pending') return void res.status(409).json({ error: 'invite_pending' });
   if (!account) return void res.status(401).json({ error: 'invalid_code' });
   await signedIn(req, res, account);
 });

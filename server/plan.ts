@@ -2,6 +2,7 @@ import { T, adviceLines, bareDoctorName, fill, planLine } from '@rem/core';
 import { readNotes } from './healthDetails';
 import { clinicLabel } from './bot/sender';
 import { ttsConfigured } from './tts';
+import { env } from './config';
 import { db } from './db';
 import { grantSharing, recordConsent } from './consent';
 import type { User, Visit } from './generated/client';
@@ -102,7 +103,8 @@ export async function sendPlanMessages(p: PatientRec, visit: Visit, d: User, key
   const chunks = planChunks(greeting, lines, footer);
   for (const [i, text] of chunks.entries()) await sendTo(p, 'patient', { class: 'plan', text, idempotencyKey: `${keyPrefix}:${i}` });
   // The prescription as a PDF, right after the plan: what the doctor confirmed, in the patient's language, to keep or show a pharmacist.
-  await sendTo(p, 'patient', { class: 'plan', text: fill(S[lang].rx.caption, { doctor: d.name }), attachment: 'rx_pdf', idempotencyKey: `${keyPrefix}:pdf` });
+  // With RX_CHANNEL=sms it went by SMS when the plan was released (rxSms.ts), so it is not sent twice.
+  if (env.RX_CHANNEL === 'whatsapp') await sendTo(p, 'patient', { class: 'plan', text: fill(S[lang].rx.caption, { doctor: d.name }), attachment: 'rx_pdf', idempotencyKey: `${keyPrefix}:pdf` });
   // The text goes to Google's text-to-speech, so it carries only what a non-reader needs to hear: the first name, the doctor and the plan.
   const spoken = fill(s.greeting, { patient: firstName(patientName(p)), doctor: d.name });
   if (ttsConfigured()) await sendTo(p, 'patient', { class: 'plan', text: [spoken, ...lines, footer].join('\n'), attachment: 'voice', idempotencyKey: `${keyPrefix}:voice` });

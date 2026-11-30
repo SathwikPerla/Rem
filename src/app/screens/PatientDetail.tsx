@@ -138,7 +138,7 @@ function MessagesTab({ id, name }: { id: string; name: string }) {
           {msgs.map((m) => (
             <li key={m.id} className={`max-w-[88%] rounded-xl px-3 py-2 ${m.direction === 'out' ? 'ml-auto bg-primary-soft' : 'bg-surface border border-line'}`}>
               <p className="whitespace-pre-line break-words text-base" lang={m.language}>{m.audio ? '🔊 Voice note' : m.text}</p>
-              <p className="mt-1 text-xs text-muted">{m.direction === 'out' ? `To ${m.to}` : `From ${m.to}`} · {dayMonth(m.sentAt)} {clock(m.sentAt)}</p>
+              <p className="mt-1 text-xs text-muted">{m.direction === 'out' ? `${m.sms ? 'SMS to' : 'To'} ${m.to}` : `From ${m.to}`} · {dayMonth(m.sentAt)} {clock(m.sentAt)}</p>
             </li>
           ))}
         </ul>

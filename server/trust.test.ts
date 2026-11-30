@@ -1,7 +1,7 @@
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { normalize, parseDictation } from '@rem/core';
-import { acceptInvite, inviteOwner } from './accounts';
+import { acceptInvite } from './accounts';
 import { createApp } from './app';
 import { devRoutesEnabled } from './config';
 import { lookupHash } from './crypto';
@@ -51,11 +51,11 @@ const confirm = async (agent: ReturnType<typeof request.agent>, body: ReturnType
 const actions = async () => (await db.auditLog.findMany({ orderBy: { id: 'asc' } })).map((a) => a.action);
 
 describe('accounts: User, Membership and Invite replace DOCTOR_PHONES', () => {
-  it('a phone with no membership and no invite is never sent a code, and the reply looks the same', async () => {
+  it('any phone may ask for a code (sign-up); the reply looks the same for members and new numbers', async () => {
     const before = await db.otpCode.count();
     const r = await request(app).post('/api/auth/otp/request').send({ phone: '9999999999' }).expect(200);
     expect(r.body).toMatchObject({ ok: true });
-    expect(await db.otpCode.count()).toBe(before);
+    expect(await db.otpCode.count()).toBe(before + 1);
   });
 
   it('an owner invites a front desk by phone; the invitee proves the phone, accepts and joins that clinic as FRONT_DESK', async () => {
@@ -140,14 +140,15 @@ describe('accounts: User, Membership and Invite replace DOCTOR_PHONES', () => {
     await desk.get('/api/patients').set('Cookie', w.cookies.deskA).expect(401);
   });
 
-  it('the admin console (P4) can invite an owner to create a clinic: accepting makes a pending clinic with an OWNER', async () => {
-    const admin = await db.adminUser.create({ data: { email: 'a@rem.example.com', name: 'A', role: 'SUPER_ADMIN' } });
-    const { token } = await inviteOwner({ phone: OWNER_B, adminId: admin.id });
-    const r = await acceptInvite(token, OWNER_B, 'Dr. New');
-    expect(r.ok && r.account.role).toBe('OWNER');
-    expect(r.ok && r.account.clinic.status).toBe('PENDING');
+  it('a new doctor signs up with their own phone: first login creates their own clinic as OWNER (no approval step)', async () => {
     const agent = await login(OWNER_B);
-    expect((await agent.get('/api/me').expect(200)).body.role).toBe('OWNER');
+    const me = (await agent.get('/api/me').expect(200)).body;
+    expect(me.role).toBe('OWNER');
+    const clinic = await db.clinic.findFirstOrThrow({ include: { memberships: true } });
+    expect(clinic.status).toBe('ACTIVE');
+    expect(clinic.memberships).toHaveLength(1);
+    await login(OWNER_B); // the next login reuses it
+    expect(await db.clinic.count()).toBe(1);
   });
 
   it('an existing user invited to a second clinic keeps both memberships', async () => {
@@ -164,27 +165,23 @@ describe('accounts: User, Membership and Invite replace DOCTOR_PHONES', () => {
     expect((await acceptInvite(again.body.token, OWNER)).ok).toBe(false);
   });
 
-  it('the development bootstrap owner works only when BOOTSTRAP_OWNER_PHONE is set, and two first logins create one clinic', async () => {
-    const { bootstrapOwner } = await import('./accounts');
-    const [x, y] = await Promise.all([bootstrapOwner('9000000009'), bootstrapOwner('9000000009')]);
+  it('two first logins at once create one clinic', async () => {
+    const { createOwnClinic } = await import('./accounts');
+    const [x, y] = await Promise.all([createOwnClinic('9000000009'), createOwnClinic('9000000009')]);
     expect(x.clinic.id).toBe(y.clinic.id);
     expect(await db.clinic.count()).toBe(1);
     expect(await db.user.count()).toBe(1);
   });
 
-  it('production refuses to start with a bootstrap owner or dev routes, and never mounts dev routes', async () => {
+  it('production refuses to start with dev routes, and never mounts dev routes', async () => {
     expect(devRoutesEnabled({ NODE_ENV: 'production', ENABLE_DEV_ROUTES: 'true' })).toBe(false);
     expect(devRoutesEnabled({ NODE_ENV: 'development', ENABLE_DEV_ROUTES: 'true' })).toBe(true);
     expect(devRoutesEnabled({ NODE_ENV: 'development', ENABLE_DEV_ROUTES: 'false' })).toBe(false);
-    const prod = { BOOTSTRAP_OWNER_PHONE: '', NODE_ENV: 'production', DATA_KEY: Buffer.alloc(32, 1).toString('base64'), HASH_KEY: 'k', WHATSAPP_APP_SECRET: 's', WHATSAPP_VERIFY_TOKEN: 'v', PRIVACY_URL: 'https://privacy.example.org/rem' };
+    const prod = { NODE_ENV: 'production', DATA_KEY: Buffer.alloc(32, 1).toString('base64'), HASH_KEY: 'k', WHATSAPP_APP_SECRET: 's', WHATSAPP_VERIFY_TOKEN: 'v', PRIVACY_URL: 'https://privacy.example.org/rem' };
     try {
       for (const [k, v] of Object.entries(prod)) vi.stubEnv(k, v);
       vi.resetModules();
       await expect(import('./config')).resolves.toBeTruthy();
-      vi.stubEnv('BOOTSTRAP_OWNER_PHONE', '9000000009');
-      vi.resetModules();
-      await expect(import('./config')).rejects.toThrow(/BOOTSTRAP_OWNER_PHONE/);
-      vi.stubEnv('BOOTSTRAP_OWNER_PHONE', '');
       vi.stubEnv('ENABLE_DEV_ROUTES', 'true');
       vi.resetModules();
       await expect(import('./config')).rejects.toThrow(/ENABLE_DEV_ROUTES/);
@@ -443,11 +440,10 @@ describe('P1b-07: the production guard does not rely on NODE_ENV being set', () 
     expect(isProduction({ NODE_ENV: 'development', APP_ORIGIN: 'http://127.0.0.1:5173' }, {})).toBe(false);
     expect(isProduction({ NODE_ENV: 'development', APP_ORIGIN: 'https://rem.example.com' }, { NODE_ENV: 'development' })).toBe(false); // an explicit choice
   });
-  it('refuses a bootstrap owner or dev routes on Cloud Run even without NODE_ENV=production', async () => {
-    await expect(boot({ K_SERVICE: 'rem-api', NODE_ENV: 'development', BOOTSTRAP_OWNER_PHONE: '9000000009' })).rejects.toThrow(/BOOTSTRAP_OWNER_PHONE/);
-    await expect(boot({ K_SERVICE: 'rem-api', NODE_ENV: 'development', BOOTSTRAP_OWNER_PHONE: '', ENABLE_DEV_ROUTES: 'true' })).rejects.toThrow(/ENABLE_DEV_ROUTES/);
+  it('refuses dev routes on Cloud Run even without NODE_ENV=production', async () => {
+    await expect(boot({ K_SERVICE: 'rem-api', NODE_ENV: 'development', ENABLE_DEV_ROUTES: 'true' })).rejects.toThrow(/ENABLE_DEV_ROUTES/);
   });
   it('refuses to boot with no data key when NODE_ENV is unset and the app is served from a real address', async () => {
-    await expect(boot({ NODE_ENV: undefined, APP_ORIGIN: 'https://rem.example.com', DATA_KEY: '', BOOTSTRAP_OWNER_PHONE: '' })).rejects.toThrow(/DATA_KEY/);
+    await expect(boot({ NODE_ENV: undefined, APP_ORIGIN: 'https://rem.example.com', DATA_KEY: '' })).rejects.toThrow(/DATA_KEY/);
   });
 });

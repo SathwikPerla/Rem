@@ -11,7 +11,6 @@ import { addProfile, ensureContact } from './people';
 export const DEMO = {
   ownerPhone: '9000000001',
   frontDeskPhone: '9000000002',
-  adminEmail: 'admin@rem.example.com',
   patients: [
     { name: 'Demo Patient One', phone: '9000000101', language: 'te' as const, consent: true, partner: { name: 'Demo Partner', phone: '9000000102', language: 'hi' as const }, rx: 'Metformin 500 milligram, 1 tablet after breakfast and 1 after dinner, for 3 months. Amlodipine 5 once at night for 30 days' },
     { name: 'Demo Patient Two', phone: '9000000103', language: 'hi' as const, consent: false, partner: null, rx: 'Amlodipine 5 once at night for 30 days' },
@@ -20,10 +19,8 @@ export const DEMO = {
 
 const OPD_HOURS = Object.fromEntries(['mon', 'tue', 'wed', 'thu', 'fri', 'sat'].map((d) => [d, [{ open: '09:00', close: '13:00' }, { open: '17:00', close: '20:00' }]]));
 
-/** Creates the demo clinic, an owner, a front-desk user, a super admin and two patients. Safe to run again: it never duplicates. */
+/** Creates the demo clinic, an owner, a front-desk user and two patients. Safe to run again: it never duplicates. */
 export async function seedDemo() {
-  await db.adminUser.upsert({ where: { email: DEMO.adminEmail }, create: { email: DEMO.adminEmail, name: 'Demo Admin', role: 'SUPER_ADMIN' }, update: {} });
-
   let owner = await db.user.findUnique({ where: { phoneHash: lookupHash(DEMO.ownerPhone) }, include: { memberships: true } });
   const clinicId =
     owner?.memberships[0]?.clinicId ??

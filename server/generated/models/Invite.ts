@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model Invite
- * Replaces DOCTOR_PHONES. An owner invites front desk by phone; the super admin invites an owner (clinicId null = "create your clinic").
+ * An owner invites front desk by phone. (clinicId null: legacy "create your clinic" invites; doctors now sign up themselves.)
  * The token is shown once; only its hash is stored. Accepting needs the invitee's own phone OTP.
  */
 export type InviteModel = runtime.Types.Result.DefaultSelection<Prisma.$InvitePayload>
@@ -33,7 +33,6 @@ export type InviteMinAggregateOutputType = {
   phoneEnc: string | null
   tokenHash: string | null
   invitedByUserId: string | null
-  invitedByAdminId: string | null
   expiresAt: Date | null
   acceptedAt: Date | null
   revokedAt: Date | null
@@ -48,7 +47,6 @@ export type InviteMaxAggregateOutputType = {
   phoneEnc: string | null
   tokenHash: string | null
   invitedByUserId: string | null
-  invitedByAdminId: string | null
   expiresAt: Date | null
   acceptedAt: Date | null
   revokedAt: Date | null
@@ -63,7 +61,6 @@ export type InviteCountAggregateOutputType = {
   phoneEnc: number
   tokenHash: number
   invitedByUserId: number
-  invitedByAdminId: number
   expiresAt: number
   acceptedAt: number
   revokedAt: number
@@ -80,7 +77,6 @@ export type InviteMinAggregateInputType = {
   phoneEnc?: true
   tokenHash?: true
   invitedByUserId?: true
-  invitedByAdminId?: true
   expiresAt?: true
   acceptedAt?: true
   revokedAt?: true
@@ -95,7 +91,6 @@ export type InviteMaxAggregateInputType = {
   phoneEnc?: true
   tokenHash?: true
   invitedByUserId?: true
-  invitedByAdminId?: true
   expiresAt?: true
   acceptedAt?: true
   revokedAt?: true
@@ -110,7 +105,6 @@ export type InviteCountAggregateInputType = {
   phoneEnc?: true
   tokenHash?: true
   invitedByUserId?: true
-  invitedByAdminId?: true
   expiresAt?: true
   acceptedAt?: true
   revokedAt?: true
@@ -198,7 +192,6 @@ export type InviteGroupByOutputType = {
   phoneEnc: string | null
   tokenHash: string
   invitedByUserId: string | null
-  invitedByAdminId: string | null
   expiresAt: Date
   acceptedAt: Date | null
   revokedAt: Date | null
@@ -234,7 +227,6 @@ export type InviteWhereInput = {
   phoneEnc?: Prisma.StringNullableFilter<"Invite"> | string | null
   tokenHash?: Prisma.StringFilter<"Invite"> | string
   invitedByUserId?: Prisma.StringNullableFilter<"Invite"> | string | null
-  invitedByAdminId?: Prisma.StringNullableFilter<"Invite"> | string | null
   expiresAt?: Prisma.DateTimeFilter<"Invite"> | Date | string
   acceptedAt?: Prisma.DateTimeNullableFilter<"Invite"> | Date | string | null
   revokedAt?: Prisma.DateTimeNullableFilter<"Invite"> | Date | string | null
@@ -250,7 +242,6 @@ export type InviteOrderByWithRelationInput = {
   phoneEnc?: Prisma.SortOrderInput | Prisma.SortOrder
   tokenHash?: Prisma.SortOrder
   invitedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
-  invitedByAdminId?: Prisma.SortOrderInput | Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   acceptedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   revokedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -269,7 +260,6 @@ export type InviteWhereUniqueInput = Prisma.AtLeast<{
   phoneHash?: Prisma.StringFilter<"Invite"> | string
   phoneEnc?: Prisma.StringNullableFilter<"Invite"> | string | null
   invitedByUserId?: Prisma.StringNullableFilter<"Invite"> | string | null
-  invitedByAdminId?: Prisma.StringNullableFilter<"Invite"> | string | null
   expiresAt?: Prisma.DateTimeFilter<"Invite"> | Date | string
   acceptedAt?: Prisma.DateTimeNullableFilter<"Invite"> | Date | string | null
   revokedAt?: Prisma.DateTimeNullableFilter<"Invite"> | Date | string | null
@@ -285,7 +275,6 @@ export type InviteOrderByWithAggregationInput = {
   phoneEnc?: Prisma.SortOrderInput | Prisma.SortOrder
   tokenHash?: Prisma.SortOrder
   invitedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
-  invitedByAdminId?: Prisma.SortOrderInput | Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   acceptedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   revokedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -306,7 +295,6 @@ export type InviteScalarWhereWithAggregatesInput = {
   phoneEnc?: Prisma.StringNullableWithAggregatesFilter<"Invite"> | string | null
   tokenHash?: Prisma.StringWithAggregatesFilter<"Invite"> | string
   invitedByUserId?: Prisma.StringNullableWithAggregatesFilter<"Invite"> | string | null
-  invitedByAdminId?: Prisma.StringNullableWithAggregatesFilter<"Invite"> | string | null
   expiresAt?: Prisma.DateTimeWithAggregatesFilter<"Invite"> | Date | string
   acceptedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Invite"> | Date | string | null
   revokedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Invite"> | Date | string | null
@@ -320,7 +308,6 @@ export type InviteCreateInput = {
   phoneEnc?: string | null
   tokenHash: string
   invitedByUserId?: string | null
-  invitedByAdminId?: string | null
   expiresAt: Date | string
   acceptedAt?: Date | string | null
   revokedAt?: Date | string | null
@@ -336,7 +323,6 @@ export type InviteUncheckedCreateInput = {
   phoneEnc?: string | null
   tokenHash: string
   invitedByUserId?: string | null
-  invitedByAdminId?: string | null
   expiresAt: Date | string
   acceptedAt?: Date | string | null
   revokedAt?: Date | string | null
@@ -350,7 +336,6 @@ export type InviteUpdateInput = {
   phoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  invitedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -366,7 +351,6 @@ export type InviteUncheckedUpdateInput = {
   phoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  invitedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -381,7 +365,6 @@ export type InviteCreateManyInput = {
   phoneEnc?: string | null
   tokenHash: string
   invitedByUserId?: string | null
-  invitedByAdminId?: string | null
   expiresAt: Date | string
   acceptedAt?: Date | string | null
   revokedAt?: Date | string | null
@@ -395,7 +378,6 @@ export type InviteUpdateManyMutationInput = {
   phoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  invitedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -410,7 +392,6 @@ export type InviteUncheckedUpdateManyInput = {
   phoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  invitedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -435,7 +416,6 @@ export type InviteCountOrderByAggregateInput = {
   phoneEnc?: Prisma.SortOrder
   tokenHash?: Prisma.SortOrder
   invitedByUserId?: Prisma.SortOrder
-  invitedByAdminId?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   acceptedAt?: Prisma.SortOrder
   revokedAt?: Prisma.SortOrder
@@ -450,7 +430,6 @@ export type InviteMaxOrderByAggregateInput = {
   phoneEnc?: Prisma.SortOrder
   tokenHash?: Prisma.SortOrder
   invitedByUserId?: Prisma.SortOrder
-  invitedByAdminId?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   acceptedAt?: Prisma.SortOrder
   revokedAt?: Prisma.SortOrder
@@ -465,7 +444,6 @@ export type InviteMinOrderByAggregateInput = {
   phoneEnc?: Prisma.SortOrder
   tokenHash?: Prisma.SortOrder
   invitedByUserId?: Prisma.SortOrder
-  invitedByAdminId?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   acceptedAt?: Prisma.SortOrder
   revokedAt?: Prisma.SortOrder
@@ -521,7 +499,6 @@ export type InviteCreateWithoutClinicInput = {
   phoneEnc?: string | null
   tokenHash: string
   invitedByUserId?: string | null
-  invitedByAdminId?: string | null
   expiresAt: Date | string
   acceptedAt?: Date | string | null
   revokedAt?: Date | string | null
@@ -535,7 +512,6 @@ export type InviteUncheckedCreateWithoutClinicInput = {
   phoneEnc?: string | null
   tokenHash: string
   invitedByUserId?: string | null
-  invitedByAdminId?: string | null
   expiresAt: Date | string
   acceptedAt?: Date | string | null
   revokedAt?: Date | string | null
@@ -579,7 +555,6 @@ export type InviteScalarWhereInput = {
   phoneEnc?: Prisma.StringNullableFilter<"Invite"> | string | null
   tokenHash?: Prisma.StringFilter<"Invite"> | string
   invitedByUserId?: Prisma.StringNullableFilter<"Invite"> | string | null
-  invitedByAdminId?: Prisma.StringNullableFilter<"Invite"> | string | null
   expiresAt?: Prisma.DateTimeFilter<"Invite"> | Date | string
   acceptedAt?: Prisma.DateTimeNullableFilter<"Invite"> | Date | string | null
   revokedAt?: Prisma.DateTimeNullableFilter<"Invite"> | Date | string | null
@@ -593,7 +568,6 @@ export type InviteCreateManyClinicInput = {
   phoneEnc?: string | null
   tokenHash: string
   invitedByUserId?: string | null
-  invitedByAdminId?: string | null
   expiresAt: Date | string
   acceptedAt?: Date | string | null
   revokedAt?: Date | string | null
@@ -607,7 +581,6 @@ export type InviteUpdateWithoutClinicInput = {
   phoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  invitedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -621,7 +594,6 @@ export type InviteUncheckedUpdateWithoutClinicInput = {
   phoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  invitedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -635,7 +607,6 @@ export type InviteUncheckedUpdateManyWithoutClinicInput = {
   phoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  invitedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -652,7 +623,6 @@ export type InviteSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   phoneEnc?: boolean
   tokenHash?: boolean
   invitedByUserId?: boolean
-  invitedByAdminId?: boolean
   expiresAt?: boolean
   acceptedAt?: boolean
   revokedAt?: boolean
@@ -668,7 +638,6 @@ export type InviteSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   phoneEnc?: boolean
   tokenHash?: boolean
   invitedByUserId?: boolean
-  invitedByAdminId?: boolean
   expiresAt?: boolean
   acceptedAt?: boolean
   revokedAt?: boolean
@@ -684,7 +653,6 @@ export type InviteSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   phoneEnc?: boolean
   tokenHash?: boolean
   invitedByUserId?: boolean
-  invitedByAdminId?: boolean
   expiresAt?: boolean
   acceptedAt?: boolean
   revokedAt?: boolean
@@ -700,14 +668,13 @@ export type InviteSelectScalar = {
   phoneEnc?: boolean
   tokenHash?: boolean
   invitedByUserId?: boolean
-  invitedByAdminId?: boolean
   expiresAt?: boolean
   acceptedAt?: boolean
   revokedAt?: boolean
   createdAt?: boolean
 }
 
-export type InviteOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clinicId" | "role" | "phoneHash" | "phoneEnc" | "tokenHash" | "invitedByUserId" | "invitedByAdminId" | "expiresAt" | "acceptedAt" | "revokedAt" | "createdAt", ExtArgs["result"]["invite"]>
+export type InviteOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clinicId" | "role" | "phoneHash" | "phoneEnc" | "tokenHash" | "invitedByUserId" | "expiresAt" | "acceptedAt" | "revokedAt" | "createdAt", ExtArgs["result"]["invite"]>
 export type InviteInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   clinic?: boolean | Prisma.Invite$clinicArgs<ExtArgs>
 }
@@ -734,7 +701,6 @@ export type $InvitePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     phoneEnc: string | null
     tokenHash: string
     invitedByUserId: string | null
-    invitedByAdminId: string | null
     expiresAt: Date
     acceptedAt: Date | null
     revokedAt: Date | null
@@ -1170,7 +1136,6 @@ export interface InviteFieldRefs {
   readonly phoneEnc: Prisma.FieldRef<"Invite", 'String'>
   readonly tokenHash: Prisma.FieldRef<"Invite", 'String'>
   readonly invitedByUserId: Prisma.FieldRef<"Invite", 'String'>
-  readonly invitedByAdminId: Prisma.FieldRef<"Invite", 'String'>
   readonly expiresAt: Prisma.FieldRef<"Invite", 'DateTime'>
   readonly acceptedAt: Prisma.FieldRef<"Invite", 'DateTime'>
   readonly revokedAt: Prisma.FieldRef<"Invite", 'DateTime'>

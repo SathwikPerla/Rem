@@ -37,7 +37,7 @@ function walk(stack: LayerLike[], prefix: string, mounted: string[] = []): Found
 }
 
 /** Handlers mounted with use(path, fn) that are allowed because they are not endpoints: the /api origin and body-type gate, and the /api 404. */
-const ALLOWED_MOUNTED = ['/api apiGate', '/api apiNotFound', '/admin-api mounted_app']; // the admin console is its own app with its own matrix (server/admin/adminAuthz.test.ts)
+const ALLOWED_MOUNTED = ['/api apiGate', '/api apiNotFound'];
 const mountedHandlers = (a: unknown): string[] => {
   const m: string[] = [];
   walk(routerStack(a), '', m);
@@ -83,6 +83,7 @@ const CLINIC_BODY = {
   opdHours: { mon: [{ open: '09:00', close: '13:00' }], tue: [{ open: '09:00', close: '13:00' }] },
 };
 
+let otpPhone = 0;
 const MATRIX: Record<string, Row> = {
   'GET /api/health': { action: 'public', publicStatus: 200, expect: EVERYONE_IN(200) },
   'GET /healthz': { action: 'public', publicStatus: 200, expect: EVERYONE_IN(200) },
@@ -91,11 +92,13 @@ const MATRIX: Record<string, Row> = {
   // Ops endpoints are off (404) without OPS_METRICS_TOKEN, which the test environment does not set; health.test.ts covers the token.
   'GET /metrics': { action: 'public', publicStatus: 404, expect: EVERYONE_IN(404) },
   'GET /ops/alerts': { action: 'public', publicStatus: 404, expect: EVERYONE_IN(404) },
-  'POST /api/auth/otp/request': { action: 'public', publicStatus: 200, body: () => ({ phone: '9999999999' }), expect: EVERYONE_IN(200) },
+  // Any phone may ask for a code (doctors sign up themselves); a fresh number per call so the per-phone code limit is not what answers.
+  'POST /api/auth/otp/request': { action: 'public', publicStatus: 200, body: () => ({ phone: `98${String(++otpPhone).padStart(8, '0')}` }), expect: EVERYONE_IN(200) },
   'POST /api/auth/otp/verify': { action: 'public', publicStatus: 401, body: () => ({ phone: '9999999999', code: '123456' }), expect: EVERYONE_IN(401) },
   'POST /api/auth/invites/accept': { action: 'public', publicStatus: 401, body: () => ({ phone: '9999999999', code: '123456', token: 'x'.repeat(30) }), expect: EVERYONE_IN(401) },
   'POST /api/auth/logout': { action: 'public', publicStatus: 200, expect: EVERYONE_IN(200) },
   'GET /webhook/whatsapp': { action: 'public', publicStatus: 403, expect: EVERYONE_IN(403) },
+  'GET /api/p/:token': { action: 'public', publicStatus: 404, params: { token: () => 'not-a-valid-token' }, expect: EVERYONE_IN(404) },
   'POST /webhook/whatsapp': { action: 'public', publicStatus: 401, body: () => ({ entry: [] }), expect: EVERYONE_IN(401) },
 
   'GET /api/me': { action: 'me.read', expect: EVERYONE_IN(200) },

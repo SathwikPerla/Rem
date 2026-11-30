@@ -44,6 +44,8 @@ function visitBody(over: Record<string, unknown> = {}, text = RX, phone = PATIEN
 }
 
 beforeEach(resetDb);
+// The prescription message as a plain SMS, whatever the local .env says.
+beforeEach(async () => { const { env } = await import('./config'); env.TWILIO_CHANNEL = 'sms'; });
 
 /** The patient (as one clinic knows them) created by the test. */
 const patient = async () => (await db.clinicPatient.findFirst({ include: patientInclude }))!;
@@ -93,11 +95,22 @@ describe('auth', () => {
     await db.otpCode.updateMany({ data: { expiresAt: new Date(Date.now() - 1000) } });
     await agent.post('/api/auth/otp/verify').send({ phone: DOC_A, code: lastCode }).expect(401);
   });
-  it('only members and invitees can log in, and the reply does not reveal it', async () => {
+  it('a new doctor signs up with a code on their own phone; a wrong code never logs in', async () => {
     const agent = request.agent(app);
-    const r = await agent.post('/api/auth/otp/request').send({ phone: '9999999999' });
-    expect(r.status).toBe(200);
-    await agent.post('/api/auth/otp/verify').send({ phone: '9999999999', code: lastCode }).expect(401);
+    expect((await agent.post('/api/auth/otp/request').send({ phone: '9999999999' })).status).toBe(200);
+    await agent.post('/api/auth/otp/verify').send({ phone: '9999999999', code: lastCode === '000000' ? '111111' : '000000' }).expect(401);
+    await agent.post('/api/auth/otp/request').send({ phone: '9999999999' }).expect(200);
+    const r = await agent.post('/api/auth/otp/verify').send({ phone: '9999999999', code: lastCode }).expect(200);
+    expect(r.body.role).toBe('OWNER');
+  });
+  it('a phone with a pending invite is sent to the invite link, not given a clinic of its own', async () => {
+    const { agent: owner } = await login(DOC_A);
+    await owner.post('/api/clinic/invites').send({ phone: '9999999998' }).expect(201);
+    const clinics = await db.clinic.count();
+    const agent = request.agent(app);
+    await agent.post('/api/auth/otp/request').send({ phone: '9999999998' }).expect(200);
+    expect((await agent.post('/api/auth/otp/verify').send({ phone: '9999999998', code: lastCode }).expect(409)).body.error).toBe('invite_pending');
+    expect(await db.clinic.count()).toBe(clinics);
   });
   it('API needs a login and rejects other origins', async () => {
     await request(app).get('/api/patients').expect(401);
@@ -124,9 +137,9 @@ describe('visits, consent and plan (rules 2, 3, 4, 5)', () => {
     expect(r.body).toMatchObject({ consent: 'pending', planSent: false, held: true });
     expect(await msgs()).toHaveLength(0); // held for the undo window: nothing is sent yet
     await flush();
+    // On WhatsApp only the consent request; the confirmed prescription itself goes by SMS (RX_CHANNEL=sms). No plan, no reminders.
     const m = await msgs();
-    expect(m).toHaveLength(1);
-    expect(m[0].language).toBe('te');
+    expect(m.map((x) => [x.class, x.attachment, x.language]).sort()).toEqual([['consent', null, 'te'], ['plan', 'sms', 'te']]);
     expect(await db.doseEvent.count()).toBe(0);
   });
   it('consent yes sends the plan in the patient language and creates reminders', async () => {
@@ -435,6 +448,48 @@ describe('privacy: history, sharing, records (rule 4)', () => {
     const r = await a.agent.get(`/api/patients/${pid}/messages`).expect(200);
     expect(JSON.stringify(r.body)).not.toContain('head hurts');
   });
+  it('the prescription goes by SMS once, in the patient\'s language, with a link that opens only its PDF', async () => {
+    const a = await login(DOC_A);
+    const r = await a.agent.post('/api/visits').send(visitBody()).expect(201);
+    expect(await db.message.count({ where: { attachment: 'sms' } })).toBe(0); // nothing during the undo window (rule 2)
+    await flush();
+    await flush(); // a second release pass sends nothing again
+    const sms = await db.message.findMany({ where: { side: 'patient', attachment: 'sms' } });
+    expect(sms).toHaveLength(1);
+    expect(sms[0]).toMatchObject({ kind: 'text', class: 'plan', status: 'sent', mock: true, language: 'te' });
+    const body = text(sms[0]);
+    expect(body).toContain('Ramesh Kumar');
+    expect(body).toContain('Metformin');
+    expect(body).toContain('Amlodipine');
+    const link = body.match(/\/api\/p\/(\S+)/);
+    expect(link).toBeTruthy();
+    expect(link![1]).not.toContain(PATIENT);
+    // No login needed: the signed link is the key. It opens a real PDF of this visit.
+    const pdf = await request(app).get(`/api/p/${link![1]}`).buffer(true).parse((res, cb) => { const c: Buffer[] = []; res.on('data', (d: Buffer) => c.push(d)); res.on('end', () => cb(null, Buffer.concat(c))); }).expect(200);
+    expect(pdf.headers['content-type']).toMatch(/application\/pdf/);
+    expect(pdf.headers['cache-control']).toBe('no-store');
+    expect((pdf.body as Buffer).subarray(0, 4).toString()).toBe('%PDF');
+    // A changed link, or another visit's id under this signature, opens nothing.
+    const [, exp, sig] = link![1].split('.');
+    await request(app).get(`/api/p/${link![1].slice(0, -2)}xx`).expect(404);
+    await request(app).get(`/api/p/x${r.body.visitId ?? 'nope'}.${exp}.${sig}`).expect(404);
+    // The WhatsApp side still carries the consent request; the prescription is not also sent there as a document.
+    expect(await db.message.count({ where: { attachment: 'rx_pdf' } })).toBe(0);
+    expect(await db.message.count({ where: { class: 'consent' } })).toBe(1);
+  });
+  it('an undone plan, or a patient with no opt-in, gets no prescription SMS', async () => {
+    const { env } = await import('./config');
+    const hold = env.UNDO_HOLD_MS;
+    env.UNDO_HOLD_MS = 10_000; // the real undo window (tests default to none)
+    onTestFinished(() => void (env.UNDO_HOLD_MS = hold));
+    const a = await login(DOC_A);
+    const r = await a.agent.post('/api/visits').send(visitBody()).expect(201);
+    await a.agent.post(`/api/visits/${r.body.visitId}/cancel`).send({}).expect(200);
+    await flush();
+    await a.agent.post('/api/visits').send(visitBody({ optIn: false }, RX, '9876543211')).expect(201);
+    await flush();
+    expect(await db.message.count({ where: { attachment: 'sms' } })).toBe(0);
+  });
   it('"send my records" sends a PDF to the patient; a partner cannot get it', async () => {
     const a = await login(DOC_A);
     await sentAndConsented(a.agent, { patient: { name: 'Ramesh Kumar', phone: PATIENT, language: 'te', companion: { name: 'Lakshmi', phone: PARTNER } } });
@@ -442,8 +497,9 @@ describe('privacy: history, sharing, records (rule 4)', () => {
     const buf = await buildRecordsPdf((await patient()).id);
     expect(buf!.subarray(0, 4).toString()).toBe('%PDF');
     expect(buf!.length).toBeGreaterThan(2000);
-    // The plan itself already carried the prescription PDF.
-    expect(await db.message.count({ where: { side: 'patient', kind: 'document', attachment: 'rx_pdf' } })).toBe(1);
+    // The prescription went by SMS (with its PDF link) when the plan was released, not as a WhatsApp document.
+    expect(await db.message.count({ where: { side: 'patient', attachment: 'sms' } })).toBe(1);
+    expect(await db.message.count({ where: { side: 'patient', attachment: 'rx_pdf' } })).toBe(0);
     const before = await db.message.count({ where: { side: 'patient' } });
     await inbound(a.agent, PATIENT, 'send my records');
     expect(await pdfMessages()).toBe(1);

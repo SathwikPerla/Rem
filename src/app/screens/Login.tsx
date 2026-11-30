@@ -44,8 +44,8 @@ export default function Login({ invite }: { invite?: string }) {
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-4 py-8">
       <div className="mb-6 text-center">
         <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-2xl font-bold text-white" aria-hidden>R</div>
-        <h1 className="text-2xl font-semibold">{invite ? 'Join your clinic on Rem' : 'Log in to Rem'}</h1>
-        <p className="mt-1 text-base text-muted">{invite ? 'Enter your mobile number. We send a code on WhatsApp.' : 'We send a 6-digit code to your mobile number on WhatsApp.'}</p>
+        <h1 className="text-2xl font-semibold">{invite ? 'Join your clinic on Rem' : 'Log in or sign up'}</h1>
+        <p className="mt-1 text-base text-muted">{invite ? 'Enter your mobile number. We send a code on WhatsApp.' : 'We send a 6-digit code to your mobile number on WhatsApp. New doctor? Your clinic is set up the first time you log in.'}</p>
       </div>
       <Card>
         <form className="space-y-4" onSubmit={submit} noValidate>

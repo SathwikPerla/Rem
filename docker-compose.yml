@@ -17,7 +17,6 @@ x-app-env: &app-env
   # K_SERVICE is unset and NODE_ENV=development so the local keys and dev routes are allowed here; real deployments use NODE_ENV=production.
   NODE_ENV: development
   ENABLE_DEV_ROUTES: 'true'
-  BOOTSTRAP_OWNER_PHONE: '9000000001'
 
 x-app: &app
   build: { context: ., target: runtime }

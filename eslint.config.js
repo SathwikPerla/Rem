@@ -43,40 +43,6 @@ export default tseslint.config(
     },
   },
   {
-    // The super admin console has no decrypt path and no patient-data module (PRODUCT_PLAN 3.2, 9). Admin code may not import them.
-    // (Admin routes under server/http/admin also keep the route-file bans, because this block replaces the one above for them.)
-    files: ['server/admin/**/*.ts', 'server/http/admin/**/*.ts'],
-    ignores: ['**/*.test.ts'],
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          patterns: [
-            { group: ['**/crypto'], importNames: ['decrypt'], message: 'Admin code has no decrypt path.' },
-            { group: ['**/people', '**/helpers', '**/patients', '**/patientDetail', '**/records', '**/messaging', '**/inbox', '**/bot/**', '**/identity', '**/tenant'], message: 'The admin console must not touch patient-data modules.' },
-          ],
-        },
-      ],
-    },
-  },
-  {
-    files: ['server/http/admin/**/*.ts'],
-    ignores: ['**/*.test.ts'],
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          patterns: [
-            { group: ['**/db', '**/db.ts'], message: 'Admin routes use the service modules in server/admin, not the raw db.' },
-            { group: ['**/generated/**', '@prisma/**', 'pg'], allowTypeImports: true, message: 'Route files must not create or import a database client (types are fine).' },
-            { group: ['**/crypto'], importNames: ['decrypt'], message: 'Admin code has no decrypt path.' },
-            { group: ['**/people', '**/helpers', '**/patients', '**/patientDetail', '**/records', '**/messaging', '**/inbox', '**/bot/**', '**/identity', '**/tenant'], message: 'The admin console must not touch patient-data modules.' },
-          ],
-        },
-      ],
-    },
-  },
-  {
     // Server code logs through server/log.ts, which redacts phone numbers, names and message text.
     files: ['server/**/*.ts'],
     ignores: ['server/log.ts', 'server/scripts/**', 'server/**/*.test.ts', 'server/test/**'],

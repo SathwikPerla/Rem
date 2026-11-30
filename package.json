@@ -16,7 +16,6 @@
     "templates": "tsx server/scripts/templates.ts",
     "db:create": "tsx server/scripts/db-create.ts",
     "db:generate": "prisma generate",
-    "admin:create": "tsx server/scripts/admin-create.ts",
     "db:seed": "tsx server/scripts/seed.ts",
     "db:reset": "prisma migrate reset --force",
     "lint": "eslint .",

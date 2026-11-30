@@ -56,15 +56,6 @@ export const UserStatus = {
 export type UserStatus = (typeof UserStatus)[keyof typeof UserStatus]
 
 
-export const AdminRole = {
-  SUPER_ADMIN: 'SUPER_ADMIN',
-  OPS: 'OPS',
-  SUPPORT: 'SUPPORT'
-} as const
-
-export type AdminRole = (typeof AdminRole)[keyof typeof AdminRole]
-
-
 export const SessionKind = {
   WEB: 'WEB',
   MOBILE: 'MOBILE'
@@ -410,21 +401,3 @@ export const DataRequestStatus = {
 } as const
 
 export type DataRequestStatus = (typeof DataRequestStatus)[keyof typeof DataRequestStatus]
-
-
-export const VerificationOutcome = {
-  VERIFIED: 'VERIFIED',
-  REJECTED: 'REJECTED'
-} as const
-
-export type VerificationOutcome = (typeof VerificationOutcome)[keyof typeof VerificationOutcome]
-
-
-export const OpsActionKind = {
-  called_reached: 'called_reached',
-  called_no_answer: 'called_no_answer',
-  left_message: 'left_message',
-  other: 'other'
-} as const
-
-export type OpsActionKind = (typeof OpsActionKind)[keyof typeof OpsActionKind]

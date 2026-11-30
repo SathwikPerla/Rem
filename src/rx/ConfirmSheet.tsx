@@ -71,7 +71,7 @@ export default function ConfirmSheet({ items, recipient, doctorName, optedIn, co
   const blockers = confirmBlockers();
   // Every line filled in from the conversation or the photo is decided by the doctor before anything is set: none slips through unchecked.
   const ready = blockers.length === 0 && unaccepted === 0 && seen && (!needsTick || tick) && replaces !== undefined && !busy;
-  const why = blockers[0] ?? (unaccepted ? `Check the ${unaccepted} filled-in line${unaccepted === 1 ? '' : 's'} on the prescription and tap Accept all first. Tap Change.` : !seen ? 'Scroll to the end of the list to unlock Confirm.' : needsTick && !tick ? 'Tick that the patient agreed to get WhatsApp messages.' : replaces === undefined ? 'Checking what this plan replaces…' : null);
+  const why = blockers[0] ?? (unaccepted ? `Check the ${unaccepted} filled-in line${unaccepted === 1 ? '' : 's'} on the prescription and tap Accept all first. Tap Change.` : !seen ? 'Scroll to the end of the list to unlock Confirm.' : needsTick && !tick ? 'Tick that the patient agreed to get messages from Rem.' : replaces === undefined ? 'Checking what this plan replaces…' : null);
 
   const lang = recipient.language;
   const s = T[lang];
@@ -101,8 +101,8 @@ export default function ConfirmSheet({ items, recipient, doctorName, optedIn, co
         <p className="num text-base text-ink">{groupPhone(recipient.phone)}</p>
         <p className="text-base text-muted">Reminders in {LANG_NAME[lang]}</p>
         {recipient.partner && <p className="text-base text-muted">Partner {recipient.partner.name}{recipient.partner.phone ? <> · ending <span className="num">{recipient.partner.phone.slice(-4)}</span></> : null} · {LANG_NAME[recipient.partner.language]}</p>}
-        <p className="mt-1 text-sm text-ink">On WhatsApp: the plan, then this prescription as a PDF, then the reminders at each time.</p>
-        {!consentGiven && <p className="mt-1 text-sm text-amber-900">{recipient.name} will first be asked to agree on WhatsApp. The plan and the PDF follow.</p>}
+        <p className="mt-1 text-sm text-ink">Also sent: this prescription as a message (SMS or WhatsApp, as set up), with a link to the PDF. On WhatsApp: the plan, then the reminders at each time.</p>
+        {!consentGiven && <p className="mt-1 text-sm text-amber-900">{recipient.name} will first be asked to agree on WhatsApp before the plan and reminders follow there.</p>}
         <Button className="mt-2 w-full" onClick={onShowPatient}>Show to patient · Scan to connect</Button>
       </section>
 
@@ -150,7 +150,7 @@ export default function ConfirmSheet({ items, recipient, doctorName, optedIn, co
       {needsTick && (
         <label className="mt-4 flex min-h-12 items-start gap-3 rounded-lg border border-line p-3 text-base text-ink">
           <input type="checkbox" className="mt-1 h-6 w-6 shrink-0" checked={tick} onChange={(e) => setTick(e.target.checked)} />
-          <span>Patient agreed to get WhatsApp messages from Rem<span className="block text-sm text-muted">Needed once, unless the patient scans the QR code instead.</span></span>
+          <span>Patient agreed to get SMS and WhatsApp messages from Rem<span className="block text-sm text-muted">Needed once, unless the patient scans the QR code instead.</span></span>
         </label>
       )}
 

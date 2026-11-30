@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rem pitch deck</title>
+<style>
+  @page { size: 13.333in 7.5in; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-variant-ligatures: none; }
+  body { font-family: Helvetica, Arial, sans-serif; color: #17211d; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .slide { width: 13.333in; height: 7.5in; padding: 0.5in 0.7in 0.45in; position: relative; overflow: hidden; break-after: page; border-top: 10px solid #0f6b52; }
+  .slide:last-child { break-after: auto; }
+  h1 { font-size: 40px; line-height: 1.15; margin-bottom: 14px; }
+  h2 { font-size: 27px; line-height: 1.2; margin-bottom: 12px; color: #0b4d3b; }
+  h3 { font-size: 17px; margin: 13px 0 4px; color: #0f6b52; }
+  p, li, td, th { font-size: 15px; line-height: 1.42; }
+  p { margin-bottom: 7px; }
+  ul, ol { padding-left: 20px; }
+  li { margin-bottom: 3px; }
+  .lead { font-size: 19px; line-height: 1.45; }
+  table { border-collapse: collapse; width: 100%; margin-top: 6px; }
+  th, td { border: 1px solid #c5d5ce; padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: #e5f1ec; }
+  .note { font-size: 12.5px; color: #4d5f58; margin-top: 10px; }
+  .box { background: #eef6f3; border-left: 5px solid #0f6b52; padding: 10px 14px; margin-top: 12px; }
+  .box p { margin: 0; }
+  .src p { font-size: 11.5px; line-height: 1.35; margin-bottom: 5px; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+
+<section class="slide">
+  <h1>Rem: the doctor says it once, the patient gets it in their own language</h1>
+  <p class="lead">Rem is a voice-first prescription app for doctors in India. The doctor talks with the patient as usual. Rem transcribes the consultation, drafts the prescription, shows it to the doctor to check, and only after the doctor confirms sends it to the patient's phone.</p>
+  <h3>The problem in one line</h3>
+  <p>Patients with long-term conditions leave the clinic with instructions that are easy to forget, hard to read, or not in their language.</p>
+  <h3>Who it is for</h3>
+  <p>Doctors in small clinics and outpatient departments (the paying user), their patients and family helpers (who pay nothing), and the clinic front desk.</p>
+  <h3>Where it stands (30 November 2026)</h3>
+  <p>Working prototype. Voice to prescription works in the app, and a confirmed prescription has reached a patient's WhatsApp with the doctor pressing send. Automatic WhatsApp reminders are built but blocked on Meta account approval. No real patients yet.</p>
+  <h3>In this deck</h3>
+  <p>Problem. Users. Solution. Safety rules. Build status. Market. Alternatives. Third-party dependencies with cost and availability risks. Business model. Launch plan. Success gates and risks. Sources.</p>
+</section>
+
+<section class="slide">
+  <h2>Problem: the prescription is lost between the clinic and home</h2>
+  <p class="lead">A consultation is short. What the doctor says about medicines, timing, food and follow-up has to survive for weeks at home.</p>
+  <h3>The scale</h3>
+  <ul>
+    <li>An estimated 101 million people in India have diabetes and 315 million have hypertension (ICMR-INDIAB study, 2021 estimates).</li>
+    <li>A review of 40 Indian studies with 18,808 patients put non-adherence to blood pressure medicines at about 48% (95% confidence interval 39% to 56%; the studies differ widely).</li>
+    <li>In 18 countries holding about half the world's population, primary care consultations last 5 minutes or less (BMJ Open review, 2017).</li>
+  </ul>
+  <h3>What goes wrong in the clinic we are designing for (our working assumptions, to be tested in the pilot)</h3>
+  <ul>
+    <li>Doctors and patients mix English, Hindi, Telugu, Tamil and Kannada in one sentence, often in a noisy room.</li>
+    <li>Many patients are older, read only their own language, or cannot read.</li>
+    <li>A handwritten slip with "1-0-1" and drug names does not tell the patient what to do at 8 in the morning.</li>
+    <li>Typing into a computer during a short consultation takes attention away from the patient.</li>
+    <li>After the patient leaves, the doctor does not know whether the medicines are being taken.</li>
+  </ul>
+  <div class="box"><p>Non-adherence has many causes, including cost and side effects. Rem addresses a specific part: remembering and understanding what the doctor said.</p></div>
+</section>
+
+<section class="slide">
+  <h2>Our users</h2>
+  <h3>The doctor (primary user and buyer)</h3>
+  <p>Runs a small private clinic or a busy outpatient desk and sees many patients with diabetes, blood pressure or thyroid conditions. Wants to speak naturally, check the result in seconds, and stay in control of everything the patient receives. First target: solo doctors who already use WhatsApp with patients and do not use a full electronic medical record.</p>
+  <h3>The patient (receives, never pays)</h3>
+  <p>Needs a clear list in their own language: which medicine, how much, when, before or after food, for how many days, what to eat, what to avoid, and when to return. No app to install and no account to create. Controls who can see their history and can stop messages.</p>
+  <h3>The family helper (optional)</h3>
+  <p>A relative or friend who, with the patient's agreement, is asked to check on a dose that was not confirmed.</p>
+  <h3>The clinic front desk (optional)</h3>
+  <p>Adds today's patients with name, phone and language. By design it never sees medicines, adherence or messages.</p>
+  <div class="box"><p>Jobs to be done. Doctor: "Write down what I said, correctly, without making me type." Patient: "Tell me what to do today, in words I understand."</p></div>
+</section>
+
+<section class="slide">
+  <h2>Solution: one consultation, from speech to the patient's phone</h2>
+  <ol>
+    <li><b>Start.</b> The doctor picks or creates the patient (name, phone, reminder language) and turns on the microphone. Rem listens silently while doctor and patient talk.</li>
+    <li><b>Transcribe.</b> Speech-to-text turns the conversation into text. The doctor can edit the transcript, type instead, or add a photo of a handwritten prescription.</li>
+    <li><b>Medicine cards.</b> Rem's own rule-based parser reads medicine name, dose, times, food relation and duration. It knows common spoken numbers, "1-0-1" patterns, a starter list of 50 medicines and common Indian brand names. A missing or unclear value is marked and blocks sending.</li>
+    <li><b>Prescription form.</b> A language model sorts the rest of the conversation into the issue, foods to eat, things to avoid, doctor's advice and follow-up, shown beside the words that were said.</li>
+    <li><b>Doctor check.</b> The doctor accepts, edits or removes each line, then reviews the read-back: the exact content and the recipient.</li>
+    <li><b>Send.</b> The doctor records that the patient agreed to messages and presses "Send to patient". The patient's WhatsApp chat opens with a formatted message in their language, and the doctor presses send.</li>
+    <li><b>Follow through (built, awaiting WhatsApp approval).</b> Consent request, dose reminders with "Taken" and "Remind later" buttons, an optional helper check, missed-dose alerts for the doctor, and a fixed emergency reply that points to 108.</li>
+  </ol>
+  <div class="box"><p>The result for the patient is a plan they can reread at home. The result for the doctor is a record of what was prescribed, without extra typing.</p></div>
+</section>
+
+<section class="slide">
+  <h2>Why voice, and the safety rules that make it usable in a clinic</h2>
+  <p>The prescription is already spoken in the room. Voice captures it at the moment it is decided, in the mix of languages actually used, while the doctor keeps looking at the patient. Voice also makes mistakes, so Rem treats every transcript as unverified until the doctor checks it.</p>
+  <h3>Five product rules</h3>
+  <ol>
+    <li>Rem records only what the doctor says or writes. It never adds or suggests medicines, doses or medical advice.</li>
+    <li>Nothing reaches the patient until the doctor confirms the read-back.</li>
+    <li>Rem never guesses an unclear value. It asks, or marks it for the doctor.</li>
+    <li>The patient decides who can see their history.</li>
+    <li>Messages to a patient or helper are meant to be in the language set for them.</li>
+  </ol>
+  <h3>How the rules are enforced in the product</h3>
+  <ul>
+    <li>Look-alike medicine pairs, such as Metformin and Metoprolol, are always asked, never picked automatically.</li>
+    <li>The server rebuilds every medicine card and refuses a prescription with any unclear card.</li>
+    <li>Each language-model line must be tied to words said or written. Translated lines are marked and shown beside the original words, checks catch a lost "no" or an added number, and the doctor accepts every line.</li>
+    <li>Background talk during listening cannot confirm, cancel or send anything.</li>
+    <li>Rule 5 is not fully met yet: free-text advice is not always translated. This must be fixed before a pilot.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>Build status: what works, what is only simulated, what is missing</h2>
+  <h3>Working in the app</h3>
+  <ul>
+    <li>Live dictation through Sarvam speech-to-text, tested with synthetic speech. Our first test on short Hindi, Telugu and English clips returned text in about 0.2 to 0.5 seconds; a later check took 2.3 seconds.</li>
+    <li>Medicine cards, read-back, doctor confirmation, and automatic filling of the prescription form, tested mainly on made-up consultations.</li>
+    <li>"Send to patient" through WhatsApp: the team confirmed on 30 November 2026 that a prescription reached a patient number. The send is manual.</li>
+    <li>Doctor sign-up by phone code (code delivery is simulated in the demo), patient records, front-desk login, encryption of sensitive patient data, and about 1,150 automated tests.</li>
+  </ul>
+  <h3>Built, but tested only with simulated or stand-in services</h3>
+  <ul>
+    <li>Consent, reminders, helper checks, emergency replies and the doctor inbox over the WhatsApp Business Platform.</li>
+    <li>SMS delivery of the prescription through Twilio.</li>
+    <li>A Wispr Flow speech adapter, tested against a mock server. It has not been run with a real Wispr key.</li>
+  </ul>
+  <h3>Not done yet</h3>
+  <ul>
+    <li>No pilot doctors or real patients. Accuracy in a real, noisy, two-person consultation is not measured.</li>
+    <li>Translations need review by native speakers; consent and privacy wording need a lawyer.</li>
+    <li>With manual sending, the patient gets the prescription but no automatic reminders.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>Addressable market</h2>
+  <p>Unit of sale: one doctor. Proposed price for a doctor with 100 active patients: ₹999 base plus ₹30 for each active patient, which is ₹3,999 a month or ₹47,988 a year. The price is a hypothesis that the pilot has to test.</p>
+  <h3>Total addressable market (ceiling): about ₹6,660 crore a year</h3>
+  <p>All 13,88,185 registered allopathic doctors in India, as told to Parliament in December 2025, times ₹47,988.</p>
+  <h3>Serviceable market (assumption): about ₹1,000 crore a year</h3>
+  <p>About 2.08 lakh doctors. We assume 15% of registered doctors practise in small clinics, manage long-term patients and would use WhatsApp follow-up.</p>
+  <h3>Three-year goal (assumption): about ₹4.8 crore a year</h3>
+  <p>1,000 doctors reached city by city, about 0.5% of the serviceable market.</p>
+  <h3>How to read these numbers</h3>
+  <p>The first figure is an upper limit, not a forecast: not every registered doctor is practising or prescribes for long-term conditions. The 15% share and the 1,000-doctor goal are our assumptions and have no external source. The pilot and doctor interviews are how we will replace them with measured figures.</p>
+  <h3>Why start with long-term conditions</h3>
+  <p>Diabetes and blood pressure patients take medicines daily, return regularly and benefit from reminders for months, so one setup keeps paying back for both the patient and the doctor.</p>
+</section>
+
+<section class="slide">
+  <h2>Alternatives, and where Rem fits</h2>
+  <h3>What doctors do today</h3>
+  <p>Handwritten slips, spoken instructions, and manual WhatsApp messages. Free, but the patient may not be able to read them and nothing follows up.</p>
+  <h3>Voice documentation products already in India</h3>
+  <ul>
+    <li>EkaCare's EkaScribe: the company reports more than 1,000 private doctors using it; EkaCare is also the National Health Authority's technology partner for an ambient voice scribe. A doctor testimonial on its website mentions sending prescriptions and medicine reminders over WhatsApp.</li>
+    <li>HealthPlix: an electronic medical record that reports use by more than 14,000 doctors, with a voice feature built on Sarvam models.</li>
+    <li>MedSum from Amrita Vishwa Vidyapeetham, announced in 2026: documents consultations in several Indian languages and gives patients a voice summary.</li>
+  </ul>
+  <h3>Our honest position</h3>
+  <p>Voice notes for doctors and WhatsApp prescriptions are not unique. Established companies have users, funding and distribution that we do not.</p>
+  <h3>The wedge we will test</h3>
+  <ul>
+    <li>Built around what happens after the visit: a patient-language plan, dose confirmation and a family helper, not a medical record system.</li>
+    <li>A strict safety contract the doctor can understand: nothing added, nothing guessed, nothing sent without confirmation.</li>
+    <li>Light to adopt for a solo clinic: a web app on a phone or laptop, with no change to how the clinic records data.</li>
+  </ul>
+  <p>If doctors do not value the follow-through enough to pay for it, this wedge is wrong, and the pilot should show that early.</p>
+</section>
+
+<section class="slide">
+  <h2>Third-party dependencies at a glance</h2>
+  <p><b>Sarvam AI (Saaras v4).</b> Role: Speech-to-text, in use. Status: Live. Main risk: Per-minute cost and request limit.</p>
+  <p><b>Wispr Flow API.</b> Role: Speech-to-text, alternative. Status: Adapter only, mock-tested. Main risk: No live test; no public unit price found.</p>
+  <p><b>Browser speech (Chrome).</b> Role: Speech-to-text fallback. Status: Built. Main risk: No service guarantee; browser dependent.</p>
+  <p><b>Google Gemini API.</b> Role: Fills the prescription form, reads photos. Status: Live, demo data only. Main risk: Terms forbid clinical practice use.</p>
+  <p><b>WhatsApp Business Platform (Meta).</b> Role: Consent, reminders, replies. Status: Blocked. Main risk: Account approval, policy and price changes.</p>
+  <p><b>WhatsApp click-to-chat.</b> Role: Manual prescription send. Status: Live. Main risk: Manual; not meant for bulk or automated use.</p>
+  <p><b>Twilio SMS.</b> Role: SMS alternative. Status: Built, not sent to a real phone. Main risk: High cost for Indian-language text.</p>
+  <p><b>Google Cloud (Mumbai).</b> Role: Planned hosting and optional voice audio. Status: Planned. Main risk: Fixed monthly cost.</p>
+  <p class="note">Prices and terms on the next pages were checked on 30 November 2026. Rupee conversions assume ₹90 per US dollar. Providers can change prices and terms at any time.</p>
+</section>
+
+<section class="slide">
+  <h2>Voice providers: cost and availability risks</h2>
+  <h3>Sarvam AI, Saaras v4 (current provider)</h3>
+  <ul>
+    <li>Cost: ₹0.49 per minute on pay-as-you-go, with ₹100 of free credit at sign-up. A 3-minute consultation costs about ₹1.47.</li>
+    <li>Limit: 60 real-time requests per minute. Rem cuts speech into clips of at most 15 seconds, so one open microphone makes at least about 4 requests a minute during continuous talk. That limits one account to at most about 15 doctors dictating at the same moment.</li>
+    <li>Quality risk: we have seen a wrong medicine spelling from a recorded clip. Rem asked which medicine it was instead of guessing. Spoken Indian number words for doses can be left blank.</li>
+    <li>Plan: measure on real clinic audio, ask for a higher limit or use streaming before scaling.</li>
+  </ul>
+  <h3>Wispr Flow API (supported alternative)</h3>
+  <ul>
+    <li>Cost: its documentation says usage is billed in usage tokens under a contract; we found no public per-minute price. The documentation also says the dashboard cannot yet set API limits, so spend must be controlled in our code.</li>
+    <li>Availability: we do not have a key, so accuracy, latency and Indian-language behaviour are untested. We have not confirmed Telugu support.</li>
+    <li>Plan: obtain a key, then compare it with Sarvam on the same clinic recordings before choosing.</li>
+  </ul>
+  <h3>Browser speech and typing (fallback)</h3>
+  <ul>
+    <li>No charge to us, but no service guarantee. It does not work in every browser, our setup fixes it to Indian English, and audio goes to the browser vendor.</li>
+  </ul>
+  <div class="box"><p>Protection: the provider is a server setting behind one interface. If speech fails, the app falls back to browser speech or typing. API keys never reach the browser.</p></div>
+</section>
+
+<section class="slide">
+  <h2>Language model: Google Gemini API</h2>
+  <h3>What we use it for</h3>
+  <p>Gemini 3.5 Flash-Lite sorts the transcript, and optionally a prescription photo, into form fields. Medicine instructions are read by Rem's own parser, not decided by the model.</p>
+  <h3>Cost</h3>
+  <p>US$0.30 per million input tokens and US$2.50 per million output tokens; a free tier exists. At our assumed 4,000 input and 1,000 output tokens, one call costs about US$0.0037, or ₹0.33.</p>
+  <h3>Risks</h3>
+  <ul>
+    <li><b>Terms, a blocker before any pilot:</b> Google's Gemini API terms say you may not use the services in clinical practice or to provide medical advice. The current setup is for demonstration with made-up data only.</li>
+    <li><b>Privacy:</b> on the free tier, Google may use submitted content to improve its products, and human reviewers may read it. Rem removes the patient's entered name and phone number from the transcript, but a photo or other spoken names can still identify people.</li>
+    <li><b>Availability:</b> during testing we hit a 20-requests-per-day free quota on one model, "model busy" errors, slow responses and a model closed to new keys.</li>
+  </ul>
+  <h3>Mitigation</h3>
+  <ul>
+    <li>Before the pilot, move to a provider and contract that permit this clinical use, confirmed in writing by our lawyer. Candidates still need to be checked; paying for the same API does not by itself remove the restriction.</li>
+    <li>The model name is a setting, and its output is checked against the doctor's words, so a replacement is held to the same test cases.</li>
+    <li>If the model is unavailable, medicine cards, read-back and sending still work; only automatic form filling stops.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>Messaging: our biggest availability risk</h2>
+  <h3>WhatsApp Business Platform (Meta)</h3>
+  <ul>
+    <li><b>Current block:</b> our account has no payment method and the business is not verified, and Meta rejects our outgoing messages. This stops automatic consent and reminders.</li>
+    <li><b>Price:</b> since 1 October 2026 Meta charges for service messages beyond 1,000 free per business number per month, and for utility messages even inside the reply window. A third-party report of Meta's India rate card gives ₹0.115 per utility message. Our estimate is ₹14 to ₹20 per active patient per month.</li>
+    <li><b>Other risks:</b> template approval, policy changes, and patient blocks lowering the quality rating of a shared sender number.</li>
+    <li><b>Mitigation:</b> complete verification and payment early, submit only fixed templates, group reminders by time, allow easy STOP.</li>
+  </ul>
+  <h3>WhatsApp click-to-chat (what works now)</h3>
+  <ul>
+    <li>Free, uses no API key, and the doctor presses send. It gives no reminders, replies or delivery status in Rem.</li>
+    <li>WhatsApp restricts bulk and automated messaging, so this suits a demo and low volume. A real clinic should use WhatsApp's business products.</li>
+  </ul>
+  <h3>SMS through Twilio (built as an alternative)</h3>
+  <ul>
+    <li>US$0.0832 per message segment to India, plus any carrier fees. Hindi or Telugu script fits only about 67 characters per segment in a long message, so a 600-character prescription is about 9 segments, roughly ₹67. This is too expensive for routine use.</li>
+    <li>A domestic Indian route needs sender and template registration on the operators' DLT system. We would compare domestic providers before relying on SMS.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>Hosting, other software, and what happens when something fails</h2>
+  <h3>Hosting and software</h3>
+  <ul>
+    <li>Planned hosting: Google Cloud in Mumbai with a managed PostgreSQL database. Planning estimate for the pilot: ₹8,000 to ₹15,000 a month. Not yet deployed or verified there.</li>
+    <li>Optional patient voice notes: Google Cloud Text-to-Speech; not needed for the core flow.</li>
+    <li>Open-source building blocks: Node.js, Express, React, Prisma, PostgreSQL, PDFKit and ffmpeg. No licence fee expected; the risk is security updates, checked in our build pipeline. The project includes a Docker Compose setup.</li>
+  </ul>
+  <h3>Failure plan</h3>
+  <p><b>If this fails: Speech provider.</b> Rem response: Falls back to browser speech or typing. Patient impact: Slower consultation.</p>
+  <p><b>If this fails: Language model.</b> Rem response: Parser and manual form entry continue. Patient impact: Doctor types advice lines.</p>
+  <p><b>If this fails: WhatsApp Business Platform.</b> Rem response: Manual click-to-chat send. Patient impact: Prescription arrives, no automatic reminders.</p>
+  <p><b>If this fails: Internet or our server.</b> Rem response: No offline mode yet. Patient impact: Doctor writes the prescription by hand.</p>
+  <h3>Data protection</h3>
+  <p>India's Digital Personal Data Protection Rules were notified in November 2025, with the main duties due around May 2027. Rem encrypts sensitive patient data and records consent. Legal review, provider data agreements and a retention policy are required before real patient audio is processed.</p>
+</section>
+
+<section class="slide">
+  <h2>Business model and unit economics</h2>
+  <p><b>Who pays:</b> the doctor or clinic. <b>Proposed price:</b> ₹999 per doctor per month plus ₹30 per active patient, after a free pilot. Patients and helpers never pay. No advertising, no pharmaceutical money, no sale of data.</p>
+  <h3>Estimated monthly variable cost for one doctor</h3>
+  <p class="note">Assumptions: 100 active patients, 600 consultations a month, 3 minutes of speech each, two language-model calls each.</p>
+  <table>
+    <tr><th>Item</th><th>Per month</th><th>Basis</th></tr>
+    <tr><td>Speech-to-text</td><td>₹882</td><td>1,800 minutes at ₹0.49</td></tr>
+    <tr><td>Language model</td><td>About ₹400</td><td>1,200 calls at about ₹0.33; assumes a paid provider at similar price</td></tr>
+    <tr><td>WhatsApp messages</td><td>₹1,400 to ₹2,000</td><td>Planning estimate of ₹14 to ₹20 per active patient</td></tr>
+    <tr><td>Total variable cost</td><td>About ₹2,700 to ₹3,300</td><td>Sum of the above</td></tr>
+    <tr><td>Revenue</td><td>₹3,999</td><td>₹999 plus 100 patients at ₹30</td></tr>
+    <tr><td>Left before hosting, support and tax</td><td>About ₹700 to ₹1,300</td><td>About 18% to 33% of revenue</td></tr>
+  </table>
+  <h3>What this tells us</h3>
+  <p>The margin is thin, and WhatsApp and speech decide it. With 5-minute consultations, speech alone rises to ₹1,470. Before charging, the pilot must measure real cost per doctor. Levers: transcribe only the parts of the consultation that matter, group reminders, negotiate volume rates, and change the price if needed.</p>
+</section>
+
+<section class="slide">
+  <h2>Launch plan</h2>
+  <p>Dates are targets. We move to the next stage only when the gate is met.</p>
+  <h3>Stage 1: Make it legal and deliverable (December 2026 to January 2027)</h3>
+  <p>Complete Meta business verification, payment and message templates; replace the demo language-model setup with a permitted one; lawyer review of consent and privacy; native-speaker review; test 50 to 100 real-style dictations. <b>Gate:</b> approved messaging, permitted providers, and no wrong medicine card passing as clear.</p>
+  <h3>Stage 2: Pilot (February to March 2027, 8 weeks)</h3>
+  <p>2 doctors and at most 200 patients, free. Start with the languages those doctors need, one clinic at a time, with a named person watching urgent patient messages. <b>Gate:</b> the success measures on the next page.</p>
+  <h3>Stage 3: First paying clinics (April to June 2027)</h3>
+  <p>Pilot doctors stay free up to 90 days, then paid. Grow to 20 doctors in the same city.</p>
+  <h3>Stage 4: Repeat city by city (from July 2027)</h3>
+  <p>Aim for 200 doctors, about ₹8 lakh monthly revenue at the proposed price and ₹5.4 to ₹6.6 lakh variable cost, then work toward 1,000 doctors within three years.</p>
+  <h3>How we reach doctors</h3>
+  <ul>
+    <li>Founder-led visits to small diabetes, blood pressure and general practice clinics, with a live demo in the doctor's own language mix.</li>
+    <li>Referrals from pilot doctors, and talks at local medical association meetings.</li>
+    <li>Low setup effort: sign up with a phone number, test the microphone, try a practice prescription.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>Pilot success measures and key risks</h2>
+  <table>
+    <tr><th>Measure</th><th>Target</th></tr>
+    <tr><td>Wrong medicine, dose or time delivered to a patient</td><td>Zero; otherwise pause the pilot</td></tr>
+    <tr><td>Extra time Rem adds per patient (median)</td><td>45 seconds or less</td></tr>
+    <tr><td>Emergency messages answered with the 108 line within 60 seconds</td><td>100%</td></tr>
+    <tr><td>Plans delivered after consent</td><td>98% or more</td></tr>
+    <tr><td>Reminder slots with a patient or helper response</td><td>60% or more</td></tr>
+    <tr><td>Patients who opt out</td><td>Under 5%</td></tr>
+    <tr><td>Doctor's long-term patients on Rem by week 4</td><td>50% or more</td></tr>
+    <tr><td>Doctors willing to pay the proposed price</td><td>2 of 2</td></tr>
+  </table>
+  <h3>Key risks and responses</h3>
+  <ul>
+    <li><b>Speech errors:</b> mandatory read-back, unclear values block sending, look-alike medicines always asked, pharmacist review.</li>
+    <li><b>Slower than paper:</b> measure time per patient from day one and remove steps.</li>
+    <li><b>Provider block or price change:</b> switchable speech providers, a manual send path, cost tracked per doctor.</li>
+    <li><b>Privacy or regulatory failure:</b> no real patient data until legal review and permitted providers are in place.</li>
+    <li><b>Strong competitors:</b> stay narrow on follow-through for small clinics and stop if doctors will not pay for it.</li>
+  </ul>
+  <div class="box"><p>Next steps we are asking for help with: introductions to 2 pilot doctors, a data protection lawyer's review, and speech provider access for a side-by-side accuracy test.</p></div>
+</section>
+
+<section class="slide src">
+  <h2>Sources and basis of figures</h2>
+  <h3>Pages opened and checked on 30 November 2026</h3>
+  <p>Registered doctors (13,88,185): https://medicaldialogues.in/news/health/doctors/indias-doctor-population-ratio-1811-govt-tells-parliament-159970</p>
+  <p>EkaCare: https://www.outlookbusiness.com/spotlight/pr-wire/ekacare-selected-as-a-technology-partner-for-national-health-authoritys-ambient-ai-enabled-voice-scribe-solution-for-doctors and https://eka.care</p>
+  <p>HealthPlix: https://www.sarvam.ai/stories/healthplix. MedSum: https://www.amrita.edu/?p=653683</p>
+  <p>Sarvam price and limits: https://www.sarvam.ai/api-pricing and https://docs.sarvam.ai/api-reference-docs/ratelimits</p>
+  <p>Wispr Flow billing: https://api-docs.wisprflow.ai/usage_billing</p>
+  <p>Gemini price and terms: https://ai.google.dev/gemini-api/docs/pricing and https://ai.google.dev/gemini-api/terms</p>
+  <p>WhatsApp pricing: https://developers.facebook.com/docs/whatsapp/pricing. India rate (third party): https://chatmitra.com/blog/whatsapp-business-cost-per-message/</p>
+  <p>Twilio SMS India: https://www.twilio.com/en-us/sms/pricing/in</p>
+  <h3>Cited from search results and secondary reports (we did not open these pages)</h3>
+  <p>Diabetes and hypertension (ICMR-INDIAB): https://theprint.in/health/11-indians-diabetic-36-have-hypertension-says-pan-india-lancet-study-on-lifestyle-diseases/1618233</p>
+  <p>Non-adherence review: https://www.eurekaselect.com/article/150468</p>
+  <p>Consultation length: https://www.bmj.com/content/359/bmj.j5172.full</p>
+  <p>Data protection rules: https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/nov/doc20251117695301.pdf</p>
+  <p>SMS domestic registration: https://www.twilio.com/en-us/guidelines/in/sms. WhatsApp bulk messaging limits: WhatsApp Terms of Service and bulk messaging help pages.</p>
+  <h3>Our own figures</h3>
+  <p>Build status, test results, speech timings and observed provider errors come from the project's test log. Prices charged to doctors, WhatsApp cost per patient, hosting cost and pilot targets come from our product plan and are estimates. Market shares, token counts, consultation volume, exchange rate and launch dates are assumptions.</p>
+</section>
+
+</body>
+</html>

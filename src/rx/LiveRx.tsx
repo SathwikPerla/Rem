@@ -152,7 +152,7 @@ export function LiveRx({ patientId, doctorName = 'your doctor', onDone }: { pati
   };
 
   // "End consultation": the mic stops, the last clip is transcribed, the form is filled one last time from everything said and written, and
-  // the read-back opens. Confirming it sends the plan, the reminders and the prescription PDF on WhatsApp (rule 2: never before that).
+  // the read-back opens. Confirming it sends the plan, the reminders on WhatsApp and the prescription by SMS (rule 2: never before that).
   const [ending, setEnding] = useState(false);
   const [endNote, setEndNote] = useState<string | null>(null);
   const endConsultation = async () => {

@@ -13,15 +13,15 @@ export const prescriptionFile = (lang: Lang) => `prescription-${lang}.pdf`;
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /**
- * The prescription of the patient's latest visit, as a PDF in the patient's own language (medicine names and the doctor's English notes in
+ * The prescription of the patient's latest visit (or of `visitId`), as a PDF in the patient's own language (medicine names and the doctor's English notes in
  * Latin letters): clinic, doctor and date, the patient, the issue, the medicines with when to take them, foods to eat, things to avoid, what
  * to do and the follow-up. Only what the doctor confirmed in the read-back is in it: the medicines and the accepted lines. Built by the worker
  * when it sends, and only ever sent to the patient's own number, after the plan.
  */
-export async function buildPrescriptionPdf(clinicPatientId: string): Promise<Buffer | null> {
+export async function buildPrescriptionPdf(clinicPatientId: string, visitId?: string): Promise<Buffer | null> {
   const p = await loadPatient(clinicPatientId);
   if (!p) return null;
-  const visit = await db.visit.findFirst({ where: { clinicPatientId }, orderBy: { date: 'desc' }, include: { doctor: true } });
+  const visit = await db.visit.findFirst({ where: { clinicPatientId, ...(visitId ? { id: visitId } : {}) }, orderBy: { date: 'desc' }, include: { doctor: true } });
   if (!visit) return null;
   const lang = patientLanguage(p);
   const s = S[lang].rx;

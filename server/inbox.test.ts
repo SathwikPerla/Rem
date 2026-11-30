@@ -128,6 +128,6 @@ describe('the worker process', () => {
     err.mockRestore();
   });
   it('runs the outbox, the inbox, the reminders, the consent follow-ups, erasure and retention', () => {
-    expect(Object.keys(jobs).sort()).toEqual(['consent', 'erasure', 'escalations', 'heartbeat', 'inbox', 'outbox', 'pauses', 'plans', 'reminders', 'retention', 'usage']);
+    expect(Object.keys(jobs).sort()).toEqual(['consent', 'erasure', 'escalations', 'inbox', 'outbox', 'pauses', 'plans', 'reminders', 'retention']);
   });
 });

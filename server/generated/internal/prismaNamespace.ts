@@ -401,7 +401,6 @@ export const ModelName = {
   User: 'User',
   Membership: 'Membership',
   Invite: 'Invite',
-  AdminUser: 'AdminUser',
   AuthSession: 'AuthSession',
   OtpCode: 'OtpCode',
   DeviceToken: 'DeviceToken',
@@ -427,10 +426,7 @@ export const ModelName = {
   AuditLog: 'AuditLog',
   DataRequest: 'DataRequest',
   ErasureTombstone: 'ErasureTombstone',
-  FeatureFlag: 'FeatureFlag',
-  ClinicVerification: 'ClinicVerification',
-  OpsAction: 'OpsAction',
-  SystemHeartbeat: 'SystemHeartbeat'
+  FeatureFlag: 'FeatureFlag'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -446,7 +442,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "clinic" | "user" | "membership" | "invite" | "adminUser" | "authSession" | "otpCode" | "deviceToken" | "contact" | "profile" | "clinicPatient" | "connectCode" | "consentText" | "consentRecord" | "sharingGrant" | "visit" | "reminderGroup" | "doseEvent" | "itemSupersede" | "planAction" | "opsEscalation" | "flag" | "whatsAppSender" | "messageTemplate" | "message" | "webhookEvent" | "usageRecord" | "auditLog" | "dataRequest" | "erasureTombstone" | "featureFlag" | "clinicVerification" | "opsAction" | "systemHeartbeat"
+    modelProps: "clinic" | "user" | "membership" | "invite" | "authSession" | "otpCode" | "deviceToken" | "contact" | "profile" | "clinicPatient" | "connectCode" | "consentText" | "consentRecord" | "sharingGrant" | "visit" | "reminderGroup" | "doseEvent" | "itemSupersede" | "planAction" | "opsEscalation" | "flag" | "whatsAppSender" | "messageTemplate" | "message" | "webhookEvent" | "usageRecord" | "auditLog" | "dataRequest" | "erasureTombstone" | "featureFlag"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -743,80 +739,6 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.InviteCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.InviteCountAggregateOutputType> | number
-        }
-      }
-    }
-    AdminUser: {
-      payload: Prisma.$AdminUserPayload<ExtArgs>
-      fields: Prisma.AdminUserFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.AdminUserFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminUserPayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.AdminUserFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminUserPayload>
-        }
-        findFirst: {
-          args: Prisma.AdminUserFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminUserPayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.AdminUserFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminUserPayload>
-        }
-        findMany: {
-          args: Prisma.AdminUserFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminUserPayload>[]
-        }
-        create: {
-          args: Prisma.AdminUserCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminUserPayload>
-        }
-        createMany: {
-          args: Prisma.AdminUserCreateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        createManyAndReturn: {
-          args: Prisma.AdminUserCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminUserPayload>[]
-        }
-        delete: {
-          args: Prisma.AdminUserDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminUserPayload>
-        }
-        update: {
-          args: Prisma.AdminUserUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminUserPayload>
-        }
-        deleteMany: {
-          args: Prisma.AdminUserDeleteManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateMany: {
-          args: Prisma.AdminUserUpdateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateManyAndReturn: {
-          args: Prisma.AdminUserUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminUserPayload>[]
-        }
-        upsert: {
-          args: Prisma.AdminUserUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminUserPayload>
-        }
-        aggregate: {
-          args: Prisma.AdminUserAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateAdminUser>
-        }
-        groupBy: {
-          args: Prisma.AdminUserGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AdminUserGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.AdminUserCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AdminUserCountAggregateOutputType> | number
         }
       }
     }
@@ -2744,228 +2666,6 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
-    ClinicVerification: {
-      payload: Prisma.$ClinicVerificationPayload<ExtArgs>
-      fields: Prisma.ClinicVerificationFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.ClinicVerificationFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicVerificationPayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.ClinicVerificationFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicVerificationPayload>
-        }
-        findFirst: {
-          args: Prisma.ClinicVerificationFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicVerificationPayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.ClinicVerificationFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicVerificationPayload>
-        }
-        findMany: {
-          args: Prisma.ClinicVerificationFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicVerificationPayload>[]
-        }
-        create: {
-          args: Prisma.ClinicVerificationCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicVerificationPayload>
-        }
-        createMany: {
-          args: Prisma.ClinicVerificationCreateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        createManyAndReturn: {
-          args: Prisma.ClinicVerificationCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicVerificationPayload>[]
-        }
-        delete: {
-          args: Prisma.ClinicVerificationDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicVerificationPayload>
-        }
-        update: {
-          args: Prisma.ClinicVerificationUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicVerificationPayload>
-        }
-        deleteMany: {
-          args: Prisma.ClinicVerificationDeleteManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateMany: {
-          args: Prisma.ClinicVerificationUpdateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateManyAndReturn: {
-          args: Prisma.ClinicVerificationUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicVerificationPayload>[]
-        }
-        upsert: {
-          args: Prisma.ClinicVerificationUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicVerificationPayload>
-        }
-        aggregate: {
-          args: Prisma.ClinicVerificationAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateClinicVerification>
-        }
-        groupBy: {
-          args: Prisma.ClinicVerificationGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.ClinicVerificationGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.ClinicVerificationCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.ClinicVerificationCountAggregateOutputType> | number
-        }
-      }
-    }
-    OpsAction: {
-      payload: Prisma.$OpsActionPayload<ExtArgs>
-      fields: Prisma.OpsActionFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.OpsActionFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpsActionPayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.OpsActionFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpsActionPayload>
-        }
-        findFirst: {
-          args: Prisma.OpsActionFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpsActionPayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.OpsActionFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpsActionPayload>
-        }
-        findMany: {
-          args: Prisma.OpsActionFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpsActionPayload>[]
-        }
-        create: {
-          args: Prisma.OpsActionCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpsActionPayload>
-        }
-        createMany: {
-          args: Prisma.OpsActionCreateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        createManyAndReturn: {
-          args: Prisma.OpsActionCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpsActionPayload>[]
-        }
-        delete: {
-          args: Prisma.OpsActionDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpsActionPayload>
-        }
-        update: {
-          args: Prisma.OpsActionUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpsActionPayload>
-        }
-        deleteMany: {
-          args: Prisma.OpsActionDeleteManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateMany: {
-          args: Prisma.OpsActionUpdateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateManyAndReturn: {
-          args: Prisma.OpsActionUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpsActionPayload>[]
-        }
-        upsert: {
-          args: Prisma.OpsActionUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpsActionPayload>
-        }
-        aggregate: {
-          args: Prisma.OpsActionAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateOpsAction>
-        }
-        groupBy: {
-          args: Prisma.OpsActionGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.OpsActionGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.OpsActionCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.OpsActionCountAggregateOutputType> | number
-        }
-      }
-    }
-    SystemHeartbeat: {
-      payload: Prisma.$SystemHeartbeatPayload<ExtArgs>
-      fields: Prisma.SystemHeartbeatFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.SystemHeartbeatFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemHeartbeatPayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.SystemHeartbeatFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemHeartbeatPayload>
-        }
-        findFirst: {
-          args: Prisma.SystemHeartbeatFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemHeartbeatPayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.SystemHeartbeatFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemHeartbeatPayload>
-        }
-        findMany: {
-          args: Prisma.SystemHeartbeatFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemHeartbeatPayload>[]
-        }
-        create: {
-          args: Prisma.SystemHeartbeatCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemHeartbeatPayload>
-        }
-        createMany: {
-          args: Prisma.SystemHeartbeatCreateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        createManyAndReturn: {
-          args: Prisma.SystemHeartbeatCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemHeartbeatPayload>[]
-        }
-        delete: {
-          args: Prisma.SystemHeartbeatDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemHeartbeatPayload>
-        }
-        update: {
-          args: Prisma.SystemHeartbeatUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemHeartbeatPayload>
-        }
-        deleteMany: {
-          args: Prisma.SystemHeartbeatDeleteManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateMany: {
-          args: Prisma.SystemHeartbeatUpdateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateManyAndReturn: {
-          args: Prisma.SystemHeartbeatUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemHeartbeatPayload>[]
-        }
-        upsert: {
-          args: Prisma.SystemHeartbeatUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemHeartbeatPayload>
-        }
-        aggregate: {
-          args: Prisma.SystemHeartbeatAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateSystemHeartbeat>
-        }
-        groupBy: {
-          args: Prisma.SystemHeartbeatGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.SystemHeartbeatGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.SystemHeartbeatCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.SystemHeartbeatCountAggregateOutputType> | number
-        }
-      }
-    }
   }
 } & {
   other: {
@@ -3068,7 +2768,6 @@ export const InviteScalarFieldEnum = {
   phoneEnc: 'phoneEnc',
   tokenHash: 'tokenHash',
   invitedByUserId: 'invitedByUserId',
-  invitedByAdminId: 'invitedByAdminId',
   expiresAt: 'expiresAt',
   acceptedAt: 'acceptedAt',
   revokedAt: 'revokedAt',
@@ -3076,19 +2775,6 @@ export const InviteScalarFieldEnum = {
 } as const
 
 export type InviteScalarFieldEnum = (typeof InviteScalarFieldEnum)[keyof typeof InviteScalarFieldEnum]
-
-
-export const AdminUserScalarFieldEnum = {
-  id: 'id',
-  email: 'email',
-  name: 'name',
-  role: 'role',
-  active: 'active',
-  lastLoginAt: 'lastLoginAt',
-  createdAt: 'createdAt'
-} as const
-
-export type AdminUserScalarFieldEnum = (typeof AdminUserScalarFieldEnum)[keyof typeof AdminUserScalarFieldEnum]
 
 
 export const AuthSessionScalarFieldEnum = {
@@ -3521,8 +3207,7 @@ export const DataRequestScalarFieldEnum = {
   receivedAt: 'receivedAt',
   dueAt: 'dueAt',
   completedAt: 'completedAt',
-  resolutionNote: 'resolutionNote',
-  handledByAdminId: 'handledByAdminId'
+  resolutionNote: 'resolutionNote'
 } as const
 
 export type DataRequestScalarFieldEnum = (typeof DataRequestScalarFieldEnum)[keyof typeof DataRequestScalarFieldEnum]
@@ -3545,43 +3230,6 @@ export const FeatureFlagScalarFieldEnum = {
 } as const
 
 export type FeatureFlagScalarFieldEnum = (typeof FeatureFlagScalarFieldEnum)[keyof typeof FeatureFlagScalarFieldEnum]
-
-
-export const ClinicVerificationScalarFieldEnum = {
-  id: 'id',
-  clinicId: 'clinicId',
-  doctorName: 'doctorName',
-  registrationNumber: 'registrationNumber',
-  council: 'council',
-  outcome: 'outcome',
-  checkedByAdminId: 'checkedByAdminId',
-  checkedAt: 'checkedAt',
-  notes: 'notes'
-} as const
-
-export type ClinicVerificationScalarFieldEnum = (typeof ClinicVerificationScalarFieldEnum)[keyof typeof ClinicVerificationScalarFieldEnum]
-
-
-export const OpsActionScalarFieldEnum = {
-  id: 'id',
-  flagId: 'flagId',
-  clinicId: 'clinicId',
-  adminId: 'adminId',
-  kind: 'kind',
-  note: 'note',
-  at: 'at'
-} as const
-
-export type OpsActionScalarFieldEnum = (typeof OpsActionScalarFieldEnum)[keyof typeof OpsActionScalarFieldEnum]
-
-
-export const SystemHeartbeatScalarFieldEnum = {
-  name: 'name',
-  beatAt: 'beatAt',
-  startedAt: 'startedAt'
-} as const
-
-export type SystemHeartbeatScalarFieldEnum = (typeof SystemHeartbeatScalarFieldEnum)[keyof typeof SystemHeartbeatScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -3754,20 +3402,6 @@ export type EnumMemberStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$Pri
  * Reference to a field of type 'MemberStatus[]'
  */
 export type ListEnumMemberStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MemberStatus[]'>
-    
-
-
-/**
- * Reference to a field of type 'AdminRole'
- */
-export type EnumAdminRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AdminRole'>
-    
-
-
-/**
- * Reference to a field of type 'AdminRole[]'
- */
-export type ListEnumAdminRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AdminRole[]'>
     
 
 
@@ -4248,34 +3882,6 @@ export type ListEnumDataRequestStatusFieldRefInput<$PrismaModel> = FieldRefInput
 
 
 /**
- * Reference to a field of type 'VerificationOutcome'
- */
-export type EnumVerificationOutcomeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VerificationOutcome'>
-    
-
-
-/**
- * Reference to a field of type 'VerificationOutcome[]'
- */
-export type ListEnumVerificationOutcomeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VerificationOutcome[]'>
-    
-
-
-/**
- * Reference to a field of type 'OpsActionKind'
- */
-export type EnumOpsActionKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OpsActionKind'>
-    
-
-
-/**
- * Reference to a field of type 'OpsActionKind[]'
- */
-export type ListEnumOpsActionKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OpsActionKind[]'>
-    
-
-
-/**
  * Reference to a field of type 'Float'
  */
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -4443,7 +4049,6 @@ export type GlobalOmitConfig = {
   user?: Prisma.UserOmit
   membership?: Prisma.MembershipOmit
   invite?: Prisma.InviteOmit
-  adminUser?: Prisma.AdminUserOmit
   authSession?: Prisma.AuthSessionOmit
   otpCode?: Prisma.OtpCodeOmit
   deviceToken?: Prisma.DeviceTokenOmit
@@ -4470,9 +4075,6 @@ export type GlobalOmitConfig = {
   dataRequest?: Prisma.DataRequestOmit
   erasureTombstone?: Prisma.ErasureTombstoneOmit
   featureFlag?: Prisma.FeatureFlagOmit
-  clinicVerification?: Prisma.ClinicVerificationOmit
-  opsAction?: Prisma.OpsActionOmit
-  systemHeartbeat?: Prisma.SystemHeartbeatOmit
 }
 
 /* Types for Logging */

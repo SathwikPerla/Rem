@@ -55,7 +55,6 @@ export const ModelName = {
   User: 'User',
   Membership: 'Membership',
   Invite: 'Invite',
-  AdminUser: 'AdminUser',
   AuthSession: 'AuthSession',
   OtpCode: 'OtpCode',
   DeviceToken: 'DeviceToken',
@@ -81,10 +80,7 @@ export const ModelName = {
   AuditLog: 'AuditLog',
   DataRequest: 'DataRequest',
   ErasureTombstone: 'ErasureTombstone',
-  FeatureFlag: 'FeatureFlag',
-  ClinicVerification: 'ClinicVerification',
-  OpsAction: 'OpsAction',
-  SystemHeartbeat: 'SystemHeartbeat'
+  FeatureFlag: 'FeatureFlag'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -166,7 +162,6 @@ export const InviteScalarFieldEnum = {
   phoneEnc: 'phoneEnc',
   tokenHash: 'tokenHash',
   invitedByUserId: 'invitedByUserId',
-  invitedByAdminId: 'invitedByAdminId',
   expiresAt: 'expiresAt',
   acceptedAt: 'acceptedAt',
   revokedAt: 'revokedAt',
@@ -174,19 +169,6 @@ export const InviteScalarFieldEnum = {
 } as const
 
 export type InviteScalarFieldEnum = (typeof InviteScalarFieldEnum)[keyof typeof InviteScalarFieldEnum]
-
-
-export const AdminUserScalarFieldEnum = {
-  id: 'id',
-  email: 'email',
-  name: 'name',
-  role: 'role',
-  active: 'active',
-  lastLoginAt: 'lastLoginAt',
-  createdAt: 'createdAt'
-} as const
-
-export type AdminUserScalarFieldEnum = (typeof AdminUserScalarFieldEnum)[keyof typeof AdminUserScalarFieldEnum]
 
 
 export const AuthSessionScalarFieldEnum = {
@@ -619,8 +601,7 @@ export const DataRequestScalarFieldEnum = {
   receivedAt: 'receivedAt',
   dueAt: 'dueAt',
   completedAt: 'completedAt',
-  resolutionNote: 'resolutionNote',
-  handledByAdminId: 'handledByAdminId'
+  resolutionNote: 'resolutionNote'
 } as const
 
 export type DataRequestScalarFieldEnum = (typeof DataRequestScalarFieldEnum)[keyof typeof DataRequestScalarFieldEnum]
@@ -643,43 +624,6 @@ export const FeatureFlagScalarFieldEnum = {
 } as const
 
 export type FeatureFlagScalarFieldEnum = (typeof FeatureFlagScalarFieldEnum)[keyof typeof FeatureFlagScalarFieldEnum]
-
-
-export const ClinicVerificationScalarFieldEnum = {
-  id: 'id',
-  clinicId: 'clinicId',
-  doctorName: 'doctorName',
-  registrationNumber: 'registrationNumber',
-  council: 'council',
-  outcome: 'outcome',
-  checkedByAdminId: 'checkedByAdminId',
-  checkedAt: 'checkedAt',
-  notes: 'notes'
-} as const
-
-export type ClinicVerificationScalarFieldEnum = (typeof ClinicVerificationScalarFieldEnum)[keyof typeof ClinicVerificationScalarFieldEnum]
-
-
-export const OpsActionScalarFieldEnum = {
-  id: 'id',
-  flagId: 'flagId',
-  clinicId: 'clinicId',
-  adminId: 'adminId',
-  kind: 'kind',
-  note: 'note',
-  at: 'at'
-} as const
-
-export type OpsActionScalarFieldEnum = (typeof OpsActionScalarFieldEnum)[keyof typeof OpsActionScalarFieldEnum]
-
-
-export const SystemHeartbeatScalarFieldEnum = {
-  name: 'name',
-  beatAt: 'beatAt',
-  startedAt: 'startedAt'
-} as const
-
-export type SystemHeartbeatScalarFieldEnum = (typeof SystemHeartbeatScalarFieldEnum)[keyof typeof SystemHeartbeatScalarFieldEnum]
 
 
 export const SortOrder = {

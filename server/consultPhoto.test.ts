@@ -218,10 +218,8 @@ describe('the plan on WhatsApp carries the accepted advice', () => {
     expect(plan.indexOf(T.hi.avoidHeader)).toBeGreaterThan(plan.indexOf('Paracetamol'));
     expect(plan).toContain('• ठंडे पेय न लें');
     expect(plan).not.toContain('viral fever'); // the record-only groups never go to the patient
-    // Then the prescription as a PDF, a real one, in the patient's language.
-    const pdfMsg = (await outTo(PHONE)).find((m) => m.attachment === 'rx_pdf');
-    expect(pdfMsg).toMatchObject({ class: 'plan', kind: 'document' });
-    expect(pdfMsg!.text).toContain('Dr. Sharma');
+    // The prescription goes by SMS (RX_CHANNEL=sms), not as a WhatsApp document; the PDF behind its link is a real one, in the patient's language.
+    expect((await outTo(PHONE)).some((m) => m.attachment === 'rx_pdf')).toBe(false);
     const { buildPrescriptionPdf } = await import('./prescriptionPdf');
     const buf = await buildPrescriptionPdf(p.id);
     expect(buf!.subarray(0, 4).toString()).toBe('%PDF');

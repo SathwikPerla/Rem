@@ -14,11 +14,6 @@ const Env = z.object({
   DATA_KEY: z.string().optional(),
   /** Any long random string. Keyed hash for phone lookups. */
   HASH_KEY: z.string().optional(),
-  /**
-   * Development only: this 10-digit number may log in without an invite and gets its own clinic (as OWNER) on first login.
-   * Real accounts come from invites. Refused in production.
-   */
-  BOOTSTRAP_OWNER_PHONE: z.string().optional(),
   /** Mounts /api/dev/* (act as a patient, run the scheduler). Never in production. */
   ENABLE_DEV_ROUTES: z.enum(['true', 'false']).default('false'),
   /** Address the server binds to. 0.0.0.0 so it is reachable inside a container. */
@@ -35,6 +30,20 @@ const Env = z.object({
   WHATSAPP_GRAPH_VERSION: z.string().default('v23.0'),
   /** Prefix of the approved message templates (see docs/WHATSAPP_TEMPLATES.md). */
   WHATSAPP_TEMPLATE_PREFIX: z.string().default('rem_'),
+
+  /** How the patient gets the confirmed prescription: sms = one SMS with the prescription and a private link to the PDF (consent and reminders stay on
+   * WhatsApp); whatsapp = the PDF as a WhatsApp document after the plan. */
+  RX_CHANNEL: z.enum(['sms', 'whatsapp']).default('sms'),
+  /** SMS sending. mock = the SMS is stored and shown in the app but nothing leaves the server; twilio = sent with the Twilio settings below. */
+  SMS_PROVIDER: z.enum(['mock', 'twilio']).default('mock'),
+  /** Twilio (console.twilio.com → Account info). TWILIO_FROM is your Twilio phone number (+1...) or a Messaging Service SID (MG...). */
+  TWILIO_ACCOUNT_SID: z.preprocess((v) => (v === '' ? undefined : v), z.string().startsWith('AC').optional()),
+  TWILIO_AUTH_TOKEN: z.preprocess((v) => (v === '' ? undefined : v), z.string().optional()),
+  TWILIO_FROM: z.preprocess((v) => (v === '' ? undefined : v), z.string().optional()),
+  /** How Twilio delivers the prescription message: a plain SMS, or WhatsApp through Twilio (the sandbox number is +14155238886). */
+  TWILIO_CHANNEL: z.enum(['sms', 'whatsapp']).default('sms'),
+  /** Days the PDF link in the prescription SMS keeps working. */
+  RX_LINK_DAYS: z.coerce.number().min(1).max(365).default(30),
 
   /** Languages whose templates are generated for Meta submission and may be sent outside the 24-hour window (e.g. en,hi). A language not listed here gets session messages only. */
   PILOT_LANGUAGES: z.string().default('en,hi'),
@@ -91,7 +100,7 @@ const LOCAL_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(\/|$)/
 /**
  * Fail safe: the server counts as production when NODE_ENV says so, when it runs on Cloud Run (K_SERVICE), or when NODE_ENV was
  * left unset while the app is served from a real address. A container that forgets NODE_ENV=production therefore still refuses to
- * boot with the development key, a bootstrap owner or dev routes, instead of silently running in development mode.
+ * boot with the development key or dev routes, instead of silently running in development mode.
  */
 export const isProduction = (e: { NODE_ENV: string; APP_ORIGIN?: string }, raw: { NODE_ENV?: string; K_SERVICE?: string } = process.env): boolean =>
   e.NODE_ENV === 'production' || !!raw.K_SERVICE || (!raw.NODE_ENV && !!e.APP_ORIGIN && !LOCAL_ORIGIN.test(e.APP_ORIGIN));
@@ -107,6 +116,6 @@ export const whatsappLive = !!(env.WHATSAPP_TOKEN && env.WHATSAPP_PHONE_NUMBER_I
 if (isProd) {
   const missing = ['DATA_KEY', 'HASH_KEY', 'WHATSAPP_APP_SECRET', 'WHATSAPP_VERIFY_TOKEN', 'PRIVACY_URL'].filter((k) => !process.env[k]);
   if (missing.length) throw new Error(`Missing required settings for production: ${missing.join(', ')}`);
-  const devOnly = ['BOOTSTRAP_OWNER_PHONE', 'ENABLE_DEV_ROUTES'].filter((k) => process.env[k] && process.env[k] !== 'false');
+  const devOnly = ['ENABLE_DEV_ROUTES'].filter((k) => process.env[k] && process.env[k] !== 'false');
   if (devOnly.length) throw new Error(`Development-only settings must not be set in production: ${devOnly.join(', ')}`);
 }

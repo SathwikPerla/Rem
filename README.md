@@ -92,7 +92,7 @@ Same screen, with a **Demo (browser)** / **Live (server)** switch in the top bar
 npm install
 # PostgreSQL 18 is needed. The defaults match docker-compose.yml (user rem, password rem):
 docker compose up -d db            # or use your own Postgres and set DATABASE_URL and TEST_DATABASE_URL in .env (see .env.example)
-cp .env.example .env               # then set BOOTSTRAP_OWNER_PHONE (below)
+cp .env.example .env
 npm run db:create                  # creates the rem_dev database if it is missing
 npm run db:deploy                  # applies the migrations
 npm run db:seed                    # optional: a demo clinic, an owner (9000000001), a front-desk user and two synthetic patients
@@ -101,7 +101,7 @@ npm run worker                     # the worker: sends the outbox, processes the
 npm run dev                        # web app on http://127.0.0.1:5173 (proxies /api and /webhook)
 ```
 
-**Who can log in.** Nobody is allowed by a phone list any more. A login needs an account: a member of a clinic (owner or front desk), or someone holding an **invite**. An owner invites a front-desk login from the app (`POST /api/clinic/invites`); the invitee proves their own phone with a login code and accepts with the invite token. The Rem team invites a doctor to create a clinic through the admin console (P4; the server function is `inviteOwner`). For development, either run `npm run db:seed` and log in as 9000000001 (owner) or 9000000002 (front desk), or set `BOOTSTRAP_OWNER_PHONE` to your number: it may log in without an invite and gets its own clinic. The server refuses to start in production with `BOOTSTRAP_OWNER_PHONE` or `ENABLE_DEV_ROUTES` set.
+**Who can log in.** Doctors sign up themselves: a doctor enters their mobile number, proves it with the login code, and the first login creates their own clinic with them as OWNER. There is no admin console and no approval step. An owner invites a front-desk login from the app (`POST /api/clinic/invites`); the invitee proves their own phone with a login code and accepts with the invite token (a phone with a pending invite is sent to the invite link rather than given a clinic of its own). For development, run `npm run db:seed` and log in as 9000000001 (owner) or 9000000002 (front desk), or log in with any number. The server refuses to start in production with `ENABLE_DEV_ROUTES` set.
 
 1. Open the app, click **Live (server)**, enter a mobile number, **Send code**. In development the 6-digit code is printed in the server log.
 2. Do the Ramesh flow. **Confirm & send** now goes to the server.
@@ -114,7 +114,7 @@ npm run dev                        # web app on http://127.0.0.1:5173 (proxies /
 1. Meta for Developers → create an app with WhatsApp → add a phone number. Put `WHATSAPP_TOKEN` (permanent system-user token), `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_APP_SECRET`, and a `WHATSAPP_VERIFY_TOKEN` of your choice in `.env`.
 2. Make the server reachable over HTTPS (for example `cloudflared tunnel --url http://127.0.0.1:8787`). In the WhatsApp app settings set the webhook to `https://<host>/webhook/whatsapp`, with your verify token, and subscribe to **messages**.
 3. Submit the templates in [docs/WHATSAPP_TEMPLATES.md](docs/WHATSAPP_TEMPLATES.md) (regenerate with `npm run templates`; `PILOT_LANGUAGES`, default `en,hi`, chooses the languages). Templates are needed for the consent request and for reminders outside the 24-hour window. Until they are approved, only patients who just messaged you can be reached.
-4. Set `DATA_KEY`, `HASH_KEY`, `OTP_CHANNEL=whatsapp`, `NODE_ENV=production`. The server refuses to start in production without the keys, the app secret and the verify token. Create the first owner by an invite from the admin console (P4), or for the very first pilot clinic by running the invite function from a one-off script.
+4. Set `DATA_KEY`, `HASH_KEY`, `OTP_CHANNEL=whatsapp`, `NODE_ENV=production`. The server refuses to start in production without the keys, the app secret and the verify token. The first doctor simply logs in: their clinic is created on the first login.
 5. Optional: `GOOGLE_TTS_API_KEY` for voice notes in the patient's language.
 
 **Phase 2 is done when** a real phone receives the consent request, then the plan and reminders on WhatsApp, a button tap updates the dose, and the dashboard shows it. Steps 1–4 need your Meta account, so that final check is yours to run.

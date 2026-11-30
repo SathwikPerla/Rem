@@ -134,7 +134,7 @@ describe('confirm sheet', () => {
     const confirm = screen.getByRole('button', { name: /Confirm & send/ });
     await waitFor(() => expect(screen.queryByText(/Checking what this plan replaces/)).toBeNull());
     expect((confirm as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.click(screen.getByLabelText(/Patient agreed to get WhatsApp messages from Rem/));
+    fireEvent.click(screen.getByLabelText(/Patient agreed to get SMS and WhatsApp messages from Rem/));
     await waitFor(() => expect((confirm as HTMLButtonElement).disabled).toBe(false));
     expect(rxContext.optIn).toBe(true);
   });
@@ -142,7 +142,7 @@ describe('confirm sheet', () => {
   it('no tick is asked for a patient who already agreed or has an opt-in recorded', async () => {
     stub([]);
     open({ consentGiven: true, readbackDone: true });
-    expect(screen.queryByLabelText(/Patient agreed to get WhatsApp messages/)).toBeNull();
+    expect(screen.queryByLabelText(/Patient agreed to get SMS and WhatsApp messages/)).toBeNull();
     await waitFor(() => expect((screen.getByRole('button', { name: /Confirm & send/ }) as HTMLButtonElement).disabled).toBe(false));
   });
 

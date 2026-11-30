@@ -1,6 +1,6 @@
 # Environment variables
 
-Every variable the code reads (`server/config.ts`, `server/admin/config.ts`, plus the few read elsewhere). **Secret** = goes in Secret Manager in production, never in git, chat or logs. The server counts as production when `NODE_ENV=production`, when it runs on Cloud Run (`K_SERVICE`), or when `NODE_ENV` is unset and `APP_ORIGIN` is a real address; in production it refuses to start without the "Required" group and with any "Dev only" setting.
+Every variable the code reads (`server/config.ts`, plus the few read elsewhere). **Secret** = goes in Secret Manager in production, never in git, chat or logs. The server counts as production when `NODE_ENV=production`, when it runs on Cloud Run (`K_SERVICE`), or when `NODE_ENV` is unset and `APP_ORIGIN` is a real address; in production it refuses to start without the "Required" group and with any "Dev only" setting.
 
 ## Required for production
 
@@ -59,21 +59,11 @@ Every variable the code reads (`server/config.ts`, `server/admin/config.ts`, plu
 | `VAPID_PRIVATE_KEY` | Matching private key | | **yes** |
 | `VAPID_SUBJECT` | `mailto:` or `https:` contact for push services, default `mailto:support@rem.health` | `mailto:ops@rem.example.com` | no |
 
-## Admin / IAP
-
-| Variable | Purpose | Example | Secret |
-|---|---|---|---|
-| `ADMIN_ORIGIN` | Origin of the admin console; mutating admin requests must come from exactly this origin. Default `http://127.0.0.1:5176` | `https://admin.rem.example.com` | no |
-| `IAP_AUDIENCE` | IAP audience `/projects/<number>/global/backendServices/<id>`. **Unset in production = the admin API refuses everything** | `/projects/123/global/backendServices/456` | no |
-| `WA_RATE_UTILITY_PAISE`, `WA_RATE_SERVICE_PAISE`, `WA_RATE_AUTH_PAISE` | Estimated WhatsApp price per message in paise for usage metering, default `13` each. Check against Meta's rate card | `13` | no |
-
 ## Dev only (refused or ignored in production)
 
 | Variable | Purpose | Example |
 |---|---|---|
-| `BOOTSTRAP_OWNER_PHONE` | This number may log in without an invite and gets its own clinic. **Server refuses to start in production if set** | `9000000001` |
 | `ENABLE_DEV_ROUTES` | Mounts `/api/dev/*`. **Refused in production** | `true` |
-| `ADMIN_DEV_EMAIL` | Act as this admin without IAP. Needs `ENABLE_DEV_ROUTES=true`; never honoured in production | `me@example.com` |
 | `REMINDER_SPEED` | Compresses reminder timing for live tests (60 = repeat every 15 s). Keep `1` | `1` |
 | `TEST_DATABASE_URL` | Database for `npm test` (name must contain `test`; it is wiped) | `postgresql://rem:rem@localhost:5432/rem_test` |
 | `REM_API_URL` | Where the Vite dev server proxies `/api` and `/webhook` | `http://127.0.0.1:8787` |

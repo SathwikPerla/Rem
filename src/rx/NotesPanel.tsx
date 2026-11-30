@@ -399,7 +399,7 @@ export default function NotesPanel({ doctorName, onStartPatient, patientNote, on
         )}
         {onEnd && patient && (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-surface-muted p-3">
-            <p className="text-sm text-muted">{canEnd ? `Ends the consultation. After you confirm the read-back, ${patient.name} gets the plan, the reminders and this prescription as a PDF on WhatsApp${patient.language ? ` in ${LANG_NAME[patient.language]}` : ''}.` : 'Add at least one medicine to end the consultation and send the prescription.'}</p>
+            <p className="text-sm text-muted">{canEnd ? `Ends the consultation. After you confirm the read-back, ${patient.name} gets this prescription as a message with a PDF link, and the plan and reminders on WhatsApp${patient.language ? `, in ${LANG_NAME[patient.language]}` : ''}.` : 'Add at least one medicine to end the consultation and send the prescription.'}</p>
             <Button variant="primary" disabled={!canEnd} onClick={onEnd}>End consultation</Button>
           </div>
         )}

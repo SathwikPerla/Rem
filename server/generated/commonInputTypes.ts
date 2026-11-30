@@ -267,23 +267,6 @@ export type EnumMemberStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumMemberStatusFilter<$PrismaModel>
 }
 
-export type EnumAdminRoleFilter<$PrismaModel = never> = {
-  equals?: $Enums.AdminRole | Prisma.EnumAdminRoleFieldRefInput<$PrismaModel>
-  in?: $Enums.AdminRole[] | Prisma.ListEnumAdminRoleFieldRefInput<$PrismaModel>
-  notIn?: $Enums.AdminRole[] | Prisma.ListEnumAdminRoleFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumAdminRoleFilter<$PrismaModel> | $Enums.AdminRole
-}
-
-export type EnumAdminRoleWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.AdminRole | Prisma.EnumAdminRoleFieldRefInput<$PrismaModel>
-  in?: $Enums.AdminRole[] | Prisma.ListEnumAdminRoleFieldRefInput<$PrismaModel>
-  notIn?: $Enums.AdminRole[] | Prisma.ListEnumAdminRoleFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumAdminRoleWithAggregatesFilter<$PrismaModel> | $Enums.AdminRole
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumAdminRoleFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumAdminRoleFilter<$PrismaModel>
-}
-
 export type EnumSessionKindFilter<$PrismaModel = never> = {
   equals?: $Enums.SessionKind | Prisma.EnumSessionKindFieldRefInput<$PrismaModel>
   in?: $Enums.SessionKind[] | Prisma.ListEnumSessionKindFieldRefInput<$PrismaModel>
@@ -997,40 +980,6 @@ export type EnumDataRequestStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumDataRequestStatusFilter<$PrismaModel>
 }
 
-export type EnumVerificationOutcomeFilter<$PrismaModel = never> = {
-  equals?: $Enums.VerificationOutcome | Prisma.EnumVerificationOutcomeFieldRefInput<$PrismaModel>
-  in?: $Enums.VerificationOutcome[] | Prisma.ListEnumVerificationOutcomeFieldRefInput<$PrismaModel>
-  notIn?: $Enums.VerificationOutcome[] | Prisma.ListEnumVerificationOutcomeFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumVerificationOutcomeFilter<$PrismaModel> | $Enums.VerificationOutcome
-}
-
-export type EnumVerificationOutcomeWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.VerificationOutcome | Prisma.EnumVerificationOutcomeFieldRefInput<$PrismaModel>
-  in?: $Enums.VerificationOutcome[] | Prisma.ListEnumVerificationOutcomeFieldRefInput<$PrismaModel>
-  notIn?: $Enums.VerificationOutcome[] | Prisma.ListEnumVerificationOutcomeFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumVerificationOutcomeWithAggregatesFilter<$PrismaModel> | $Enums.VerificationOutcome
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumVerificationOutcomeFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumVerificationOutcomeFilter<$PrismaModel>
-}
-
-export type EnumOpsActionKindFilter<$PrismaModel = never> = {
-  equals?: $Enums.OpsActionKind | Prisma.EnumOpsActionKindFieldRefInput<$PrismaModel>
-  in?: $Enums.OpsActionKind[] | Prisma.ListEnumOpsActionKindFieldRefInput<$PrismaModel>
-  notIn?: $Enums.OpsActionKind[] | Prisma.ListEnumOpsActionKindFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumOpsActionKindFilter<$PrismaModel> | $Enums.OpsActionKind
-}
-
-export type EnumOpsActionKindWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.OpsActionKind | Prisma.EnumOpsActionKindFieldRefInput<$PrismaModel>
-  in?: $Enums.OpsActionKind[] | Prisma.ListEnumOpsActionKindFieldRefInput<$PrismaModel>
-  notIn?: $Enums.OpsActionKind[] | Prisma.ListEnumOpsActionKindFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumOpsActionKindWithAggregatesFilter<$PrismaModel> | $Enums.OpsActionKind
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumOpsActionKindFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumOpsActionKindFilter<$PrismaModel>
-}
-
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -1268,23 +1217,6 @@ export type NestedEnumMemberStatusWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumMemberStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumMemberStatusFilter<$PrismaModel>
-}
-
-export type NestedEnumAdminRoleFilter<$PrismaModel = never> = {
-  equals?: $Enums.AdminRole | Prisma.EnumAdminRoleFieldRefInput<$PrismaModel>
-  in?: $Enums.AdminRole[] | Prisma.ListEnumAdminRoleFieldRefInput<$PrismaModel>
-  notIn?: $Enums.AdminRole[] | Prisma.ListEnumAdminRoleFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumAdminRoleFilter<$PrismaModel> | $Enums.AdminRole
-}
-
-export type NestedEnumAdminRoleWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.AdminRole | Prisma.EnumAdminRoleFieldRefInput<$PrismaModel>
-  in?: $Enums.AdminRole[] | Prisma.ListEnumAdminRoleFieldRefInput<$PrismaModel>
-  notIn?: $Enums.AdminRole[] | Prisma.ListEnumAdminRoleFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumAdminRoleWithAggregatesFilter<$PrismaModel> | $Enums.AdminRole
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumAdminRoleFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumAdminRoleFilter<$PrismaModel>
 }
 
 export type NestedEnumSessionKindFilter<$PrismaModel = never> = {
@@ -1971,40 +1903,6 @@ export type NestedEnumDataRequestStatusWithAggregatesFilter<$PrismaModel = never
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumDataRequestStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumDataRequestStatusFilter<$PrismaModel>
-}
-
-export type NestedEnumVerificationOutcomeFilter<$PrismaModel = never> = {
-  equals?: $Enums.VerificationOutcome | Prisma.EnumVerificationOutcomeFieldRefInput<$PrismaModel>
-  in?: $Enums.VerificationOutcome[] | Prisma.ListEnumVerificationOutcomeFieldRefInput<$PrismaModel>
-  notIn?: $Enums.VerificationOutcome[] | Prisma.ListEnumVerificationOutcomeFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumVerificationOutcomeFilter<$PrismaModel> | $Enums.VerificationOutcome
-}
-
-export type NestedEnumVerificationOutcomeWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.VerificationOutcome | Prisma.EnumVerificationOutcomeFieldRefInput<$PrismaModel>
-  in?: $Enums.VerificationOutcome[] | Prisma.ListEnumVerificationOutcomeFieldRefInput<$PrismaModel>
-  notIn?: $Enums.VerificationOutcome[] | Prisma.ListEnumVerificationOutcomeFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumVerificationOutcomeWithAggregatesFilter<$PrismaModel> | $Enums.VerificationOutcome
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumVerificationOutcomeFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumVerificationOutcomeFilter<$PrismaModel>
-}
-
-export type NestedEnumOpsActionKindFilter<$PrismaModel = never> = {
-  equals?: $Enums.OpsActionKind | Prisma.EnumOpsActionKindFieldRefInput<$PrismaModel>
-  in?: $Enums.OpsActionKind[] | Prisma.ListEnumOpsActionKindFieldRefInput<$PrismaModel>
-  notIn?: $Enums.OpsActionKind[] | Prisma.ListEnumOpsActionKindFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumOpsActionKindFilter<$PrismaModel> | $Enums.OpsActionKind
-}
-
-export type NestedEnumOpsActionKindWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.OpsActionKind | Prisma.EnumOpsActionKindFieldRefInput<$PrismaModel>
-  in?: $Enums.OpsActionKind[] | Prisma.ListEnumOpsActionKindFieldRefInput<$PrismaModel>
-  notIn?: $Enums.OpsActionKind[] | Prisma.ListEnumOpsActionKindFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumOpsActionKindWithAggregatesFilter<$PrismaModel> | $Enums.OpsActionKind
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumOpsActionKindFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumOpsActionKindFilter<$PrismaModel>
 }
 
 

@@ -5,6 +5,7 @@ import { log } from './log';
 import { loadPatient } from './people';
 import { sendConsentRequest, sendPlan } from './plan';
 import { removeLinks } from './supersede';
+import { sendRxSms } from './rxSms';
 
 /**
  * The 10-second server-held undo (PRODUCT_PLAN decision 9). Confirming a plan creates a Visit with status `pending_send` and `undoUntil` = now + 10 s.
@@ -31,6 +32,10 @@ export async function dispatchVisit(visitId: string) {
   if (!visit || visit.status !== 'active' || visit.planSentAt) return;
   const p = await loadPatient(visit.clinicPatientId);
   if (!p) return;
+  // The prescription by SMS, once the patient agreed to messages (the doctor's tick or the QR join) and has not said no or withdrawn since.
+  // Consent and reminders stay on WhatsApp.
+  const smsOk = p.messagingConsent === 'given' || (p.messagingConsent === 'pending' && hasOptIn(p));
+  if (env.RX_CHANNEL === 'sms' && smsOk) await sendRxSms(p, visit, visit.doctor);
   if (p.messagingConsent === 'given') return void (await sendPlan(p, visit, visit.doctor));
   // No message of any kind goes to a phone before a recorded opt-in (decision 6).
   if (p.messagingConsent === 'pending' && hasOptIn(p) && !p.consentRequestedAt) await sendConsentRequest(p, visit.doctor);

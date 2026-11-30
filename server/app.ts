@@ -1,13 +1,12 @@
 import express from 'express';
 import helmet from 'helmet';
-import { createAdminApp } from './admin/app';
-import type { AdminConfig } from './admin/config';
 import { env, devRoutesEnabled } from './config';
 import { log } from './log';
 import { requestId } from './session';
 import { authRouter } from './http/auth';
 import { devRouter } from './http/dev';
 import { publicRoute } from './http/guard';
+import { rxPdfLink } from './http/rxLink';
 import { healthRouter, opsRouter } from './http/health';
 import { api } from './http/index';
 import { staticSite } from './http/static';
@@ -16,8 +15,6 @@ import { webhook } from './http/webhook';
 export interface AppOptions {
   /** Mount /api/dev/*. Defaults to ENABLE_DEV_ROUTES=true outside production; tests pass it explicitly. */
   devRoutes?: boolean;
-  /** Super admin console settings (tests pass their own); defaults to the environment. */
-  admin?: AdminConfig;
 }
 
 export function createApp(options: AppOptions = {}) {
@@ -29,7 +26,6 @@ export function createApp(options: AppOptions = {}) {
 
   app.use(healthRouter, opsRouter(env.OPS_METRICS_TOKEN)); // /healthz /readyz, and /metrics /ops/alerts behind OPS_METRICS_TOKEN
   app.use('/webhook', webhook); // raw body: mounted before the JSON parser
-  app.use('/admin-api', createAdminApp(options.admin)); // super admin console: its own login (IAP), CSRF gate and parser
 
   // One utterance of dictation audio arrives as base64 JSON (up to 60 s of 16 kHz WAV); everything else stays small.
   const smallJson = express.json({ limit: '100kb' });
@@ -59,6 +55,7 @@ export function createApp(options: AppOptions = {}) {
   });
 
   app.get('/api/health', publicRoute, (_req, res) => void res.json({ ok: true, whatsapp: !!env.WHATSAPP_TOKEN, mode: env.WHATSAPP_TOKEN ? 'live' : 'mock', reminderSpeed: env.REMINDER_SPEED }));
+  app.get('/api/p/:token', publicRoute, rxPdfLink); // the prescription PDF link in the SMS: signed and expiring, no login
   app.use('/api/auth', authRouter);
   if (options.devRoutes ?? devRoutesEnabled()) app.use('/api/dev', devRouter);
   app.use('/api', api);

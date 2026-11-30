@@ -36,7 +36,6 @@ export type DataRequestMinAggregateOutputType = {
   dueAt: Date | null
   completedAt: Date | null
   resolutionNote: string | null
-  handledByAdminId: string | null
 }
 
 export type DataRequestMaxAggregateOutputType = {
@@ -51,7 +50,6 @@ export type DataRequestMaxAggregateOutputType = {
   dueAt: Date | null
   completedAt: Date | null
   resolutionNote: string | null
-  handledByAdminId: string | null
 }
 
 export type DataRequestCountAggregateOutputType = {
@@ -66,7 +64,6 @@ export type DataRequestCountAggregateOutputType = {
   dueAt: number
   completedAt: number
   resolutionNote: number
-  handledByAdminId: number
   _all: number
 }
 
@@ -83,7 +80,6 @@ export type DataRequestMinAggregateInputType = {
   dueAt?: true
   completedAt?: true
   resolutionNote?: true
-  handledByAdminId?: true
 }
 
 export type DataRequestMaxAggregateInputType = {
@@ -98,7 +94,6 @@ export type DataRequestMaxAggregateInputType = {
   dueAt?: true
   completedAt?: true
   resolutionNote?: true
-  handledByAdminId?: true
 }
 
 export type DataRequestCountAggregateInputType = {
@@ -113,7 +108,6 @@ export type DataRequestCountAggregateInputType = {
   dueAt?: true
   completedAt?: true
   resolutionNote?: true
-  handledByAdminId?: true
   _all?: true
 }
 
@@ -201,7 +195,6 @@ export type DataRequestGroupByOutputType = {
   dueAt: Date
   completedAt: Date | null
   resolutionNote: string | null
-  handledByAdminId: string | null
   _count: DataRequestCountAggregateOutputType | null
   _min: DataRequestMinAggregateOutputType | null
   _max: DataRequestMaxAggregateOutputType | null
@@ -237,7 +230,6 @@ export type DataRequestWhereInput = {
   dueAt?: Prisma.DateTimeFilter<"DataRequest"> | Date | string
   completedAt?: Prisma.DateTimeNullableFilter<"DataRequest"> | Date | string | null
   resolutionNote?: Prisma.StringNullableFilter<"DataRequest"> | string | null
-  handledByAdminId?: Prisma.StringNullableFilter<"DataRequest"> | string | null
   contact?: Prisma.XOR<Prisma.ContactScalarRelationFilter, Prisma.ContactWhereInput>
   profile?: Prisma.XOR<Prisma.ProfileNullableScalarRelationFilter, Prisma.ProfileWhereInput> | null
   clinic?: Prisma.XOR<Prisma.ClinicNullableScalarRelationFilter, Prisma.ClinicWhereInput> | null
@@ -255,7 +247,6 @@ export type DataRequestOrderByWithRelationInput = {
   dueAt?: Prisma.SortOrder
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   resolutionNote?: Prisma.SortOrderInput | Prisma.SortOrder
-  handledByAdminId?: Prisma.SortOrderInput | Prisma.SortOrder
   contact?: Prisma.ContactOrderByWithRelationInput
   profile?: Prisma.ProfileOrderByWithRelationInput
   clinic?: Prisma.ClinicOrderByWithRelationInput
@@ -276,7 +267,6 @@ export type DataRequestWhereUniqueInput = Prisma.AtLeast<{
   dueAt?: Prisma.DateTimeFilter<"DataRequest"> | Date | string
   completedAt?: Prisma.DateTimeNullableFilter<"DataRequest"> | Date | string | null
   resolutionNote?: Prisma.StringNullableFilter<"DataRequest"> | string | null
-  handledByAdminId?: Prisma.StringNullableFilter<"DataRequest"> | string | null
   contact?: Prisma.XOR<Prisma.ContactScalarRelationFilter, Prisma.ContactWhereInput>
   profile?: Prisma.XOR<Prisma.ProfileNullableScalarRelationFilter, Prisma.ProfileWhereInput> | null
   clinic?: Prisma.XOR<Prisma.ClinicNullableScalarRelationFilter, Prisma.ClinicWhereInput> | null
@@ -294,7 +284,6 @@ export type DataRequestOrderByWithAggregationInput = {
   dueAt?: Prisma.SortOrder
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   resolutionNote?: Prisma.SortOrderInput | Prisma.SortOrder
-  handledByAdminId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.DataRequestCountOrderByAggregateInput
   _max?: Prisma.DataRequestMaxOrderByAggregateInput
   _min?: Prisma.DataRequestMinOrderByAggregateInput
@@ -315,7 +304,6 @@ export type DataRequestScalarWhereWithAggregatesInput = {
   dueAt?: Prisma.DateTimeWithAggregatesFilter<"DataRequest"> | Date | string
   completedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"DataRequest"> | Date | string | null
   resolutionNote?: Prisma.StringNullableWithAggregatesFilter<"DataRequest"> | string | null
-  handledByAdminId?: Prisma.StringNullableWithAggregatesFilter<"DataRequest"> | string | null
 }
 
 export type DataRequestCreateInput = {
@@ -327,7 +315,6 @@ export type DataRequestCreateInput = {
   dueAt: Date | string
   completedAt?: Date | string | null
   resolutionNote?: string | null
-  handledByAdminId?: string | null
   contact: Prisma.ContactCreateNestedOneWithoutDataRequestsInput
   profile?: Prisma.ProfileCreateNestedOneWithoutDataRequestsInput
   clinic?: Prisma.ClinicCreateNestedOneWithoutDataRequestsInput
@@ -345,7 +332,6 @@ export type DataRequestUncheckedCreateInput = {
   dueAt: Date | string
   completedAt?: Date | string | null
   resolutionNote?: string | null
-  handledByAdminId?: string | null
 }
 
 export type DataRequestUpdateInput = {
@@ -357,7 +343,6 @@ export type DataRequestUpdateInput = {
   dueAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolutionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  handledByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contact?: Prisma.ContactUpdateOneRequiredWithoutDataRequestsNestedInput
   profile?: Prisma.ProfileUpdateOneWithoutDataRequestsNestedInput
   clinic?: Prisma.ClinicUpdateOneWithoutDataRequestsNestedInput
@@ -375,7 +360,6 @@ export type DataRequestUncheckedUpdateInput = {
   dueAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolutionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  handledByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type DataRequestCreateManyInput = {
@@ -390,7 +374,6 @@ export type DataRequestCreateManyInput = {
   dueAt: Date | string
   completedAt?: Date | string | null
   resolutionNote?: string | null
-  handledByAdminId?: string | null
 }
 
 export type DataRequestUpdateManyMutationInput = {
@@ -402,7 +385,6 @@ export type DataRequestUpdateManyMutationInput = {
   dueAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolutionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  handledByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type DataRequestUncheckedUpdateManyInput = {
@@ -417,7 +399,6 @@ export type DataRequestUncheckedUpdateManyInput = {
   dueAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolutionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  handledByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type DataRequestListRelationFilter = {
@@ -442,7 +423,6 @@ export type DataRequestCountOrderByAggregateInput = {
   dueAt?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
   resolutionNote?: Prisma.SortOrder
-  handledByAdminId?: Prisma.SortOrder
 }
 
 export type DataRequestMaxOrderByAggregateInput = {
@@ -457,7 +437,6 @@ export type DataRequestMaxOrderByAggregateInput = {
   dueAt?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
   resolutionNote?: Prisma.SortOrder
-  handledByAdminId?: Prisma.SortOrder
 }
 
 export type DataRequestMinOrderByAggregateInput = {
@@ -472,7 +451,6 @@ export type DataRequestMinOrderByAggregateInput = {
   dueAt?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
   resolutionNote?: Prisma.SortOrder
-  handledByAdminId?: Prisma.SortOrder
 }
 
 export type DataRequestCreateNestedManyWithoutClinicInput = {
@@ -618,7 +596,6 @@ export type DataRequestCreateWithoutClinicInput = {
   dueAt: Date | string
   completedAt?: Date | string | null
   resolutionNote?: string | null
-  handledByAdminId?: string | null
   contact: Prisma.ContactCreateNestedOneWithoutDataRequestsInput
   profile?: Prisma.ProfileCreateNestedOneWithoutDataRequestsInput
 }
@@ -634,7 +611,6 @@ export type DataRequestUncheckedCreateWithoutClinicInput = {
   dueAt: Date | string
   completedAt?: Date | string | null
   resolutionNote?: string | null
-  handledByAdminId?: string | null
 }
 
 export type DataRequestCreateOrConnectWithoutClinicInput = {
@@ -678,7 +654,6 @@ export type DataRequestScalarWhereInput = {
   dueAt?: Prisma.DateTimeFilter<"DataRequest"> | Date | string
   completedAt?: Prisma.DateTimeNullableFilter<"DataRequest"> | Date | string | null
   resolutionNote?: Prisma.StringNullableFilter<"DataRequest"> | string | null
-  handledByAdminId?: Prisma.StringNullableFilter<"DataRequest"> | string | null
 }
 
 export type DataRequestCreateWithoutContactInput = {
@@ -690,7 +665,6 @@ export type DataRequestCreateWithoutContactInput = {
   dueAt: Date | string
   completedAt?: Date | string | null
   resolutionNote?: string | null
-  handledByAdminId?: string | null
   profile?: Prisma.ProfileCreateNestedOneWithoutDataRequestsInput
   clinic?: Prisma.ClinicCreateNestedOneWithoutDataRequestsInput
 }
@@ -706,7 +680,6 @@ export type DataRequestUncheckedCreateWithoutContactInput = {
   dueAt: Date | string
   completedAt?: Date | string | null
   resolutionNote?: string | null
-  handledByAdminId?: string | null
 }
 
 export type DataRequestCreateOrConnectWithoutContactInput = {
@@ -744,7 +717,6 @@ export type DataRequestCreateWithoutProfileInput = {
   dueAt: Date | string
   completedAt?: Date | string | null
   resolutionNote?: string | null
-  handledByAdminId?: string | null
   contact: Prisma.ContactCreateNestedOneWithoutDataRequestsInput
   clinic?: Prisma.ClinicCreateNestedOneWithoutDataRequestsInput
 }
@@ -760,7 +732,6 @@ export type DataRequestUncheckedCreateWithoutProfileInput = {
   dueAt: Date | string
   completedAt?: Date | string | null
   resolutionNote?: string | null
-  handledByAdminId?: string | null
 }
 
 export type DataRequestCreateOrConnectWithoutProfileInput = {
@@ -800,7 +771,6 @@ export type DataRequestCreateManyClinicInput = {
   dueAt: Date | string
   completedAt?: Date | string | null
   resolutionNote?: string | null
-  handledByAdminId?: string | null
 }
 
 export type DataRequestUpdateWithoutClinicInput = {
@@ -812,7 +782,6 @@ export type DataRequestUpdateWithoutClinicInput = {
   dueAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolutionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  handledByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contact?: Prisma.ContactUpdateOneRequiredWithoutDataRequestsNestedInput
   profile?: Prisma.ProfileUpdateOneWithoutDataRequestsNestedInput
 }
@@ -828,7 +797,6 @@ export type DataRequestUncheckedUpdateWithoutClinicInput = {
   dueAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolutionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  handledByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type DataRequestUncheckedUpdateManyWithoutClinicInput = {
@@ -842,7 +810,6 @@ export type DataRequestUncheckedUpdateManyWithoutClinicInput = {
   dueAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolutionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  handledByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type DataRequestCreateManyContactInput = {
@@ -856,7 +823,6 @@ export type DataRequestCreateManyContactInput = {
   dueAt: Date | string
   completedAt?: Date | string | null
   resolutionNote?: string | null
-  handledByAdminId?: string | null
 }
 
 export type DataRequestUpdateWithoutContactInput = {
@@ -868,7 +834,6 @@ export type DataRequestUpdateWithoutContactInput = {
   dueAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolutionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  handledByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   profile?: Prisma.ProfileUpdateOneWithoutDataRequestsNestedInput
   clinic?: Prisma.ClinicUpdateOneWithoutDataRequestsNestedInput
 }
@@ -884,7 +849,6 @@ export type DataRequestUncheckedUpdateWithoutContactInput = {
   dueAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolutionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  handledByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type DataRequestUncheckedUpdateManyWithoutContactInput = {
@@ -898,7 +862,6 @@ export type DataRequestUncheckedUpdateManyWithoutContactInput = {
   dueAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolutionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  handledByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type DataRequestCreateManyProfileInput = {
@@ -912,7 +875,6 @@ export type DataRequestCreateManyProfileInput = {
   dueAt: Date | string
   completedAt?: Date | string | null
   resolutionNote?: string | null
-  handledByAdminId?: string | null
 }
 
 export type DataRequestUpdateWithoutProfileInput = {
@@ -924,7 +886,6 @@ export type DataRequestUpdateWithoutProfileInput = {
   dueAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolutionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  handledByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contact?: Prisma.ContactUpdateOneRequiredWithoutDataRequestsNestedInput
   clinic?: Prisma.ClinicUpdateOneWithoutDataRequestsNestedInput
 }
@@ -940,7 +901,6 @@ export type DataRequestUncheckedUpdateWithoutProfileInput = {
   dueAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolutionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  handledByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type DataRequestUncheckedUpdateManyWithoutProfileInput = {
@@ -954,7 +914,6 @@ export type DataRequestUncheckedUpdateManyWithoutProfileInput = {
   dueAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolutionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  handledByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -971,7 +930,6 @@ export type DataRequestSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   dueAt?: boolean
   completedAt?: boolean
   resolutionNote?: boolean
-  handledByAdminId?: boolean
   contact?: boolean | Prisma.ContactDefaultArgs<ExtArgs>
   profile?: boolean | Prisma.DataRequest$profileArgs<ExtArgs>
   clinic?: boolean | Prisma.DataRequest$clinicArgs<ExtArgs>
@@ -989,7 +947,6 @@ export type DataRequestSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   dueAt?: boolean
   completedAt?: boolean
   resolutionNote?: boolean
-  handledByAdminId?: boolean
   contact?: boolean | Prisma.ContactDefaultArgs<ExtArgs>
   profile?: boolean | Prisma.DataRequest$profileArgs<ExtArgs>
   clinic?: boolean | Prisma.DataRequest$clinicArgs<ExtArgs>
@@ -1007,7 +964,6 @@ export type DataRequestSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   dueAt?: boolean
   completedAt?: boolean
   resolutionNote?: boolean
-  handledByAdminId?: boolean
   contact?: boolean | Prisma.ContactDefaultArgs<ExtArgs>
   profile?: boolean | Prisma.DataRequest$profileArgs<ExtArgs>
   clinic?: boolean | Prisma.DataRequest$clinicArgs<ExtArgs>
@@ -1025,10 +981,9 @@ export type DataRequestSelectScalar = {
   dueAt?: boolean
   completedAt?: boolean
   resolutionNote?: boolean
-  handledByAdminId?: boolean
 }
 
-export type DataRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "contactId" | "profileId" | "clinicId" | "kind" | "channel" | "status" | "receivedAt" | "dueAt" | "completedAt" | "resolutionNote" | "handledByAdminId", ExtArgs["result"]["dataRequest"]>
+export type DataRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "contactId" | "profileId" | "clinicId" | "kind" | "channel" | "status" | "receivedAt" | "dueAt" | "completedAt" | "resolutionNote", ExtArgs["result"]["dataRequest"]>
 export type DataRequestInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   contact?: boolean | Prisma.ContactDefaultArgs<ExtArgs>
   profile?: boolean | Prisma.DataRequest$profileArgs<ExtArgs>
@@ -1067,7 +1022,6 @@ export type $DataRequestPayload<ExtArgs extends runtime.Types.Extensions.Interna
      * Never contains patient data.
      */
     resolutionNote: string | null
-    handledByAdminId: string | null
   }, ExtArgs["result"]["dataRequest"]>
   composites: {}
 }
@@ -1505,7 +1459,6 @@ export interface DataRequestFieldRefs {
   readonly dueAt: Prisma.FieldRef<"DataRequest", 'DateTime'>
   readonly completedAt: Prisma.FieldRef<"DataRequest", 'DateTime'>
   readonly resolutionNote: Prisma.FieldRef<"DataRequest", 'String'>
-  readonly handledByAdminId: Prisma.FieldRef<"DataRequest", 'String'>
 }
     
 

@@ -13,7 +13,7 @@ export function staticSite(dist = DIST): Router {
   r.use(express.static(dist, { index: false, maxAge: '10m' }));
   // Any other page address is a client-side route. API and webhook paths never get HTML.
   r.use(function spaFallback(req, res, next) {
-    if (req.method !== 'GET' || /^\/(api|admin-api|webhook)(\/|$)/.test(req.path)) return next();
+    if (req.method !== 'GET' || /^\/(api|webhook)(\/|$)/.test(req.path)) return next();
     res.setHeader('Cache-Control', 'no-cache');
     res.sendFile(join(dist, 'index.html'));
   });

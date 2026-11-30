@@ -205,7 +205,7 @@ function Interstitial() {
 const fromRow = (r: FlagRow): FlagDetail => ({ ...r, patient: r.patient ? { ...r.patient, phone: '', language: null, partner: null } : null, windowClosesAt: null, quickReplies: [], note: null });
 
 function Banners() {
-  const { clinic, me } = useSession();
+  const { clinic } = useSession();
   const online = useOnline();
   const away = clinic?.away.state === 'active';
   return (
@@ -214,9 +214,6 @@ function Banners() {
         <div role="status" className="flex items-center gap-2 rounded-lg bg-offline px-4 py-3 text-base text-white">
           <Icon name="wifiOff" /> Offline. You can read what is on screen. Nothing can be sent or changed until you are back online.
         </div>
-      )}
-      {me?.role === 'OWNER' && clinic?.status === 'PENDING' && (
-        <Banner tone="warn" icon="shield" role="status">Sandbox: Rem has not verified this clinic yet.</Banner>
       )}
       {away && (
         <Banner tone="info" icon="calendar" role="status" action={<Link to={paths.settings()} className="inline-flex min-h-11 items-center rounded-lg px-3 font-medium underline">Change</Link>}>

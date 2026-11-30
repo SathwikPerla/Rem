@@ -20,7 +20,7 @@ export interface AppOptions {
 export function createApp(options: AppOptions = {}) {
   const app = express();
   app.disable('x-powered-by');
-  app.set('trust proxy', 1);
+  app.set('trust proxy', env.TRUST_PROXY_HOPS);
   // "Use https" headers (HSTS, upgrade-insecure-requests) only when the app is served over https. On http://localhost (Docker, dev) Safari
   // obeys them, asks for the app's scripts over https and shows a blank page; Chrome happens to exempt localhost.
   const https = env.APP_ORIGIN.startsWith('https://');

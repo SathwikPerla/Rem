@@ -39,12 +39,13 @@ function ensure(): Listener {
   return doctorMic;
 }
 
-export const WISPR_DOWN_BANNER = 'Wispr Flow could not be reached. Using browser speech: please say that again.';
-export const NO_SPEECH_BANNER = 'Wispr Flow could not be reached and this browser has no speech input. Type below.';
+/** The banners name the server's speech service (Sarvam AI or Wispr Flow), so the doctor knows what stopped being used. */
+export const speechDownBanner = () => `${speechCfg.label} could not be reached. Using browser speech: please say that again.`;
+export const noSpeechBanner = () => `${speechCfg.label} could not be reached and this browser has no speech input. Type below.`;
 
 let wisprMic: WisprListener | null = null;
 
-/** Wispr Flow dictation: each utterance is sent to the server and its text enters the same pipeline as browser speech. */
+/** Server dictation (Sarvam AI or Wispr Flow): each utterance is sent to the server and its text enters the same pipeline as browser speech. */
 function ensureWispr(): WisprListener {
   wisprMic ??= new WisprListener({
     onInterim: (t) => setUi({ interim: t }),
@@ -57,11 +58,11 @@ function ensureWispr(): WisprListener {
     onSilence: silence,
     onBlocked: () => setUi({ micBlocked: true, listening: false }),
     onFailure: () => {
-      // Wispr is out for this session: Chrome speech if there is any, else typing.
+      // The server speech service is out for this session: Chrome speech if there is any, else typing.
       speechCfg.wisprFailed = true;
       setUi({ transcribing: false, interim: '' });
-      if (!recognitionSupported()) return void setUi({ banner: NO_SPEECH_BANNER, speechSupported: false, listening: false });
-      setUi({ banner: WISPR_DOWN_BANNER });
+      if (!recognitionSupported()) return void setUi({ banner: noSpeechBanner(), speechSupported: false, listening: false });
+      setUi({ banner: speechDownBanner() });
       ensure().start();
     },
   });

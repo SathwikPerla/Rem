@@ -13,7 +13,7 @@ vi.mock('./lib/wispr', async (orig) => ({
 }));
 vi.mock('./engine', () => ({ handleDoctorText: vi.fn(async (t: string, c: number) => void h.said.push([t, c])) }));
 
-import { NO_SPEECH_BANNER, WISPR_DOWN_BANNER, toggleDoctorMic } from './mic';
+import { noSpeechBanner, speechDownBanner, toggleDoctorMic } from './mic';
 import { setSpeechProvider, speechCfg } from './lib/wispr';
 import { initialState, store } from './state';
 
@@ -67,16 +67,23 @@ describe('the doctor mic with Wispr Flow on', () => {
     toggleDoctorMic();
     h.opts!.onFailure('failed');
     expect(speechCfg.wisprFailed).toBe(true);
-    expect(store.get().ui.banner).toBe(WISPR_DOWN_BANNER);
+    expect(store.get().ui.banner).toBe(speechDownBanner());
     expect(chrome.started).toBe(1);
   });
 
   it('with no Chrome speech either it falls back to typing', () => {
     toggleDoctorMic();
     h.opts!.onFailure('not_configured');
-    expect(store.get().ui.banner).toBe(NO_SPEECH_BANNER);
+    expect(store.get().ui.banner).toBe(noSpeechBanner());
     expect(store.get().ui.speechSupported).toBe(false);
     expect(store.get().ui.listening).toBe(false);
   });
 
+  it('with Sarvam on, the warning names Sarvam, not Wispr Flow', () => {
+    setSpeechProvider('sarvam');
+    vi.stubGlobal('webkitSpeechRecognition', FakeRecognition);
+    toggleDoctorMic();
+    h.opts!.onFailure('failed');
+    expect(store.get().ui.banner).toBe('Sarvam AI could not be reached. Using browser speech: please say that again.');
+  });
 });

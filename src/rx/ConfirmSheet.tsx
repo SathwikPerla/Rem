@@ -5,6 +5,7 @@ import { riskyPartner } from '../data/medicines';
 import { io } from '../core';
 import { confirmBlockers, confirmButton } from '../engine';
 import { speak } from '../lib/speech';
+import { handSend } from '../lib/handSend';
 import { fill, LANG_NAME, planLine, T } from '../lib/i18n';
 import { adviceLines, PATIENT_GROUPS } from '../lib/consult';
 import { itemSentence } from '../lib/item';
@@ -86,8 +87,8 @@ export default function ConfirmSheet({ items, recipient, doctorName, optedIn, co
       footer={(
         <div className="flex w-full flex-col gap-2">
           {why && <p role="status" className="text-sm text-muted">{why}</p>}
-          <Button variant="primary" className="w-full" disabled={!ready} icon="check" onClick={() => { setBusy(true); void confirmButton().finally(() => setBusy(false)); }}>
-            {busy ? 'Sending…' : 'Confirm & send'}
+          <Button variant="primary" className="w-full" disabled={!ready} icon="check" onClick={() => { setBusy(true); handSend.request(); void confirmButton().finally(() => setBusy(false)); }}>
+            {busy ? 'Opening WhatsApp…' : 'Confirm & send on WhatsApp'}
           </Button>
         </div>
       )}

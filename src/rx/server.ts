@@ -57,6 +57,14 @@ export async function patientConsent(patientId: string): Promise<string | null> 
   return r.ok ? r.data.patient.consent : null;
 }
 
+export type Share = { ok: true; phone: string; text: string } | { ok: false; error: string };
+
+/** The confirmed plan text and number for "Send on WhatsApp". */
+export async function shareVisit(visitId: string): Promise<Share> {
+  const r = await api<{ phone?: string; text?: string; error?: string }>('GET', `/api/visits/${visitId}/share`);
+  return r.ok && r.data.phone && r.data.text ? { ok: true, phone: r.data.phone, text: r.data.text } : { ok: false, error: r.data.error ?? 'failed' };
+}
+
 export const loadDictionary = async () => {
   const r = await api<{ entries: DictEntry[]; share: boolean }>('GET', '/api/dictionary');
   return r.ok ? r.data : null;

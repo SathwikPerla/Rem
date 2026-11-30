@@ -19,6 +19,7 @@ import NotesPanel from './NotesPanel';
 import RxCard from './RxCard';
 import ShowToPatient from './ShowToPatient';
 import TypedComposer from './TypedComposer';
+import SendOnWhatsApp from './SendOnWhatsApp';
 import UndoBar from './UndoBar';
 import { attachEngine, createPatient, ensurePatient, loadDictionary, openPatient, rxContext, saveDictionary } from './server';
 import { io } from '../core';
@@ -167,7 +168,7 @@ export function LiveRx({ patientId, doctorName = 'your doctor', onDone }: { pati
       // The read-back only opens when every card is complete: say which card stops it and go there.
       const open = store.get().session.items.filter((i) => itemStatus(i) !== 'green');
       if (open.length) {
-        setEndNote(`${open.length === 1 ? `${open[0].name} needs` : `${open.length} cards need`} you before the prescription can be sent. Fix the highlighted card${open.length === 1 ? '' : 's'}, then tap End consultation again.`);
+        setEndNote(`${open.length === 1 ? `${open[0].name} needs` : `${open.length} cards need`} you before the prescription can be sent. Fix the highlighted card${open.length === 1 ? '' : 's'}, then tap Send to patient again.`);
         document.getElementById(`card-${open[0].id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
     } finally {
@@ -196,7 +197,8 @@ export function LiveRx({ patientId, doctorName = 'your doctor', onDone }: { pati
       {session.phase === 'sent' ? (
         <div className="space-y-3">
           <UndoBar name={patient?.name ?? 'the patient'} phone={patient?.phone} hold={session.hold} consent={consent} patientId={serverId} />
-          {!session.hold && <Button variant="primary" onClick={() => { store.set({ session: emptySession() }); setServerId(null); setPatientNote(null); onDone?.(); }}>Next patient</Button>}
+          {session.sentVisitId && <SendOnWhatsApp visitId={session.sentVisitId} name={patient?.name ?? 'the patient'} />}
+          {!session.hold && <Button onClick={() => { store.set({ session: emptySession() }); setServerId(null); setPatientNote(null); onDone?.(); }}>Next patient</Button>}
           <div className="space-y-3">{items.map((it) => <RxCard key={it.id} item={it} readOnly onSay={sayAgain} />)}</div>
         </div>
       ) : (

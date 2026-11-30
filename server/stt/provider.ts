@@ -1,7 +1,8 @@
 /** A speech-to-text provider turns one utterance (16 kHz mono 16-bit WAV) into text. Add another provider by implementing this. */
 export interface SttProvider {
   readonly name: string;
-  transcribe(input: { wav: Buffer; languages: string[]; dictionary?: string[] }): Promise<string>;
+  /** `languages` left out = the provider detects the language itself (Rem never asks the doctor to choose one). */
+  transcribe(input: { wav: Buffer; languages?: string[]; dictionary?: string[] }): Promise<string>;
 }
 
 export type SttErrorCode = 'unauthorized' | 'timeout' | 'too_large' | 'bad_audio' | 'unavailable';

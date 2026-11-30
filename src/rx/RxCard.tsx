@@ -1,3 +1,4 @@
+import { fillMissing } from '../engine';
 import { useState, type ReactNode } from 'react';
 import { Icon } from '../app/ui/Icon';
 import { acceptField, askField, chooseOption, handleDoctorText, markUnknown, removeItem, setTypedName, typeDose } from '../engine';
@@ -30,11 +31,21 @@ function Row({ label, unclear, children }: { label: string; unclear?: boolean; c
 }
 
 /** A value to be typed on the card: numeric keypad for a dose, plain text for the rest. */
-function TypeField({ label, numeric, onSubmit, onCancel }: { label: string; numeric?: boolean; onSubmit: (v: string) => void; onCancel: () => void }) {
+/** An example in the box for what this card is missing. */
+const missingHint = (item: Item) => {
+  const miss = item.flags.filter((f) => f.startsWith('missing:')).map((f) => f.slice(8));
+  if (miss.includes('times') && miss.includes('duration')) return 'e.g. 1-0-1 after food for 5 days';
+  if (miss.includes('times')) return 'e.g. morning and night, or 1-0-1 after food';
+  if (miss.includes('duration')) return 'e.g. for 5 days';
+  if (miss.includes('dose')) return 'e.g. 650 mg';
+  return 'e.g. every morning';
+};
+
+function TypeField({ label, numeric, placeholder, onSubmit, onCancel }: { label: string; numeric?: boolean; placeholder?: string; onSubmit: (v: string) => void; onCancel: () => void }) {
   const [v, setV] = useState('');
   return (
     <form className="mt-2 flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); if (v.trim()) onSubmit(v.trim()); }}>
-      <input aria-label={label} autoFocus inputMode={numeric ? 'decimal' : 'text'} className="min-h-12 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 text-base" value={v} onChange={(e) => setV(e.target.value)} placeholder={numeric ? 'e.g. 5' : ''} />
+      <input aria-label={label} autoFocus inputMode={numeric ? 'decimal' : 'text'} className="min-h-12 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 text-base" value={v} onChange={(e) => setV(e.target.value)} placeholder={placeholder ?? (numeric ? 'e.g. 5' : '')} />
       <button type="submit" className={`${btn} border-primary bg-primary text-white`}>Save</button>
       <button type="button" className={`${btn} border-slate-300 bg-white`} onClick={onCancel}>Cancel</button>
     </form>
@@ -150,7 +161,12 @@ export default function RxCard({ item, readOnly, flashN, onSay }: { item: Item; 
                 <button type="button" className={`${btn} border-rose-300 bg-white text-rose-800`} onClick={() => setOther(!other)}>
                   Type the missing value
                 </button>
-                {other && <TypeField label="Missing value" onSubmit={(v) => { setOther(false); const f = item.flags.find((x) => x.startsWith('missing:'))?.slice(8) ?? 'times'; void (f === 'dose' ? typeDose(item.id, v) : askField(item.id, f as 'times' | 'duration').then(() => handleDoctorText(v))); }} onCancel={() => setOther(false)} />}
+                {other && <TypeField label="Missing value" placeholder={missingHint(item)} onSubmit={(v) => {
+                  setOther(false);
+                  // A bare dose ("650", "5 mg") for a card missing its dose; anything else (times, days, "twice a day") fills all it gives.
+                  const onlyDose = /^\d+(?:[.,]\d+)?\s*(?:mg|mcg|g|iu|units?|ml)?$/i.test(v.trim());
+                  void (onlyDose && item.flags.includes('missing:dose') ? typeDose(item.id, v) : fillMissing(item.id, v));
+                }} onCancel={() => setOther(false)} />}
               </div>
             )}
             {item.unsupported && <p className="text-base text-rose-800">“{item.unsupported}” cannot be reminded yet. Tell the patient directly and remove it, or give a daily time.</p>}

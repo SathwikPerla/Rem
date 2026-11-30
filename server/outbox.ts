@@ -18,7 +18,7 @@ import * as wa from './whatsapp';
 
 export type Recipient = { contactId: string } | { userId: string } | { phone: string };
 export interface Button { id: string; title: string }
-export type Attachment = 'voice' | 'records_pdf' | 'list';
+export type Attachment = 'voice' | 'records_pdf' | 'rx_pdf' | 'list';
 
 export interface OutMessage {
   to: Recipient;
@@ -46,7 +46,7 @@ const isUnique = (e: unknown) => e instanceof Error && 'code' in e && e.code ===
 export async function enqueue(m: OutMessage): Promise<Message | null> {
   const data: Prisma.MessageUncheckedCreateInput = {
     clinicId: m.clinicId ?? null, clinicPatientId: m.clinicPatientId ?? null, direction: 'out', side: m.side ?? 'patient', language: m.language,
-    kind: m.attachment === 'voice' ? 'audio' : m.attachment === 'records_pdf' ? 'document' : m.template ? 'template' : m.buttons?.length || m.attachment === 'list' ? 'interactive' : 'text',
+    kind: m.attachment === 'voice' ? 'audio' : m.attachment === 'records_pdf' || m.attachment === 'rx_pdf' ? 'document' : m.template ? 'template' : m.buttons?.length || m.attachment === 'list' ? 'interactive' : 'text',
     class: m.class, status: 'queued', bodyEnc: encrypt(m.text), templateName: m.template?.name, paramsEnc: m.template ? encrypt(JSON.stringify(m.template.params)) : undefined,
     buttons: m.buttons?.map((b) => b.title), buttonActions: m.buttons?.map((b) => b.id), attachment: m.attachment, doseEventId: m.doseEventId, reminderGroupId: m.reminderGroupId,
     idempotencyKey: m.idempotencyKey, notBefore: m.notBefore, expiresAt: m.expiresAt,
@@ -211,6 +211,13 @@ async function transmit(m: Loaded, to: string, pilot: readonly Lang[]): Promise<
     const { buildRecordsPdf, recordsFile } = await import('./records');
     const pdf = await buildRecordsPdf(m.clinicPatientId);
     return pdf ? { result: await wa.sendDocument(to, pdf, recordsFile(lang), text), kind: 'document' } : { result: await wa.sendText(to, text), kind: 'text' };
+  }
+  if (m.attachment === 'rx_pdf') {
+    // A document can only go inside the 24-hour window; the plan it follows opened it (or the patient just tapped "View plan").
+    if (!open || !m.clinicPatientId) return { skip: 'window_closed' };
+    const { buildPrescriptionPdf, prescriptionFile } = await import('./prescriptionPdf');
+    const pdf = await buildPrescriptionPdf(m.clinicPatientId);
+    return pdf ? { result: await wa.sendDocument(to, pdf, prescriptionFile(lang), text), kind: 'document' } : { skip: 'no_visit' };
   }
   if (open) {
     if (m.attachment === 'list') {

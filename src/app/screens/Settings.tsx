@@ -3,6 +3,7 @@ import { Link, paths } from '../router';
 import { useSession } from '../session';
 import { Icon } from '../ui/Icon';
 import { Button, Card, PageTitle } from '../ui/kit';
+import { ThemePicker } from '../ui/ThemeToggle';
 import AwayCard from './AwayCard';
 import NotificationsCard from './NotificationsCard';
 
@@ -28,6 +29,11 @@ export default function Settings() {
           <Card>
             <h2 className="mb-2 text-lg font-semibold">My dictionary</h2>
             <DictionarySettings />
+          </Card>
+          <Card>
+            <h2 className="text-lg font-semibold">Appearance</h2>
+            <p className="mt-1 text-sm text-muted">Dark is easier on the eyes in a dim room. Saved on this device only.</p>
+            <ThemePicker />
           </Card>
           <Card>
             <h2 className="text-lg font-semibold">Account</h2>

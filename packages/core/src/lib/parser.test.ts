@@ -77,3 +77,16 @@ describe('simulate: Hinglish script', () => {
     expect(items[1]).toMatchObject({ dose: 5, durationValue: 30, durationUnit: 'day' });
   });
 });
+
+describe('Sarvam translit output (romanized Indian speech, as returned 2026-11-29)', () => {
+  const card = (t: string) => parseDictation(normalize(t)).items[0];
+  it('Telugu in Latin letters', () => {
+    expect(card('Paracetamol 650 rojuku moodu saarlu bhojanam tharvatha aidu rojulu')).toMatchObject({ name: 'Paracetamol', dose: 650, freq: 3, durationDays: 5 });
+    expect(card('Metformin 500 rojuku rendu saarlu bhojanam mundu')).toMatchObject({ name: 'Metformin', freq: 2 });
+  });
+  it('Hinglish; a dose said in Hindi words is left for the doctor, never guessed (rule 3)', () => {
+    const c = card('Metformin paanch sau din mein do baar khane ke baad tees din');
+    expect(c).toMatchObject({ name: 'Metformin', freq: 2, durationDays: 30 });
+    expect(c.dose).toBeUndefined();
+  });
+});

@@ -169,7 +169,7 @@ export default function MicTest({ onFinish }: { onFinish?: (choice: 'voice' | 't
       {phase === 'intro' && (
         <Card className="space-y-3">
           <p className="text-base text-ink">Rem needs the microphone to hear prescriptions. It listens only after you tap the mic, and nothing is recorded.</p>
-          {speechPath() === 'wispr' && <p className="text-sm text-muted">Speech by Wispr Flow: each sentence you say is sent to Wispr Flow to be turned into text, and is not kept by Rem.</p>}
+          {speechPath() === 'wispr' && <p className="text-sm text-muted">Speech by {speechCfg.label}: each sentence you say is sent to {speechCfg.label} to be turned into text, and is not kept by Rem.</p>}
           <p className="text-base text-muted">First, stay quiet for 3 seconds so Rem can measure the room. Then read one sentence aloud.</p>
           {error && <Banner tone="bad" icon="alert" role="alert">{error}</Banner>}
           <div className="flex flex-wrap gap-2">

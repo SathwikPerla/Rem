@@ -59,8 +59,11 @@ const Env = z.object({
   /** Bearer token for /metrics and /ops/alerts (ops only). Without it both answer 404. */
   OPS_METRICS_TOKEN: z.string().min(24).optional(),
 
-  /** Doctor dictation: `browser` = Chrome's built-in speech (default), `wispr` = Wispr Flow through POST /api/transcribe. The key never reaches the browser. */
-  STT_PROVIDER: z.enum(['browser', 'wispr']).default('browser'),
+  /** Doctor dictation: `browser` = Chrome's built-in speech (default), `wispr` = Wispr Flow, `sarvam` = Sarvam AI (Saaras v4), both through POST /api/transcribe. Keys never reach the browser. */
+  STT_PROVIDER: z.enum(['browser', 'wispr', 'sarvam']).default('browser'),
+  SARVAM_API_KEY: z.string().optional(),
+  /** Sarvam output: `translit` (default, Latin letters, what the parser reads), or transcribe | codemix | verbatim | translate. */
+  SARVAM_STT_MODE: z.enum(['transcribe', 'translate', 'verbatim', 'translit', 'codemix']).default('translit'),
   WISPR_API_KEY: z.string().optional(),
   /** Wispr Flow API base URL (the official one by default). */
   WISPR_API_URL: z.string().default('https://platform-api.wisprflow.ai/api/v1/dash'),

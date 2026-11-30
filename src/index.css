@@ -1,7 +1,8 @@
 @import "tailwindcss";
+@import "./dark.css";
 
 /*
- * Design tokens (PRODUCT_PLAN 10, 02-design 8). Light only in the MVP. Names are roles, so a dark theme later is a token swap.
+ * Design tokens (PRODUCT_PLAN 10, 02-design 8). Names are roles; the dark theme swaps them in dark.css.
  * Contrast (WCAG 2.2 AA): ink on bg 16:1, muted 7.6:1, subtle 4.8:1 (never slate-400 for text), primary on white 5.5:1.
  */
 @theme {

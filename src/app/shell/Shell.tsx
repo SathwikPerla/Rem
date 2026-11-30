@@ -7,6 +7,7 @@ import UrgentInterstitial from '../screens/UrgentInterstitial';
 import { useSession } from '../session';
 import { Icon, type IconName } from '../ui/Icon';
 import { Banner } from '../ui/kit';
+import { ThemeSwitch, ThemeToggle } from '../ui/ThemeToggle';
 import { UrgentProvider, useUrgent } from './urgentContext';
 
 /**
@@ -64,6 +65,7 @@ function Sidebar({ items, name }: { items: NavItem[]; name: string }) {
           );
         })}
       </nav>
+      <div className="px-3 pb-1"><ThemeSwitch /></div>
       <p className="px-5 py-4 text-sm text-subtle">{name}</p>
     </aside>
   );
@@ -145,6 +147,7 @@ function TopBar({ clinicName, owner }: { clinicName: string; owner: boolean }) {
             <input id="top-search" ref={search} defaultValue="" key={route.name} className="min-h-11 w-full rounded-lg border border-slate-300 bg-surface-muted pl-10 pr-3 text-base placeholder:text-subtle" placeholder="Find patient: name or last 4 digits   ( / )" />
           </div>
         </form>
+        <ThemeToggle className="ml-auto lg:hidden" />
         {owner && (
           <Link to={paths.inbox()} aria-label={urgent ? `Inbox, ${urgent} urgent` : 'Inbox'} className="relative hidden h-12 w-12 items-center justify-center rounded-lg text-muted hover:bg-slate-100 lg:flex">
             <Icon name="bell" className="h-6 w-6" />

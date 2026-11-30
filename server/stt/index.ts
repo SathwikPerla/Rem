@@ -1,6 +1,7 @@
 import { env } from '../config';
 import { MAX_UTTERANCE_SECONDS, WAV_RATE, type SttProvider } from './provider';
 import { wisprProvider } from './wispr';
+import { sarvamProvider } from './sarvam';
 
 export { SttError } from './provider';
 export type { SttProvider } from './provider';
@@ -8,17 +9,22 @@ export type { SttProvider } from './provider';
 /** Test hook: `undefined` = use the environment, `null` = not configured, or a fake provider. */
 export const sttHook: { provider?: SttProvider | null } = {};
 
-/** The provider the environment asks for, or null when it is `browser` (the default) or its key is missing. */
+/** The provider the environment asks for, or null when it is `browser` (the default) or its key is missing. Wispr and Sarvam sit side by side. */
 export function activeProvider(): SttProvider | null {
   if (sttHook.provider !== undefined) return sttHook.provider;
   if (env.STT_PROVIDER === 'wispr' && env.WISPR_API_KEY) return wisprProvider({ apiKey: env.WISPR_API_KEY, baseUrl: env.WISPR_API_URL });
+  if (env.STT_PROVIDER === 'sarvam' && env.SARVAM_API_KEY) return sarvamProvider({ apiKey: env.SARVAM_API_KEY, mode: env.SARVAM_STT_MODE });
   return null;
 }
 
 /** What /api/me tells the app. Never the key. */
-export const sttName = (): 'browser' | 'wispr' => (activeProvider()?.name === 'wispr' ? 'wispr' : 'browser');
+export const sttName = (): 'browser' | 'wispr' | 'sarvam' => {
+  const n = activeProvider()?.name;
+  return n === 'wispr' || n === 'sarvam' ? n : 'browser';
+};
 
-/** The language codes to expect, from the doctor's speech profile ("hi-IN" -> hi). English alone is forced; other languages also allow English drug names. */
+
+/** Patient voice notes only: the patient's reminder language ("hi-IN" -> hi, English drug names allowed). The doctor's speech sends none. */
 export const languageHint = (profile: string | null | undefined): string[] => {
   const code = (profile ?? 'en-IN').split('-')[0].toLowerCase();
   return code === 'en' || !/^[a-z]{2}$/.test(code) ? ['en'] : [code, 'en'];

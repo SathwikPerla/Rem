@@ -8,6 +8,8 @@ export interface ServerStrings {
   recordsCaption: string;
   recordsNone: string;
   pdf: { title: string; patient: string; visit: string; doctor: string; adherence: string; taken: string; missed: string; generated: string };
+  /** The prescription PDF sent on WhatsApp when the doctor ends the consultation. */
+  rx: { title: string; date: string; issue: string; medicines: string; followUp: string; caption: string; footer: string };
 }
 
 export const S: Record<Lang, ServerStrings> = {
@@ -18,6 +20,7 @@ export const S: Record<Lang, ServerStrings> = {
     recordsCaption: 'Your medicine records from Rem.',
     recordsNone: 'No records found yet.',
     pdf: { title: 'Medicine record', patient: 'Patient', visit: 'Visit', doctor: 'Doctor', adherence: 'Doses taken', taken: 'taken', missed: 'missed', generated: 'Generated' },
+    rx: { title: 'Prescription', date: 'Date', issue: 'Issue', medicines: 'Medicines', followUp: 'Follow-up', caption: 'Your prescription from {doctor}', footer: 'Sent by {doctor} through Rem. Medicine reminders come on WhatsApp.' },
   },
   hi: {
     consentPartner: '{partner} जी से भी आपकी खुराक की पुष्टि पूछी जाएगी।',
@@ -26,6 +29,7 @@ export const S: Record<Lang, ServerStrings> = {
     recordsCaption: 'Rem से आपका दवा रिकॉर्ड।',
     recordsNone: 'अभी कोई रिकॉर्ड नहीं मिला।',
     pdf: { title: 'दवा रिकॉर्ड', patient: 'मरीज़', visit: 'जाँच', doctor: 'डॉक्टर', adherence: 'ली गई खुराक', taken: 'ली गई', missed: 'छूटी', generated: 'बनाया गया' },
+    rx: { title: 'पर्चा', date: 'तारीख़', issue: 'समस्या', medicines: 'दवाएँ', followUp: 'फिर से दिखाना', caption: '{doctor} का आपका पर्चा', footer: '{doctor} ने Rem से भेजा। दवा की याद WhatsApp पर आएगी।' },
   },
   te: {
     consentPartner: '{partner} గారిని కూడా మీ మోతాదుల గురించి అడుగుతారు.',
@@ -34,6 +38,7 @@ export const S: Record<Lang, ServerStrings> = {
     recordsCaption: 'Rem నుండి మీ మందుల రికార్డు.',
     recordsNone: 'ఇంకా ఏ రికార్డులు లేవు.',
     pdf: { title: 'మందుల రికార్డు', patient: 'రోగి', visit: 'సందర్శన', doctor: 'డాక్టర్', adherence: 'వేసుకున్న మోతాదులు', taken: 'వేసుకున్నవి', missed: 'మిస్ అయినవి', generated: 'తయారు చేసిన తేదీ' },
+    rx: { title: 'ప్రిస్క్రిప్షన్', date: 'తేదీ', issue: 'సమస్య', medicines: 'మందులు', followUp: 'మళ్లీ రావలసింది', caption: '{doctor} గారి నుండి మీ ప్రిస్క్రిప్షన్', footer: '{doctor} గారు Rem ద్వారా పంపారు. మందుల రిమైండర్లు WhatsApp లో వస్తాయి.' },
   },
   ta: {
     consentPartner: '{partner} அவர்களிடமும் உங்கள் மருந்துகள் பற்றி கேட்கப்படும்.',
@@ -42,6 +47,7 @@ export const S: Record<Lang, ServerStrings> = {
     recordsCaption: 'Rem-இலிருந்து உங்கள் மருந்துப் பதிவுகள்.',
     recordsNone: 'இன்னும் பதிவுகள் எதுவும் இல்லை.',
     pdf: { title: 'மருந்துப் பதிவு', patient: 'நோயாளி', visit: 'வருகை', doctor: 'மருத்துவர்', adherence: 'எடுத்த மருந்துகள்', taken: 'எடுத்தவை', missed: 'தவறியவை', generated: 'உருவாக்கப்பட்டது' },
+    rx: { title: 'மருந்துச் சீட்டு', date: 'தேதி', issue: 'பிரச்சனை', medicines: 'மருந்துகள்', followUp: 'மீண்டும் வர வேண்டியது', caption: '{doctor} அவர்களின் உங்கள் மருந்துச் சீட்டு', footer: '{doctor} Rem மூலம் அனுப்பியது. மருந்து நினைவூட்டல்கள் WhatsApp இல் வரும்.' },
   },
   kn: {
     consentPartner: '{partner} ಅವರನ್ನೂ ನಿಮ್ಮ ಡೋಸ್‌ಗಳ ಬಗ್ಗೆ ಕೇಳಲಾಗುತ್ತದೆ.',
@@ -50,5 +56,6 @@ export const S: Record<Lang, ServerStrings> = {
     recordsCaption: 'Rem ನಿಂದ ನಿಮ್ಮ ಔಷಧಿ ದಾಖಲೆಗಳು.',
     recordsNone: 'ಇನ್ನೂ ಯಾವುದೇ ದಾಖಲೆಗಳಿಲ್ಲ.',
     pdf: { title: 'ಔಷಧಿ ದಾಖಲೆ', patient: 'ರೋಗಿ', visit: 'ಭೇಟಿ', doctor: 'ವೈದ್ಯರು', adherence: 'ತೆಗೆದುಕೊಂಡ ಡೋಸ್‌ಗಳು', taken: 'ತೆಗೆದುಕೊಂಡವು', missed: 'ತಪ್ಪಿದವು', generated: 'ತಯಾರಿಸಿದ ದಿನಾಂಕ' },
+    rx: { title: 'ಪ್ರಿಸ್ಕ್ರಿಪ್ಷನ್', date: 'ದಿನಾಂಕ', issue: 'ಸಮಸ್ಯೆ', medicines: 'ಔಷಧಿಗಳು', followUp: 'ಮತ್ತೆ ಬರಬೇಕಾದದ್ದು', caption: '{doctor} ಅವರಿಂದ ನಿಮ್ಮ ಪ್ರಿಸ್ಕ್ರಿಪ್ಷನ್', footer: '{doctor} Rem ಮೂಲಕ ಕಳುಹಿಸಿದ್ದಾರೆ. ಔಷಧಿ ಜ್ಞಾಪನೆಗಳು WhatsApp ನಲ್ಲಿ ಬರುತ್ತವೆ.' },
   },
 };

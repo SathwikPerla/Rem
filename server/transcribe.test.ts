@@ -35,13 +35,13 @@ describe('POST /api/transcribe', () => {
     await post(w.cookies.deskA, clip()).expect(403);
   });
 
-  it('returns { text }; the provider gets the clip, the doctor\'s language hint and dictionary, and nothing about a patient', async () => {
+  it('returns { text }; the provider gets the clip and dictionary, no language (it detects it), and nothing about a patient', async () => {
     await db.user.update({ where: { id: w.a.user.id }, data: { languageProfile: 'hi-IN', personalDictionary: [{ heard: 'metformin', correct: 'Metformin' }] } });
     const seen: Parameters<SttProvider['transcribe']>[0][] = [];
     sttHook.provider = fake(async (i) => (seen.push(i), 'Metformin 500 mg after breakfast for 30 days'));
     const r = await post(w.cookies.ownerA, clip()).expect(200);
     expect(r.body).toEqual({ text: 'Metformin 500 mg after breakfast for 30 days' });
-    expect(seen[0].languages).toEqual(['hi', 'en']);
+    expect(seen[0].languages).toBeUndefined();
     expect(seen[0].dictionary).toEqual(['Metformin']);
     expect(seen[0].wav.length).toBeGreaterThan(32_000);
   });

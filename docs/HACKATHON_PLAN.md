@@ -52,6 +52,16 @@ Open findings from that run (add to P1):
 
 Not built: a consultation without any prescription is not saved; no trends or charts; the 90-day scrub may be too short for a patient record (owner and lawyer to decide).
 
+### 0.5 Prescription photo + one combined summary (added 2026-11-29 on the owner's request)
+The doctor adds photos or a PDF of the handwritten prescription on New prescription ("Add prescription photo", up to 4; phone photos are shrunk to 2000 px JPEG in the browser). The transcript and the photos go to Gemini in one call (`POST /api/summarize`, `photos` + patient `language`; body limit 16 MB on that route only). Photos are never stored.
+- New groups: `problem` (only as the doctor named it, e.g. "Dx"), `avoid` and `advice` (what to do and when). Accepted `avoid`/`advice` lines are sent to the patient after the medicine lines (`adviceLines` in packages/core consult.ts, used by both server/plan.ts and the read-back preview), in the patient's language: Gemini returns `patientText`, which the doctor sees beside each line and in the read-back before Confirm.
+- Each line carries `source`: `voice` (quote checked against the transcript, as before) or `photo` (quote = what was read; held to the words of that reading; dropped if no photo was sent). The panel shows "Heard" / "From photo".
+- Medicines on the photo are never added by themselves: they are offered ("on your prescription photo, not added") and the app's own parser reads the written line when the doctor taps Add. The parser already reads 1-1-1, 0-0-1, OD/BD/TDS, SOS and "x 5 days".
+- Rule 1 holds: the prompt forbids anything not said or written; Rem never adds advice. Rule 2 holds: nothing is saved or sent before the doctor accepts the line and confirms the read-back.
+- Verified: unit + route tests (server/consultPhoto.test.ts); real Gemini (gemini-2.5-flash) on a made-up handwritten-style prescription + Hinglish transcript: problem, complaints, allergy, avoid/advice (Hindi/Telugu patientText), CBC, review and both medicines, nothing invented, ~5 s; Playwright in Chrome through upload → notes → Add → accept → read-back → WhatsApp preview (Telugu).
+- Not verified: real phone-camera photos of real handwriting; translation quality (needs a native speaker); `gemini-4-hydrogen` (free tier: 20 requests/day, was used up); voice and photo saying the same thing show as two lines (the doctor ignores one).
+- Privacy: a photo can show the patient's name and cannot be stripped like the transcript. Demo data only (Gemini terms forbid clinical use).
+
 ## 1. P0: voice must be demo-proof (nothing else matters until this passes)
 
 **1.1 Owner: get the Wispr key.** Put in `.env`: `STT_PROVIDER=wispr`, `WISPR_API_KEY=...`. Restart API.

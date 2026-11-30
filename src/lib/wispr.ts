@@ -1,4 +1,4 @@
-/* Wispr Flow dictation, client side: record an utterance with MediaRecorder, cut it on a pause, send it to POST /api/transcribe (the server holds the key). */
+/* Server dictation (Wispr Flow or Sarvam AI), client side: record an utterance with MediaRecorder, cut it on a pause, send it to POST /api/transcribe (the server holds the key). The 'wispr' path name means "the server's provider". */
 import { api } from '../api';
 import { rmsDb } from '../rx/audio';
 import { claimActive, releaseActive, recognitionSupported, type ListenerOpts } from './speech';
@@ -6,10 +6,12 @@ import { claimActive, releaseActive, recognitionSupported, type ListenerOpts } f
 export type SpeechProvider = 'browser' | 'wispr';
 export type SpeechPath = 'wispr' | 'browser' | 'type';
 
-/** Which provider the server says is on, and whether Wispr already failed this session (then the browser engine is used, or typing). */
-export const speechCfg = { provider: 'browser' as SpeechProvider, wisprFailed: false };
+/** Which provider the server says is on, and whether it already failed this session (then the browser engine is used, or typing). */
+export const speechCfg = { provider: 'browser' as SpeechProvider, wisprFailed: false, label: 'Wispr Flow' };
 export const setSpeechProvider = (p: unknown) => {
-  speechCfg.provider = p === 'wispr' ? 'wispr' : 'browser';
+  // Wispr and Sarvam both run on the server through the same recorder path; only the name shown to the doctor differs.
+  speechCfg.provider = p === 'wispr' || p === 'sarvam' ? 'wispr' : 'browser';
+  speechCfg.label = p === 'sarvam' ? 'Sarvam AI' : 'Wispr Flow';
   speechCfg.wisprFailed = false;
 };
 
@@ -31,11 +33,12 @@ export type VadEvent = 'start' | 'end' | null;
 export interface VadOpts { floorMs: number; minSpeechMs: number; pauseMs: number; maxMs: number; marginDb: number; minDb: number }
 /** Quiet frames (50 ms each) the rolling noise floor is taken from. */
 const FLOOR_FRAMES = 60;
-export const VAD_DEFAULTS: VadOpts = { floorMs: 500, minSpeechMs: 150, pauseMs: 1300, maxMs: 45_000, marginDb: 10, minDb: -50 };
+export const VAD_DEFAULTS: VadOpts = { floorMs: 500, minSpeechMs: 150, pauseMs: 1300, maxMs: 15_000, marginDb: 10, minDb: -50 };
 
 /**
  * Cuts speech into utterances from mic levels (dBFS) fed every ~50 ms. The first `floorMs` set the room's noise floor; speech is a level
- * `marginDb` above it (never below `minDb`). An utterance ends after `pauseMs` of quiet, or at `maxMs`.
+ * `marginDb` above it (never below `minDb`). An utterance ends after `pauseMs` of quiet, or at `maxMs` (15 s: in a long stretch of talk
+ * the words still reach the screen, and the prescription form, every few seconds).
  */
 export class Vad {
   private floor: number[] = [];

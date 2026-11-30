@@ -4,6 +4,7 @@ import { SCENARIOS, runScenario } from '../scenarios';
 import { initialState, setUi, store, useStore } from '../state';
 import { Button, simDate, simTime } from './ui';
 import { devTick, setMode, useLive } from '../live';
+import { ThemeToggle } from '../app/ui/ThemeToggle';
 
 export default function TopBar({ practice = false }: { practice?: boolean }) {
   const clock = useStore((s) => s.clockMs);
@@ -98,6 +99,7 @@ export default function TopBar({ practice = false }: { practice?: boolean }) {
             )}
           </div>}
           <Button variant="ghost" onClick={reset} title="Delete all data on this device">Reset</Button>
+          {!practice && <ThemeToggle />}
         </div>
       </div>
     </header>

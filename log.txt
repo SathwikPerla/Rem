@@ -436,6 +436,8 @@ WHATSAPP STATE (2026-11-29, end of night)
   says as diagnosis/advice. Nothing committed.
 - Open: user to create a new key at aistudio.google.com/apikey, paste it in .env, say "key added"; then run the eval and tune.
 2026-11-29 - Same turn: docs confirm the x-goog-api-key header, so the refused key is a key problem. Added Hinglish kinship words so a relative's illness is not recorded as the patient's (tests first).
+
+----- Entries from main (Sathwik), merged 2026-11-30 -----
 2026-11-29 (system prompt for the real use case)
 - User: "so now for the system prompt with all the context you have with the usecase we built it for which is when a patient comes to the doctor he
   analyses his basic health details like weight age past health conditions ... from his physical health reports via making it a pdf and we'll keep in
@@ -611,3 +613,226 @@ WHATSAPP STATE (2026-11-29, end of night)
 2026-11-30 - User: "do it on main". Did: fast-forwarded main to include commit 77a1422 and committed this log entry on main. Not pushed. Branch feat/whatsapp-setup kept.
 2026-11-30 - User sent the GitHub link: "i dont see any commts on this". Cause: not pushed. Did: committed this entry and pushed main to origin.
 2026-11-30 - User: "keep current task.md and claude .md on gitignore they shoudlnt be on github only on myt local". (Replaces the 2026-11-27 request to commit currentTask.md.) Did: added CLAUDE.md and currentTask.md to .gitignore, untracked them (local files kept), committed and pushed main. They remain in older commits and on remote branches unless history is rewritten (not done).
+
+----- Entries from feat/prescription-pad-sarvam -----
+[2026-11-28] CI after the gitleaks fix: all 5 jobs green on PR #1 (typecheck/lint/tests/build, gitleaks, npm audit, Playwright,
+  container image builds). Docker image build is now verified in CI. Note: the Playwright job passes with no e2e tests yet.
+[2026-11-28] User: "is pr done?". Checked: PR #1 is open, all checks green, mergeable (clean), no review yet. Not merged.
+  Open: the PR description still says the Docker image build was not run (it now has been, in CI); someone with access
+  needs to review and merge into main.
+[2026-11-28] User: "merge it". Merged PR #1 into main with a merge commit (fb43439, by erantianantha; each commit keeps its own
+  author, no AI attribution). Branch feat/mvp-build left in place (not deleted). log.txt entries for the last two turns are
+  local only (not committed).
+[2026-11-29] User: "give me the commands to push to git". Gave the commands only (did not run them). Only change pending is
+  log.txt; PR #1 is already merged, so pushing feat/mvp-build alone will not update main (needs a new PR or a push to main).
+[2026-11-29] User: "get the latest code code from the git and tell me whats new". Did: fetched; origin/main had one new commit
+  a6472ca "LLM changes and fine tuning" (sathwikperla, 29 Nov) on top of merged PR #1. Stashed local log.txt (stash kept),
+  switched to main and fast-forwarded to a6472ca, then re-appended the 10 local-only log lines above at the end. Backup of the
+  old local log.txt in this session's scratchpad. Not run yet: npm ci, db:deploy (2 new migrations), tests.
+  Open: run npm ci + npm run db:deploy before testing; friend's open items (Gemini key refused, real Wispr key, P2002 error).
+[2026-11-29] User: "i will give the api make the api make the eenv file ready so that i can paste the api key". Did: added to
+  local .env (gitignored): LLM_PROVIDER=gemini, LLM_MODEL=gemini-4-hydrogen, empty LLM_API_KEY= (last line). Gemini is the only
+  provider the consultation notes use. Open: user pastes key and saves; then restart API (.env not reloaded) and make one test call.
+[2026-11-29] User: "run the application". Did: npm ci; db:create (exists); db:deploy applied 20261202000000_patient_details and
+  20261203000000_visit_notes; prisma generate. Local Homebrew Postgres on 5432 (rem_dev, already seeded). Started API (8787),
+  worker, web (5173) in background, logs in this session's scratchpad. Added HOST=127.0.0.1 to local .env (dev routes were on
+  0.0.0.0) and restarted API. Gemini eval: FAILED gemini_key_rejected; models list returns 400 API_KEY_INVALID. Pasted key is
+  52 chars starting "AQ", not an AI Studio key format (those start "AIza", 39 chars).
+  Open: user to make a key at aistudio.google.com/apikey, replace it in .env, then restart API and rerun the eval.
+[2026-11-29] User pasted a new Gemini key in chat and asked to put it in .env (key not recorded here). Did: set LLM_API_KEY in
+  local .env; Google accepts it. gemini-4-hydrogen: free tier 5 req/min (429) and repeated 503 "high demand", so not usable now.
+  Eval with gemini-2.5-flash (Interactions API, thinking_level accepted): 22/24 expected notes, 0 wrong, median 3.2 s, slowest
+  4.1 s; misses: both Hindi-in-Devanagari notes dropped by the validator (model sent 2, kept 0). Set LLM_MODEL=gemini-2.5-flash in
+  local .env and restarted API. Open: key was shared in chat, rotate it after the hackathon; Devanagari grounding drops valid notes
+  (for the friend); can switch back to gemini-4-hydrogen when Google's demand eases.
+[2026-11-29] User: "what is the code". Did: read the local dev login code for 9000000001 from the API log (code not recorded).
+[2026-11-29] User: "fix this ui bug" (screenshot: giant search magnifier covering the Patients page, in Safari). Cause: Icon
+  (src/app/ui/Icon.tsx) only applied its default h-5 w-5 when no className was passed; callers passing only position/colour
+  classes got an unsized SVG that filled the container. Same bug in 9 places: Patients search + row chevron, Desk search,
+  Settings (flask, mic, chevrons), Today checkCircle, More chevron. Fix: Icon keeps h-5 w-5 unless className has an h-/w-/size-
+  class. Typecheck, lint, src/app tests (21) pass. Not checked in a browser by Claude (user to reload). Not committed.
+[2026-11-29] User: "give me the link of the superadmin pannel also". Did: checked http://127.0.0.1:5173/admin/ loads; admin API answers as SUPER_ADMIN "Demo Admin" via ADMIN_DEV_EMAIL dev login (no password, local only). Gave the link.
+[2026-11-29] User: "add the dark theme for the entire" then mid-turn "add the darkmode toggle button on the nav bar so that the
+  user will be able to toggle the button". Did: dark theme for doctor app, Practice mode and admin console.
+  - src/dark.css (generated once from Tailwind's palette, imported by src/index.css and admin/src/admin.css): dark role tokens;
+    raw palette shades 50-300 <-> 950-700 mirrored (400-600 kept for status dots/solid badges); bg-white fill swapped; brand/alert
+    text lightened; solid white-text fills kept. .keep-light keeps the simulated WhatsApp phone and ConfirmSheet preview light.
+  - public/theme-init.js (file, not inline: helmet CSP) sets html.dark before first paint from localStorage "rem-theme"
+    (system|light|dark, default follows the device). src/theme.ts: one shared store (useSyncExternalStore).
+  - Toggles: "Dark mode" switch at the bottom of the desktop sidebar (role=switch); icon button in the phone top bar; Appearance
+    card in Settings (Same as device / Light / Dark); button in admin header; Practice TopBar only outside the shell.
+    New icons sun, moon, monitor.
+  - Checked: typecheck + lint clean; Playwright + Chrome screenshots of login, Today, Patients, patient, New, Settings, Inbox,
+    Clinic, Practice, Admin, mobile in dark; switch click -> html.dark + saved, survives reload, click back -> light. No page errors.
+  - Not checked: every sheet/dialog and urgent states in dark; production admin host serving /theme-init.js. Not committed.
+[2026-11-29] User: "what all languages does the wisperflow api support?". Did: read api-docs.wisprflow.ai (rest_api_transcribe,
+  request_schema, introduction) and Wispr help article "Use Flow with multiple languages" (web-fetch agent was blocked; used curl).
+  Findings: "100+ languages", no full list published; API `language` = optional array of ISO 639-1 codes (one code forces it,
+  none = auto-detect, less accurate). 23 detectable from speech incl. Hindi; Tamil, Bengali, Urdu selectable but must be chosen
+  explicitly; Telugu/Kannada/Marathi/Gujarati/Malayalam/Punjabi not mentioned anywhere. Hinglish (Latin-script Hindi) is a Flow
+  app option; no API code for it is documented. Rem sends [lang,'en'] (server/stt/index.ts languageHint).
+  Open: test Telugu (te) with a real key; the clinic seed uses te.
+[2026-11-29] User: "what about the hinglish and all?". Did: explained Wispr Hinglish (help center: app option writing Hindi in
+  Latin letters, not auto-detected, Hindi+English does NOT give Latin script; no API code documented). Tested Rem's parser
+  (normalize -> parseDictation, scratchpad scripts, no code changed): Hinglish OK (din mein do baar / khane ke baad / 30 din /
+  ek mahina; "subah shaam" gives slots but no freq); Devanagari and Telugu timing phrases OK; medicine NAME in Devanagari
+  (मेटफॉर्मिन) -> no card at all. Risk: if Wispr returns Hindi in Devanagari, prescriptions are lost.
+  Open: with a Wispr key, test what ["hi","en"] returns for Hinglish speech; offered fix: Devanagari/Telugu medicine-name
+  transliteration before parsing (or send ["en"] for Hinglish doctors).
+[2026-11-29] User: "what si the status of the whatsap chatbot jsut tell me?". Did: read log + checked .env key names (no values):
+  no WhatsApp keys set. Answered: bot is built and works in mock mode (tested 2026-11-28 via /api/dev/inbound); never sent to a
+  real phone; blocked on Meta Business verification + WhatsApp number + approved templates. No code changed.
+
+2026-11-29 — User: "show me the invite code Invite code (shown once): <token>". Explained the owner invite code from the admin console
+  is used via the app link /invite/<token> (Login screen in invite mode: phone + WhatsApp code + name). No code changes. Note: the token
+  is stored hashed, so it cannot be shown again; if lost, issue a new invite.
+[2026-11-29] User sent a screenshot: invite screen showed "Something went wrong on our side" on Send code. Cause: I had given the
+  link as http://localhost:5173/invite/..., but the server only accepts APP_ORIGIN=http://127.0.0.1:5173, so it answered 403
+  bad_origin and the app shows unknown errors as server_error. Fix for the user: open http://127.0.0.1:5173/invite/<token>.
+  While testing I sent 2 test code requests for 9441106406 (console channel, codes only in the server log). No code changed.
+  Backlog: in dev, accept both localhost and 127.0.0.1 origins, or give bad_origin its own clear message instead of server_error.
+[2026-11-29] User: "give me the code". Found the dev server's output in an earlier session's scratchpad api.log (server started by
+  that session, stdout goes there). Gave the newest login code for 94xxxxxx06 (sent after 02:18). Codes last 5 minutes; at most 3 per
+  phone per 10 minutes (3 already used, 2 by my test requests). No code changed.
+[2026-11-29] User: "even after they have created the account it is not updateing the staus from pending to active" (admin clinic
+  list, hello_dev, pending, not checked, 1 owner). Explained: by design. Accepting the invite only adds the owner; a clinic moves
+  PENDING -> ACTIVE only when a Rem admin records Verified (registration number checked on the council register) on the clinic's
+  page (server/admin/clinics.ts recordVerification). PENDING clinics can still log in (sandbox). No code changed.
+[2026-11-29] User: "gotcha" (understood pending -> active needs admin verification). No action.
+[2026-11-29] User: "and it should have the part whare the docter can upload the priscription and it analyses the entire document
+  should be combined ly used the dsta of the voice trancript from the docter and the image of what the docter has written both
+  should go to the combined brain and should be able to deside and tell like what medication should be taken when and what to
+  avoid ... fill int he catogiries like the foods to avoid what to do when to do and all with the docters aprovel like docter will
+  be able to see everything before it reaches the patient". (Photo upload was a "Later idea"; built because the user asked.)
+  Did (within rule 1: the brain only sorts what the doctor said or wrote, never adds advice): prescription photo/PDF upload on New
+  prescription; transcript + photos -> one Gemini call; new note groups problem / avoid / advice; per-line source (Heard / From
+  photo); photo medicines offered (Add/Ignore) and read by the app parser; accepted avoid/advice sent with the plan after the
+  medicines in the patient's language (Gemini patientText shown to the doctor first, in panel and read-back + WhatsApp preview).
+  Details: docs/HACKATHON_PLAN.md 0.5. Files: packages/core (types, consult.ts adviceLines/groundConsult, i18n headers),
+  server (consult.ts, consultPrompt.ts, http/summary.ts, app.ts 16 MB on /api/summarize, healthDetails.ts, plan.ts), src (engine
+  organiseNotes/addPhoto, rx/NotesPanel, rx/ConfirmSheet, rx/LiveRx, rx/server.ts, core.ts). New server/consultPhoto.test.ts.
+  Fixed during testing: NotesPanel infinite re-render (new [] per selector call); photo medicine lost its timing on Add (raw
+  reading was not normalised).
+  Checked: typecheck + lint clean; 1186/1187 tests (only trust.test HOST, from local .env HOST=127.0.0.1); real Gemini 2.5-flash
+  on a made-up prescription image + Hinglish transcript (~5 s, nothing invented); Playwright Chrome flow upload -> notes -> Add ->
+  accept -> read-back -> Telugu WhatsApp preview. Nothing sent to a real phone. Not committed.
+  Found: local .env LLM_MODEL is gemini-4-hydrogen again (was set to gemini-2.5-flash earlier; changed outside Claude). Its free tier
+  is 20 requests/day and was used up (429 for ~10 h). For the browser test only, the API was run with LLM_MODEL=gemini-2.5-flash on
+  the command line, then restarted with .env as it is. .env not changed.
+  Open: user to choose the model in .env (2.5-flash recommended for the demo); native-speaker check of translations; real camera
+  photos of real handwriting; duplicate voice+photo lines; consent/privacy wording for photos (patient name visible to Gemini).
+[2026-11-29] User: "does it have the combined brain now?". Did: answered yes (one Gemini call reads transcript + photos together); reminded that .env model must be changed for it to work today. No code changed.
+[2026-11-29] User: "change the model in the env". Did: set LLM_MODEL=gemini-2.5-flash in local .env, restarted the API, one test call to Gemini.
+[2026-11-29] User: "whare can they upload the image is there any button or what?". Did: explained where the "Add prescription photo" button is (Consultation summary card on New prescription, shown only after a patient is chosen). No code changed.
+[2026-11-29] User: "docter should not be able to select the language it should be able to auto detect the language ... will the wisperflow able to do that ? just tell yes or no?". Did: answered "yes, with limits" from Wispr docs read earlier (no language list = auto-detect, less accurate; one language per dictation; Hinglish not auto-detected; Telugu not confirmed). No code changed.
+[2026-11-29] User: "yes remove the language selection and make it auto detect". Did: doctor speech language is no longer chosen.
+  - Server: /api/transcribe sends no `language` to Wispr (wispr adapter omits the field when none given) -> Wispr auto-detects per
+    clip. Before this, the default profile en-IN sent ["en"], which FORCED English. languageHint kept only for patient WhatsApp
+    voice notes (patient's own reminder language).
+  - App: removed "Speech profile" dropdown (Practice DoctorPanel) and "Speech language and accent" (Onboarding); setDoctorMicLang
+    removed. Chrome built-in speech (no Wispr key) cannot auto-detect: fixed to en-IN (BROWSER_SPEECH_LANG in src/mic.ts).
+  - Patient reminder language (WhatsApp, rule 5) unchanged.
+  - Checked: typecheck + lint clean; 1187/1188 tests (only trust.test HOST from local .env). Not tested with a real Wispr key.
+  Open: with a Wispr key, check auto-detect on Hinglish/Telugu (Telugu not on Wispr's auto-detect list; Hinglish may come back in
+  Devanagari -> medicine names in Devanagari are not read by the parser).
+[2026-11-29] User: "install playwrite". Did: started `npm i -D @playwright/test` + browser install; the user stopped it mid-run
+  (state checked next turn). No e2e script added (CI e2e job would start running).
+[2026-11-29] User: "can i use the sarvam api for the voice to text? just say yes or no?". Did: answered yes (from general knowledge,
+  not checked against Sarvam's current docs): Sarvam STT covers Indian languages incl. Telugu and auto-detect; Rem needs a new
+  provider adapter in server/stt (SttProvider interface). No code changed. Open: user to confirm; SARVAM key goes in .env.
+[2026-11-29] User pasted a Sarvam AI setup guide (with an API key) and said: "use this so the api we are useing is the this dont
+  revove the code for diff apis just make the code compaable with this api also". Mid-turn: "how long will it still take?".
+  Did: Sarvam speech-to-text added beside Wispr and Chrome speech (nothing removed). JavaScript (project is TS).
+  - npm install sarvamai (1.1.23). Key in local .env (git-ignored, not printed) + STT_PROVIDER=sarvam. Key was pasted in chat:
+    rotate it after the hackathon.
+  - First call: server/scripts/sarvam-first-call.ts (Saaras v4, REST /speech-to-text). Hindi clip from macOS `say`: language
+    auto-detected hi-IN. translit: "Metformin paanch sau din mein do baar khane ke baad tees din ..."; transcribe: Devanagari (no
+    card); codemix: read "500 दिन" as 500 days (wrong) -> default mode translit.
+  - server/stt/sarvam.ts adapter (SDK, injectable client): no language_code (auto-detect), mode SARVAM_STT_MODE (default
+    translit), doctor dictionary -> keyterms (<=50), clips >28 s split (REST max 30 s). Errors mapped without provider text.
+    config STT_PROVIDER enum + SARVAM_API_KEY + SARVAM_STT_MODE; sttName reports 'sarvam'; app label "Speech by Sarvam AI"
+    (LiveRx, MicTest) reusing the existing server-recorder path. .env.example, docs/ENV.md updated. server/stt/sarvam.test.ts.
+  - wordmap: Sarvam Telugu spellings (rojuku moodu saarlu, bhojanam tharvatha, ...). Parser test added. Doses said as Indian
+    number words (paanch sau, aaru vandala yaabhai) stay missing -> doctor fills (rule 3).
+  - Checked: typecheck + lint clean; stt/transcribe/parser tests pass; real /api/transcribe via Sarvam: Hindi 486 ms, Telugu
+    444 ms, English 208 ms; Chrome fake-mic Live Rx: transcript + Metformin card via Sarvam. In that browser run the English clip
+    came back "amlohapin" (Rem asked "Which medicine?", safe); the same clip sent directly gave "Amlodipine". Full test suite
+    not re-run after the last wordmap change.
+  - @playwright/test is in package.json from the earlier stopped install (user has not decided keep/undo).
+  Open: real doctor voice test; why the browser-recorded English clip was worse (fake-mic audio quality or clip start cut);
+  Hindi/Telugu number words for doses; rotate the Sarvam key.
+[2026-11-29] User: "make the env ready so that i can pate the api key for the servam ai". Did: local .env now ends with STT_PROVIDER=sarvam, SARVAM_STT_MODE=translit, empty SARVAM_API_KEY= (old pasted key removed). Until a key is pasted and the API restarted, the mic falls back to Chrome speech.
+[2026-11-29] User: "check wethery the api is working or not?". Did: Sarvam key present in .env; restarted API; direct SDK call (Hindi clip) 438 ms, hi-IN detected, translit OK; /api/transcribe (Telugu clip) 200 in 404 ms; /api/me reports speech=sarvam. Working.
+
+[2026-11-30] User: "in this route wile docter is giveing the new priscription i that ther should be these fields like while he is writeing the new priscripton for the patient like the person who is writeing the priscription and some other fields they should get sutomatically filled based on the conversation between the docter and the apatient  and the priscripton that those fields should be like what is the issue medicines priscribed and when to take and all and food to eat and foods to avoid based on this only the remainders for the patient also has to be set" + (mid-turn) "and the docter should aprove the information in the prompt the docter should be able to see that befor setting remainders adn all just to confirm any issues and all".
+Did: /new now has a "Prescription" pad at the top of the right column (src/rx/NotesPanel.tsx rewritten): Prescribed by (doctor), For (patient + language), Date; fields Issue, Medicines prescribed and when to take them (from the cards), Reminders for the patient (times + what is due, follow-up visit; built from the cards), Foods to eat, Foods to avoid, What to do, Follow-up; other groups under "Also noted, for the record only". Fields fill from voice + photo via Gemini ("Fill from conversation", also automatic when the mic stops / a photo is added); every filled line is a dashed proposal with Accept/Ignore; each field has an "Add" box for the doctor's own line (source 'typed', accepted as written).
+- New note group 'eat' (Foods to eat): types, NOTE_GROUPS, PATIENT_GROUPS = eat/avoid/advice, i18n eatHeader (en/hi/te/ta/kn), prompt + example 4, schema, adviceLines order Eat → Avoid → Doctor's advice. NotesIn accepts source 'typed'.
+- Reminders: an accepted (or typed) Follow-up line with a duration becomes a follow-up card; an accepted What-to-do line naming a routine with a time ("walk 30 minutes every morning") becomes a routine card. Read by the app's parser, never the model; no duplicate follow-up. Avoid lines never become cards. (engine: cardsFromNote, addOwnNote.)
+- Approval: read-back sheet now shows Prescribed by + Issue and "Reminders that will be set when you confirm"; Confirm & send stays locked until every filled-in line is accepted or ignored (banner with Change). Nothing is set before Confirm (as before).
+- Tests: src/rx/pad.test.tsx (new, 5), rx.test.tsx gate test, consultPhoto eat heading test. Full suite 1205/1206 (only trust.test, local HOST env); src/rx 39/39 after the gate test was added.
+Open: none new. Earlier open items unchanged (@playwright/test keep/undo, photo button before a patient is chosen, Devanagari medicine names, rotate pasted Gemini/Sarvam keys). Nothing committed.
+
+[2026-11-30] User: "it should auto fill the fields the field should be shown here and those should be editable by docter and after transcription the model should be able automatically fill the coloumns" (screenshot of /new with a sketched form in the right column).
+Did: the Prescription form is now always shown in the right column of /new, also before a patient is chosen (it starts with Patient name / Phone / Reminder language + "Start prescription", same path as saying "New patient …"; other fields are disabled until then). Every line is editable: Edit (inline, Save/Cancel) on every line, Accept/Ignore on proposals, Remove on accepted lines. An edited line becomes the doctor's own words (source 'typed', accepted, heard quote kept for the record, old translation dropped so it is sent as written) — engine editNote. Medicines field has an "Add" box (typed like dictation, parser makes the card) and an Edit link per medicine that jumps to its card. Auto-fill: also runs while the mic is still on, 6 s after the last new transcription (LIVE_MS), and again 1.5 s after the mic stops; typed lines still never trigger it. Removed the old "Start with the patient" card.
+Verified in Chrome (Playwright): patient entered from the form; consultation typed; real Gemini filled Foods to eat/avoid, What to do, Follow-up with Hindi patient lines; reminders list 8:00/1:30/8:30 + walk + visit. Tests: src 464/464 incl. new pad/notes tests; src/rx 43/43 after the last fix.
+Notes: typed lines that make no card (e.g. "This is a viral fever" typed) are not in the transcript the model reads, so Issue stayed empty in the typed run; with the mic every sentence is recorded. Existing parser turns typed "Avoid cold drinks…" into a routine card with no time (pre-existing behaviour).
+Open: whether typed non-card lines should also feed the auto-fill (offer to user).
+
+[2026-11-30] User: "why is the fill from convo is not working maked this also editable" (screenshot: "No patient yet." with a Telugu/English Sarvam transcript).
+Cause: Fill from conversation (and auto-fill) required a patient (organiseNotes returned early without patientId; the button was disabled without a patient), while the mic records the transcript before a patient is named. Also newPatient wiped the session, so anything filled before would have been lost.
+Did: organiseNotes runs without a patient (an answer is only dropped if a different patient replaced an existing one, or the plan was sent); form fields, Add/Edit/Accept and photo upload work before a patient (notesOpen = phase not 'sent'); medicines still need the patient (cards carry the reminders). newPatient keeps transcript, notes, notesRun, photos and skipped from a session that had no patient, and turns follow-ups/routines accepted before into cards. Transcript box is editable: Edit (disabled while the mic is on) -> textarea of the whole transcript -> "Save and fill again" (engine editTranscript: replaces session.transcript and the doctor lines on screen, Rem's lines stay, then fills again).
+Verified in Chrome with the fake mic (Sarvam, no patient): auto-fill ran when the mic stopped, Foods to avoid filled ("avoid salt", "thanda paani mat peejiye"); transcript Edit opened with the full text. Tests: src 466/466 (new: fill before patient + carry-over, transcript edit).
+
+[2026-11-30] User: "why is it not filling the form it should fikl the form and when the docter aproves the form it should send that to the patient".
+Cause found: Gemini writes Telugu/Hindi-mixed instructions in English; groundConsult (rule 1 word check) dropped them, so code-mixed consultations filled almost nothing (varied per call). Fix: for eat/avoid/advice/followUp only, a reworded line is kept with text = the doctor's exact words (transcript span incl. the words before, so a "no" stays) and the model's English as `meaning` (shown "Gemini's reading, check it", "Use meaning" button = doctor's edit). Meanings that drop a "no"/relative are removed; clinical groups unchanged. Prompt/schema gained `meaning`. Also: Fill button forces a re-run; a stuck "working" clears (60 s stale, dropped answers reset); words arriving during a fill trigger a re-fill; missing server connection shows "Reload the page" (status 'offline'). Tests 1216/1217 (trust.test env only).
+Send path: accepted eat/avoid/advice go with the plan after Confirm & send (as before). E2E in Chrome before the fix reached "Sending to … in 8 seconds"; re-run after the fix waiting on the OTP rate limit (3 codes / 10 min per phone).
+
+[2026-11-30] User: "push the code to github". Did: secret scan (no keys; .env is gitignored), created branch feat/prescription-pad-sarvam (was on main), committed everything (0d3fc02, no AI co-author line per CLAUDE.md) and pushed to origin. PR not opened: https://github.com/SathwikPerla/Rem/pull/new/feat/prescription-pad-sarvam
+Note: package.json still includes @playwright/test from the interrupted install (open item).
+
+[2026-11-30] User: "open the pull reqest". Did: opened PR #2 feat/prescription-pad-sarvam -> main: https://github.com/SathwikPerla/Rem/pull/2 (no AI attribution lines). Not merged.
+
+[2026-11-30] User: "check with the latest code check wather there are any merge conflicts". Did: fetched origin/main (4 new commits by teammate: 77a1422 stronger notes prompt + negation words avoid/stop/mat/vaddu/venda/beda + "advice" group + demo site; 9f84f8a untracks CLAUDE.md/currentTask.md; 2 log commits). GitHub: PR #2 CONFLICTING. Trial merge: conflicts in log.txt, packages/core/src/lib/consult.ts (NOTE_GROUPS/labels), packages/core/src/types.ts (NoteGroup/ConsultNote), server/consultPrompt.ts (2 blocks: prompt rewrite on both sides). Merging 9f84f8a deletes local CLAUDE.md and currentTask.md (untracked on main; .gitignore keeps them local) — back them up first. Merge aborted, nothing changed; local commit 6765fa5 (log) not pushed. Awaiting user go-ahead to resolve.
+
+[2026-11-30] Background E2E finished (after OTP wait): Chrome flow with the meaning fix filled Avoid + 2 What-to-do lines from Telugu speech (with meanings and Telugu patient lines), follow-up; doctor accepted, read-back, Confirm & send. Patient tapped "I agree" (script) -> WhatsApp (mock) got the Telugu consent request, then the plan: medicine line, follow-up, "వీటిని మానుకోండి" avoid line, "డాక్టర్ గారి సలహా" advice lines, footer. Approve -> send to patient verified end to end.
+
+[2026-11-30] Sathwik (on this machine): "yes this is sathwik typing this i didnt want to have the both md files CLAUDE.md and currentTask.md as they are context spoecific to sathwiks on local claude workspace and lmk if you also need that for better context managing".
+Did: merged origin/main into feat/prescription-pad-sarvam. CLAUDE.md and currentTask.md: removed from git as on main (gitignored); local copies kept untracked on this machine (CLAUDE.md holds the working rules used here; currentTask.md not needed).
+Conflicts resolved: types.ts / consult.ts -> branch's NoteGroup list (superset incl. Sathwik's 'advice'); Sathwik's stronger negation words kept (auto-merged). consultPrompt.ts rewritten combining both: Sathwik's setting/fillers/speaker cues/negation list/whole medicine instruction (40 words)/warning signs + branch's photos, source, problem/eat/avoid groups, meaning, patientText; "do not record" now "your own diagnosis" (doctor's named diagnosis -> problem). Sathwik's acid example converted (source, mat-khao lines -> avoid, meanings). log.txt: both sides kept.
+Also fixed: Telugu "-akandi" (thinakandi = don't eat) counts as a "do not"; for instruction groups, a short wording that lost a "no" falls back to the doctor's exact words (clinical groups unchanged). Sathwik's "do not" advice tests updated to assert the same guarantee (cut wording never shown as text or meaning; kept lines are the full words). Real Gemini on the Telugu consultation now fills eat, avoid, 2 advice, follow-up. Tests 1233/1234 (trust.test env only).
+
+[2026-11-30] CI on PR #2 after the merge: 4/5 green; "typecheck, lint, tests, templates, build" failed on eslint no-undef/unused var in public/theme-init.js (browser globals). Fixed (/* global window, document */, window.localStorage/matchMedia, optional catch binding). Local: lint, typecheck, build OK; templates diff only from local PILOT_LANGUAGES=en,hi,te (CI uses en,hi), file restored.
+
+[2026-11-30] CI re-run on PR #2 (ea7efae): all 5 checks green (typecheck/lint/tests/templates/build, Playwright, container builds, gitleaks, npm audit). PR #2 MERGEABLE / CLEAN. Not merged (awaiting the team).
+
+[2026-11-30] User: "based on the tracription happenig it should dynamically fill this" (screenshot of the empty pad). Did: live filling while the mic is on: recorder clip max 45 s -> 15 s (VAD maxMs) so text reaches the screen during long talk; form refills 2.5 s after new words (was 6 s), words arriving mid-fill are filled next; proposals that come back keep their id so a line being read/edited is not replaced; patient entry row wraps (Start prescription button was cut off). Verified in Chrome (fake mic, Sarvam, mic left on): lines filled at ~30 s with the mic still listening. Tests: src 467/467 (timing tests updated). Not pushed yet.
+
+[2026-11-30] User: "waht i ment dynamically is that it should fill as soon as the conversation ends before uploadind the precription". Did: removed filling during the conversation; the form fills once when the mic stops (after the last clip is transcribed, 0.8 s settle, min 6 words), shows "Filling the form from the conversation…" / "Finishing the transcript…", and refills when a photo is added. Kept: 15 s clip cap, stable ids, button wrap. Verified in Chrome (Sarvam, fake mic): nothing filled during 20 s of talk; mic stopped -> form filled in 4.3 s; photo added -> photo lines added beside the heard ones. Tests src 468/468. Not pushed.
+
+[2026-11-30] User: "if the docter on the mic again and talk ti should be able to update the form". Already worked (each mic stop refills from the whole conversation; accepted kept, ignored not re-proposed, medicines become cards live). Added: lines new in the latest refill are marked "New" (SessionNote.fresh) with "Updated from what you just said: N new lines… remove any that no longer apply"; hint text updated. Test: two rounds of talk -> second fill reads the full transcript, accepted kept, new line marked. src 469/469, lint clean. Not browser-tested (fake mic replays the same clip). Not pushed.
+
+[2026-11-30] User: "i pasted the text in the text box it is not filling the form". Cause: typed text entered the transcript only when it made a card (and before a patient not at all), and auto-fill ran only on mic stop. Fix: processText records typed lines that make no card; before a patient, typed text of 6+ words is kept ("Added to the conversation. Set the patient to add medicines."); the Type-here box fills the form right after sending 6+ words (TYPED_CONSULTATION_WORDS); short commands unchanged. Verified in Chrome: pasted the Telugu consultation with no patient -> form filled in 4.7 s (eat, avoid, 2 advice with meanings, follow-up). Tests src 470/470. Not pushed.
+
+[2026-11-30] User: "send the transcript tho the llm so that it properly identifys each section and translates it to english and fill properly" + (mid-turn) "befor filling the llm should properly phrace it". Did: lines said in an Indian language (script or translit, detected by notEnglish: Indic script or common Hindi/Telugu/Tamil/Kannada words and verb endings) are shown in English (model text, or its meaning), marked "Translated", with the words said beside it; checks kept: quote must be in the transcript/photo, translation must keep a "no" and a relative, English said in other words is still a swap (dropped for clinical groups). Prompt: every "text" in English, properly phrased (capital, full stop, instructions as instructions, findings as short notes), English quotes still limited to their words; examples rewritten (Hindi example and acid example in English, all capitalised); patientText properly phrased. Form capitalises line starts. Verified in Chrome: pasted Telugu consultation -> "Have coconut water and curd rice." / "Do not eat deep-fried and very spicy food." / "Ensure some activity daily." / "Ensure 150 minutes of Zone 2 cardio per week." / "Review after 5 days." in 4.2 s. Not pushed.
+
+[2026-11-30] Full-suite run found 10 failures outside this work: (1) authz "no endpoint hides" saw /assets serveStatic because a local dist/ existed from my earlier npm run build (removed; CI builds after tests). (2) safety.test.ts hard-coded 2026-11-30 11:00 IST; queued messages get the real time as notBefore, so from 11:00 today the reply was "not due" and stayed queued: would fail CI on every run from now on. Fixed: the test uses a future Monday (and the Saturday after it) computed from today. Now 1241/1242 (trust.test env only), lint clean. Not pushed.
+
+[2026-11-30] User: "plant vegetarian diet paine undandi, junk food thinakandi the lines it is filling are like this they should become like befollow vegitarin diet and avoid junk food like evy park of the should become like this". Cause: lines whose words the Indian-language list did not know (e.g. "tarvatha malli randi") were treated as English and kept as said; and when Gemini copied the words, no English existed. Fix: much fuller Hindi/Telugu/Tamil/Kannada word list + verb endings; model must state said_in (english|other) per note (schema required, examples carry it); prompt: never copy Indian-language words into text, with the user's lines as examples. Real Gemini x2: "Slightly high sugar." / "Follow a plant-based vegetarian diet." / "Do not eat junk food." / "Walk for 30 minutes every morning." / "Come back after 2 weeks." (3rd run hit Gemini free-tier 429). Tests 1243/1244, lint clean. Not pushed.
+
+[2026-11-30] User: "The fields could not be filled. Try again. The prescription is not affected. getting this error". Cause: Gemini free tier 429, "limit: 20 requests per day" for gemini-2.5-flash (used up by testing). Did: tested other models on the key (2.0-flash gone, flash-latest and 3.8-flash 503 busy, 3.8-flash-lite not found, 2.5-flash-lite OK); flash-lite rejects thinking_level low (min budget 512) so geminiCall omits it for -lite models; quality on the Telugu consultation same (all lines English). .env LLM_MODEL=gemini-2.5-flash-lite, API restarted; /api/summarize 200 in 2.3 s. Form now says why: rate_limited (429) and busy (503) reasons with their own messages. Tests 1246/1247 (trust.test env only), lint clean. Not pushed.
+
+[2026-11-30] User: (screenshot: Issue split into many lines, each with Accept/Edit/Ignore) "now also it is filling like this only and it should fill the entire form and should keep one button at the bottem for acepting". Did: form lines are compact (text, small source/Translated/quote line, small pencil Edit and x Remove); one "Accept all N" button at the end of the form (engine acceptAllNotes); read-back gate wording updated. Prompt: symptoms said together = one complaint line; include the sentence before when it holds the duration and translate it too; keep certainty ("ho sakta hai" -> "Possible viral infection."); few complete lines; no added numbers. Validator: a translation may not bring a number the words lack (numbers from the quote or the sentence just before only; English number words only on the English side, "at once" ignored; Hindi "do" no longer read in "Do not"); a leading "Em ledu," / "Kuch nahi," is filler, not a "no"; "unwell/unable/..." count as keeping a "no". Real Gemini x3 on the Hindi consultation: "Possible viral infection." / "Not feeling well for 3 days, with headache, fever, body pain and mild cough." / "Drink warm water." / "Do not take cold water and ice cream." / "Take rest." / "Come back after 5 days." Chrome: one Accept all button. Tests 1250/1251, lint clean. Not pushed.
+
+[2026-11-30] User: "insted of the foods to avoid make it things to avoid". Did: field label "Things to avoid" (hint: cold drinks, oily food, phone before sleep); record label too. src/rx tests pass. Not pushed.
+
+[2026-11-30] User: "when the dicter fills the new priscription it should be able to create new patient". Did: "Start prescription" on the form now calls POST /api/patients first (createPatient): new number -> patient created in the clinic at once ("X added to your patients", appears in Patients); known number + same name -> existing patient opened with health details loaded ("already your patient"); known number + other name -> "This number belongs to Y … Use Y or check the number" (button retries with Y); number_locked / too_many_profiles messages. Then the prescription starts (engine new patient, carried transcript/notes kept), server id/consent/opt-in/details set. Verified in Chrome: all three cases. src 471/471, lint clean. Not pushed.
+
+[2026-11-30] User: "at the end, the consultation button: if the doctor clicks it, the consultation should be ended, and the patient should get the prescription and all as a WhatsApp prescription in a WhatsApp message. The prescription should be in the format of a PDF. If the person does not exist in the database (it's a new person), then it should create a new patient." Did: server/prescriptionPdf.ts (pdfkit, Noto fonts, patient language + Latin): clinic, doctor, date, title, patient (masked phone), issue, medicines (Rx, planLine), foods to eat, things to avoid, doctor's advice (patientText when checked), follow-up (card, else note), footer. New outbox attachment rx_pdf (document, only inside the 24 h window); sendPlanMessages queues it right after the plan text (caption "Your prescription from Dr X", strings in 5 languages). "End consultation" button (bottom bar, replaces Done · read back, and at the end of the form): stops the mic, waits for the last transcription, fills the form once more, opens the read-back; read-back says the plan, the PDF and reminders go on WhatsApp. New patient: created at Start prescription (earlier change) and by the send (server upsert). Gemini: gemini-2.5-flash-lite also hit 20/day; 3.5-flash too slow (20 s, > 25 s timeout under load); .env now LLM_MODEL=gemini-3.5-flash-lite (3 s, same quality). Tests 1250/1251 (records test counts records PDFs only; new rx PDF test), lint clean. E2E rerun queued (OTP limit). Not pushed.
+
+[2026-11-30] E2E of End consultation found a bug: pasted consultation text ran through typed dictation, whose leading part was merged into the last medicine card (Paracetamol dose became CHECK, a half follow-up card appeared), so the read-back could not open and End looked dead. Fix: Type-here text of 6+ words goes through handleHeard (read like speech: only clearly prescribed medicines become cards, never merged), then fills; End consultation now scrolls to a card that needs the doctor and says so. Rerun in Chrome: new patient "Priya Sharma added to your patients" -> pasted Hindi consultation -> Accept all -> End consultation -> read-back -> Confirm & send; patient tapped I agree -> Hindi consent request, plan (Paracetamol, follow-up, avoid, advice), then the prescription PDF (status sent; Hindi PDF checked: clinic, doctor, date, patient, issue, Rx, avoid, advice, follow-up, footer). src 471/471, lint clean. Not pushed.
+
+[2026-11-30] User: "when the docter is typeing the medicine why is it not fillig(adding there)". Cause: before a patient was set, the form's medicines box was disabled and a medicine typed in Type-here was only kept as conversation text: no card, no message, nothing added after the patient was set. (With a patient, typed medicines already became cards; "once daily"/"twice a day" without times ask for the time by design.) Fix: medicines typed before the patient are held (session.pendingMeds), shown in the Medicines field as "becomes a card when you set the patient", Rem says "Noted. It becomes a card when you set the patient."; newPatient turns them into cards (not re-recorded in the transcript). Medicines box enabled before a patient. Type-here: several sentences before a patient are split; medicine sentences held, the rest kept as conversation; with a patient several sentences are read like speech, one line as dictation. Verified in Chrome: held Azithromycin + Dolo 650 became cards when the patient was set. src 472/472, lint clean. Not pushed.
+
+[2026-11-30] User: "when i typed the missing value of the times and medicine and hit save it is not updateing there" (card Paracetamol 500 mg, times + duration missing). Cause: the card's "Type the missing value" answered only the first missing field (times) through Rem's question: "1-0-1 for 5 days" dropped the days (card stayed NEEDS INPUT), "5 days" was rejected as not a time, "twice a day …" rejected; the refusal showed only in the transcript. Fix: engine fillMissing(itemId, text): reads the typed text with the card's name and dose (reparseSegment), applies times, days and frequency together, keeps what the card had, clears the card's open question; unreadable text gets a clear example. Card box shows an example for what is missing ("e.g. 1-0-1 after food for 5 days"); a bare dose still goes to typeDose. Chrome: Paracetamol 500 mg NEEDS INPUT -> typed "1-0-1 after food for 5 days" -> CLEAR, 8:00 AM / 8:30 PM, 5 days; form updated. src 476/476, lint clean. Not pushed.
+
+[2026-11-30] User: "push the code to github". Did: key scan clean (.env, CLAUDE.md, currentTask.md ignored), main unchanged, committed all changes on feat/prescription-pad-sarvam and pushed (updates PR #2).

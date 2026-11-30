@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { handleDoctorText as say } from '../engine';
 import { itemStatus, newItem, syncItem } from '../lib/item';
@@ -144,6 +144,23 @@ describe('confirm sheet', () => {
     open({ consentGiven: true, readbackDone: true });
     expect(screen.queryByLabelText(/Patient agreed to get WhatsApp messages/)).toBeNull();
     await waitFor(() => expect((screen.getByRole('button', { name: /Confirm & send/ }) as HTMLButtonElement).disabled).toBe(false));
+  });
+
+  it('shows the reminders that will be set, and Confirm stays locked until every filled-in line is accepted or ignored', async () => {
+    stub([]);
+    const note = { id: 'n1', group: 'avoid' as const, text: 'avoid oily food', quote: 'avoid oily food', source: 'photo' as const, state: 'new' as const };
+    store.set((s) => ({ session: { ...s.session, notes: [note] } }));
+    open({ consentGiven: true, readbackDone: true });
+    // Re-applied after open(), which resets the session's items.
+    act(() => store.set((s) => ({ session: { ...s.session, notes: [note] } })));
+    expect(within(screen.getByLabelText('Reminders that will be set')).getByText(/8:30 PM/)).toBeTruthy();
+    const confirm = screen.getByRole('button', { name: /Confirm & send/ }) as HTMLButtonElement;
+    await waitFor(() => expect(screen.queryByText(/Checking what this plan replaces/)).toBeNull());
+    expect(confirm.disabled).toBe(true);
+    expect(screen.getAllByText(/Accept all/).length).toBeGreaterThan(0);
+    act(() => store.set((s) => ({ session: { ...s.session, notes: [{ ...note, state: 'accepted' }] } })));
+    await waitFor(() => expect(confirm.disabled).toBe(false));
+    expect(within(screen.getByLabelText('Advice sent to the patient')).getByText(/avoid oily food/)).toBeTruthy();
   });
 
   it('previews the patient message in the patient language, marked as preview only', async () => {

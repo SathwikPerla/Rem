@@ -2,7 +2,13 @@ import { io } from './core';
 import { handleDoctorText, handleHeard } from './engine';
 import { Listener, recognitionSupported, speak, stopSpeaking } from './lib/speech';
 import { WisprListener, speechCfg, speechPath, WISPR_CONFIDENCE } from './lib/wispr';
-import { setUi, store } from './state';
+import { setUi } from './state';
+
+/**
+ * The doctor never picks a speech language. Wispr detects it per clip. Chrome's built-in speech (no Wispr key) cannot detect and needs
+ * one, so it listens as Indian English, which also writes Hinglish in Latin letters, the form Rem's parser reads best.
+ */
+export const BROWSER_SPEECH_LANG = 'en-IN';
 
 export const NOISY_BANNER = 'Too noisy, move closer to the mic or type below.';
 
@@ -18,7 +24,7 @@ let doctorMic: Listener | null = null;
 
 function ensure(): Listener {
   doctorMic ??= new Listener({
-    lang: store.get().doctor.languageProfile,
+    lang: BROWSER_SPEECH_LANG,
     continuous: true,
     onInterim: (t) => setUi({ interim: t }),
     onFinal: (t, c) => {
@@ -75,11 +81,8 @@ export function toggleDoctorMic() {
     return;
   }
   const m = ensure();
-  m.opts.lang = store.get().doctor.languageProfile;
   if (m.listening) m.stop();
   else m.start();
 }
 
-export function setDoctorMicLang(lang: string) {
-  doctorMic?.setLang(lang);
-}
+

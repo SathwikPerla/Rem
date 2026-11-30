@@ -55,7 +55,7 @@ describe('groundConsult (rule 1: only what was said)', () => {
     expect(groundConsult({ ...empty, medicines: [{ quote: 'amoxicillin 500' }] }, 'allergic to amoxicillin 500').medicineQuotes).toEqual(['allergic to amoxicillin 500']);
   });
   it.each([null, 'text', 7, { complaints: 'x' }, { complaints: [null, 5] }])('survives a malformed answer: %j', (raw) => {
-    expect(groundConsult(raw, SAID)).toEqual({ notes: [], medicineQuotes: [] });
+    expect(groundConsult(raw, SAID)).toEqual({ notes: [], medicineQuotes: [], photoMedicines: [] });
   });
 });
 
@@ -86,8 +86,13 @@ describe('advice that says "do not" cannot lose it', () => {
     ['avoid oily food', 'oily food'],
     ['stop smoking from today', 'smoking'],
     ['quit alcohol', 'alcohol'],
-  ])('"%s" does not become "%s"', (said, text) => {
-    expect(groundConsult({ ...empty, advice: [n(text, text)] }, said).notes).toEqual([]);
+  ])('"%s" never becomes "%s": a kept line is the full words, "do not" included, and the cut wording is not even offered as its meaning', (said, text) => {
+    const notes = groundConsult({ ...empty, advice: [n(text, text)] }, said).notes;
+    for (const x of notes) {
+      expect(x.text).not.toBe(text);
+      expect(said).toContain(x.text);
+      expect(x.meaning).toBeUndefined();
+    }
   });
   it('keeps the advice when the note keeps the "do not"', () => {
     expect(groundConsult({ ...empty, advice: [n('tel wala khana mat khao', 'tel wala khana mat khao')] }, 'tel wala khana mat khao').notes.map((x) => x.text)).toEqual(['tel wala khana mat khao']);
@@ -109,7 +114,7 @@ describe('the prompt and the validator agree', () => {
   it.each(EXAMPLES.map((x, i) => [i + 1, x] as const))('every note in prompt example %i survives', (_i, x) => {
     const answer = x.answer as Record<string, { text: string; quote: string }[]>;
     const wanted = NOTE_GROUPS.flatMap((g) => (answer[g] ?? []).map((a) => `${g}: ${a.text}`));
-    expect(groundConsult(x.answer, x.transcript).notes.map((a) => `${a.group}: ${a.text}`)).toEqual(wanted);
+    expect(groundConsult(x.answer, x.transcript, { photo: !!x.photo, language: 'hi' }).notes.map((a) => `${a.group}: ${a.text}`)).toEqual(wanted);
     expect(SYSTEM_PROMPT).toContain(x.transcript);
   });
   it.each(CASES.map((c) => [c.name, c] as const))('keeps a good answer for: %s', (_name, c) => {
@@ -138,11 +143,23 @@ describe('the Gemini request', () => {
     expect(url).toMatch(/\/interactions$/);
     expect(url).not.toContain('k-test');
     expect(init.headers['x-goog-api-key']).toBe('k-test');
-    expect(JSON.parse(init.body as string)).toMatchObject({ store: false, model: 'gemini-4-hydrogen', input: 'fever' });
+    const body = JSON.parse(init.body as string);
+    expect(body).toMatchObject({ store: false, model: 'gemini-4-hydrogen' });
+    expect(body.input).toEqual([{ type: 'text', text: expect.stringContaining('Transcript:\nfever') }]);
+  });
+  it('sends photos as images and a PDF as a document, with the patient language', async () => {
+    Object.assign(env, { LLM_API_KEY: 'k-test', LLM_MODEL: 'gemini-2.5-flash' });
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ steps: [{ type: 'model_output', content: [{ type: 'text', text: JSON.stringify(empty) }] }] })));
+    vi.stubGlobal('fetch', fetchMock);
+    await geminiCall('', new AbortController().signal, { photos: [{ mime: 'image/jpeg', data: 'AAAA' }, { mime: 'application/pdf', data: 'BBBB' }], language: 'te' });
+    const body = JSON.parse((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as string);
+    expect(body.model).toBe('gemini-2.5-flash');
+    expect(body.input[0].text).toContain('Patient language: Telugu');
+    expect(body.input.slice(1)).toEqual([{ type: 'image', data: 'AAAA', mime_type: 'image/jpeg' }, { type: 'document', data: 'BBBB', mime_type: 'application/pdf' }]);
   });
   it('a provider error or a timeout is "failed", never a throw, and logs no content', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    expect(await organiseConsult('fever', [], async () => { throw new Error('gemini_http_429'); })).toEqual({ ok: false, reason: 'failed' });
+    expect(await organiseConsult('fever', [], async () => { throw new Error('gemini_http_500'); })).toEqual({ ok: false, reason: 'failed' });
     expect(await organiseConsult('secret words', [], () => new Promise(() => {}), 30)).toEqual({ ok: false, reason: 'failed' });
     expect(JSON.stringify(warn.mock.calls)).not.toMatch(/secret|fever/);
     warn.mockRestore();
@@ -174,6 +191,12 @@ describe('notes in the patient record', () => {
     expect((await post(w.cookies.ownerA, '/api/summarize', { transcript: 'fever' }).expect(200)).body).toEqual({ ok: false, reason: 'key_rejected' });
     vi.restoreAllMocks();
   });
+  it.each([['gemini_http_429', 'rate_limited'], ['gemini_http_503', 'busy'], ['gemini_http_500', 'failed']])('tells a used-up free limit and a busy model apart (%s -> %s)', async (err, reason) => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    consultHook.call = async () => { throw new Error(err); };
+    expect((await post(w.cookies.ownerA, '/api/summarize', { transcript: 'fever' }).expect(200)).body).toEqual({ ok: false, reason });
+    vi.restoreAllMocks();
+  });
   it('says when no key is set', async () => {
     expect((await post(w.cookies.ownerA, '/api/summarize', { transcript: 'fever' }).expect(200)).body).toEqual({ ok: false, reason: 'not_configured' });
   });
@@ -181,7 +204,7 @@ describe('notes in the patient record', () => {
     const seen: string[] = [];
     consultHook.call = async (t) => (seen.push(t), { ...empty, allergies: [n('penicillin', 'allergic to penicillin'), n('sulfa', 'allergic to sulfa')] });
     const r = await post(w.cookies.ownerA, '/api/summarize', { transcript: 'Ramesh is allergic to penicillin. call 9876543210', names: [WORLD.patientName] }).expect(200);
-    expect(r.body.notes).toEqual([{ ...note, quote: 'is allergic to penicillin' }]);
+    expect(r.body.notes).toEqual([{ ...note, quote: 'is allergic to penicillin', source: 'voice' }]);
     expect(seen[0]).not.toMatch(/ramesh|9876543210/i);
     await post(w.cookies.deskA, '/api/summarize', { transcript: 'fever' }).expect(403);
   });

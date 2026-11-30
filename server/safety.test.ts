@@ -18,8 +18,12 @@ const flags = () => db.flag.findMany({ orderBy: { createdAt: 'asc' } });
 const flagText = (f: { textEnc: string | null }) => decrypt(f.textEnc!);
 
 const MON_TO_SAT = Object.fromEntries(['mon', 'tue', 'wed', 'thu', 'fri', 'sat'].map((d) => [d, [{ open: '09:00', close: '13:00' }, { open: '17:00', close: '20:00' }]]));
-// 2026-11-30 is a Monday. Clinic hours are Asia/Kolkata (UTC+5:30).
-const at = (hhmm: string, day = '2026-11-30') => new Date(`${day}T${hhmm}:00+05:30`);
+// A Monday that is always in the future: messages are stamped with the real time when queued, so a fixed past date would leave
+// them "not due yet" at the test's clock (a fixed 2026-11-30 broke these tests from that morning on). Clinic hours are Asia/Kolkata.
+const dayAfter = (days: number) => { const d = new Date(Date.now() + 2 * 86_400_000); while (d.getUTCDay() !== 1) d.setUTCDate(d.getUTCDate() + 1); d.setUTCDate(d.getUTCDate() + days); return d.toISOString().slice(0, 10); };
+const MONDAY = dayAfter(0);
+const SATURDAY = dayAfter(5);
+const at = (hhmm: string, day = MONDAY) => new Date(`${day}T${hhmm}:00+05:30`);
 
 beforeEach(async () => {
   await resetDb();
@@ -102,7 +106,7 @@ describe('the order and honesty of the reply', () => {
     expect((await reply()).at(-1)).toContain('opens at 5:00 PM');
     await say(PHONE, 'chest pain', {}, at('21:00')); // after closing: tomorrow 9 AM
     expect((await reply()).at(-1)).toMatch(/opens on Tuesday at 9:00 AM/);
-    await say(PHONE, 'chest pain', {}, at('21:00', '2026-12-05')); // Saturday night: Sunday is closed, Monday it opens
+    await say(PHONE, 'chest pain', {}, at('21:00', SATURDAY)); // Saturday night: Sunday is closed, Monday it opens
     expect((await reply()).at(-1)).toMatch(/opens on Monday at 9:00 AM/);
   });
   it('during OPD hours there is no closed line', async () => {

@@ -1,7 +1,7 @@
 import { api } from '../api';
 import { io } from '../core';
 import type { ParseOutput } from '../lib/parser';
-import type { Item, Lang, PatientDetails } from '../types';
+import type { Item, Lang, PatientDetails, SessionPhoto } from '../types';
 import type { OrganiseResult, VisitPayload, VisitResult } from '../live';
 
 /** The Live Rx screen's contract with the server. Screens never build a request by hand. */
@@ -42,6 +42,14 @@ export async function ensurePatient(p: { name: string; phone: string; language: 
   const r = await api<{ patient?: { id: string; consent: string }; error?: string }>('POST', '/api/patients', p);
   if (r.ok && r.data.patient) return r.data.patient;
   return r.status === 409 && r.data.error === 'name_mismatch' ? 'name_mismatch' : null;
+}
+
+/** Adds the patient to the clinic now (or finds them by number), so they are in Patients from the start of the prescription. */
+export async function createPatient(p: { name: string; phone: string; language: Lang }): Promise<
+  { ok: true; id: string; consent: string; created: boolean } | { ok: false; existingName?: string; error: string }> {
+  const r = await api<{ patient?: { id: string; consent: string }; error?: string; existingName?: string }>('POST', '/api/patients', p);
+  if (r.ok && r.data.patient) return { ok: true, id: r.data.patient.id, consent: r.data.patient.consent, created: r.status === 201 };
+  return { ok: false, error: r.data?.error ?? 'failed', existingName: r.data?.existingName };
 }
 
 export async function patientConsent(patientId: string): Promise<string | null> {
@@ -89,8 +97,9 @@ async function undo(visitId: string): Promise<'ok' | 'too_late' | 'failed'> {
   return r.ok ? 'ok' : r.status === 409 ? 'too_late' : 'failed';
 }
 
-async function organise(transcript: string, names: string[]): Promise<OrganiseResult> {
-  const r = await api<OrganiseResult>('POST', '/api/summarize', { transcript: transcript.slice(-60000), names });
+async function organise(transcript: string, names: string[], extra: { photos?: SessionPhoto[]; language?: Lang } = {}): Promise<OrganiseResult> {
+  const photos = (extra.photos ?? []).map(({ mime, data }) => ({ mime, data }));
+  const r = await api<OrganiseResult>('POST', '/api/summarize', { transcript: transcript.slice(-60000), names, photos, language: extra.language });
   return r.ok ? r.data : { ok: false, reason: 'failed' };
 }
 

@@ -204,7 +204,7 @@ export default function PatientDetail({ id }: { id: string }) {
       )}
       {toast && <Banner tone="good" icon="check" role="status">{toast}</Banner>}
 
-      <div role="tablist" aria-label="Patient" className="flex gap-1 overflow-x-auto border-b border-line">
+      <div role="tablist" aria-label="Patient" className="flex flex-wrap gap-1 border-b border-line">
         {TABS.map((t) => (
           <button key={t.key} role="tab" id={`tab-${t.key}`} aria-selected={tab === t.key} aria-controls={`panel-${t.key}`} onClick={() => setTab(t.key)} className={`min-h-12 whitespace-nowrap px-4 text-base font-medium ${tab === t.key ? 'border-b-2 border-primary text-primary' : 'text-muted hover:text-ink'}`}>{t.label}</button>
         ))}

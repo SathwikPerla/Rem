@@ -5,6 +5,8 @@ import { useOnline, useQuery } from '../query';
 import { Link, navigate, paths, useRoute, type Route } from '../router';
 import UrgentInterstitial from '../screens/UrgentInterstitial';
 import { useSession } from '../session';
+import { toggleDoctorMic } from '../../mic';
+import { useStore } from '../../state';
 import { Icon, type IconName } from '../ui/Icon';
 import { Banner } from '../ui/kit';
 import { ThemeSwitch, ThemeToggle } from '../ui/ThemeToggle';
@@ -73,6 +75,7 @@ function Sidebar({ items, name }: { items: NavItem[]; name: string }) {
 
 function BottomNav({ owner }: { owner: boolean }) {
   const route = useRoute();
+  const listening = useStore((s) => s.ui.listening);
   const Item = ({ to, label, icon, names, badge }: { to: string; label: string; icon: IconName; names: Route['name'][]; badge?: ReactNode }) => {
     const active = names.includes(route.name);
     return (
@@ -86,11 +89,16 @@ function BottomNav({ owner }: { owner: boolean }) {
     <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 flex items-end border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
       <Item to={paths.today()} label="Today" icon="today" names={['today']} />
       <Item to={paths.patients()} label="Patients" icon="patients" names={['patients', 'patient']} />
-      {owner ? (
+      {owner ? (route.name === 'new' ? (
+        // On the prescription screen the big mic starts and stops listening, like the mic on the page.
+        <button type="button" onClick={() => toggleDoctorMic()} aria-pressed={listening} aria-label={listening ? 'Stop listening' : 'Start listening'} className={`relative -top-4 mx-1 flex h-16 w-16 shrink-0 items-center justify-center rounded-full text-white shadow-lg ring-4 ring-bg ${listening ? 'animate-pulse bg-rose-600' : 'bg-primary hover:bg-primary-hover'}`}>
+          <Icon name="mic" className="h-8 w-8" />
+        </button>
+      ) : (
         <Link to={paths.new()} aria-label="New prescription" className="relative -top-4 mx-1 flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-primary text-white shadow-lg ring-4 ring-bg hover:bg-primary-hover">
           <Icon name="mic" className="h-8 w-8" />
         </Link>
-      ) : null}
+      )) : null}
       {owner && <Item to={paths.inbox()} label="Inbox" icon="inbox" names={['inbox']} badge={<InboxCount />} />}
       <Item to={paths.more()} label="More" icon="more" names={['more', 'settings', 'clinic', 'practice', 'help']} />
     </nav>

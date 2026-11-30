@@ -22,6 +22,12 @@ const Env = z.object({
   APP_ORIGIN: z.string().default('http://127.0.0.1:5173'),
   /** console = print the OTP to the server log (development); whatsapp = send via an authentication template. */
   OTP_CHANNEL: z.enum(['console', 'whatsapp']).default('console'),
+  /**
+   * Demo login for a hosted demo (hackathon judges): this one 10-digit phone logs in with the fixed 6-digit DEMO_LOGIN_CODE, and no code is
+   * sent. Every other phone is unchanged. Allowed in production on purpose; leave both unset for real clinics.
+   */
+  DEMO_LOGIN_PHONE: z.preprocess((v) => (v === '' ? undefined : v), z.string().regex(/^[6-9]\d{9}$/).optional()),
+  DEMO_LOGIN_CODE: z.preprocess((v) => (v === '' ? undefined : v), z.string().regex(/^\d{6}$/).optional()),
 
   WHATSAPP_TOKEN: z.string().optional(),
   WHATSAPP_PHONE_NUMBER_ID: z.string().optional(),

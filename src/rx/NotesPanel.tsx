@@ -288,7 +288,7 @@ function PatientEntry({ onStart }: { onStart?: StartPatient }) {
     <>
     <form aria-label="Patient" className="mt-2 flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); if (ok) void start(); }}>
       <input aria-label="Patient name" placeholder="Patient name" className={`min-h-11 min-w-40 flex-[2] rounded-lg border border-slate-300 bg-white px-3 text-base${autoRing(filled.includes('name'))}`} value={name} onChange={(e) => setName(e.target.value)} />
-      <input aria-label="Patient phone" placeholder="Phone (10 digits)" inputMode="numeric" className={`num min-h-11 min-w-36 flex-[1.4] rounded-lg border border-slate-300 bg-white px-3 text-base${autoRing(filled.includes('phone'))}`} value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))} />
+      <input aria-label="Patient phone" placeholder="Phone number" inputMode="numeric" className={`num min-h-11 min-w-36 flex-[1.4] rounded-lg border border-slate-300 bg-white px-3 text-base${autoRing(filled.includes('phone'))}`} value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))} />
       <select aria-label="Reminder language" className={`min-h-11 rounded-lg border border-slate-300 bg-white px-2 text-base${autoRing(filled.includes('language'))}`} value={lang} onChange={(e) => setLang(e.target.value as Lang)}>
         <option value="">Language</option>
         {LANGS.map((l) => <option key={l} value={l}>{LANG_NAME[l]}</option>)}

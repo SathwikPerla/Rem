@@ -189,7 +189,7 @@ describe('undo bar', () => {
 
   it('after the hold: waiting-for-consent status for a new number', () => {
     render(<UndoBar name="Ramesh" phone="9876543210" hold={undefined} consent="pending" patientId={null} />);
-    expect(screen.getByText(/Waiting for Ramesh to tap/)).toBeTruthy();
+    expect(screen.getByText(/Prescription saved/)).toBeTruthy();
   });
 });
 

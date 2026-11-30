@@ -86,12 +86,22 @@ One click runs a scripted case. It covers the 9 from the spec plus the remaining
 
 Same screen, with a **Demo (browser)** / **Live (server)** switch in the top bar. Live mode adds a backend, doctor login, real WhatsApp, a scheduler and a dashboard. Demo mode is unchanged and needs no server.
 
+## Quick start with Docker (one command)
+
+Needs only Docker Desktop running.
+
+```bash
+docker compose up --build        # or: npm run docker
+```
+
+Open http://localhost:8080. This starts Postgres, applies the migrations, adds a demo clinic, and runs the API (with the web app) and the worker. Log in as **9000000001** (doctor) or **9000000002** (front desk); any other number signs up as a new doctor with their own clinic. The login code is printed in the API log: `docker compose logs -f api`. API keys (Gemini, Sarvam, Twilio, ...) come from your `.env` if you have one; without it the app runs with mock messaging and no AI fill. Stop with `docker compose down` (add `-v` to delete the database). `REM_SEED=false` skips the demo clinic; `REM_API_PORT` / `REM_PG_PORT` change the ports (the database is published on 5433, so it never clashes with a local Postgres).
+
 ## Run it (mock WhatsApp: no Meta account needed)
 
 ```bash
 npm install
 # PostgreSQL 18 is needed. The defaults match docker-compose.yml (user rem, password rem):
-docker compose up -d db            # or use your own Postgres and set DATABASE_URL and TEST_DATABASE_URL in .env (see .env.example)
+docker compose up -d db            # Postgres on localhost:5433 (then use port 5433 in DATABASE_URL / TEST_DATABASE_URL), or use your own Postgres (see .env.example)
 cp .env.example .env
 npm run db:create                  # creates the rem_dev database if it is missing
 npm run db:deploy                  # applies the migrations

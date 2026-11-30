@@ -68,9 +68,12 @@ const isDemoPhone = (phone: string) => !!env.DEMO_LOGIN_PHONE && !!env.DEMO_LOGI
 let demoMisses: number[] = [];
 export const resetDemoLogin = () => { demoMisses = []; };
 
-/** Creates and sends a login code. Returns false when the phone has asked for too many in 10 minutes. */
-export async function sendLoginCode(phone: string): Promise<boolean> {
-  if (isDemoPhone(phone)) return true;
+/** Show the login code on the login screen: only when codes are not really sent (OTP_CHANNEL=console) and never in production. */
+export const showLoginCode = () => env.OTP_CHANNEL === 'console' && !isProd;
+
+/** Creates and sends a login code. Returns false when the phone asked too often; otherwise the code itself when it is shown on screen. */
+export async function sendLoginCode(phone: string): Promise<false | { code?: string }> {
+  if (isDemoPhone(phone)) return {};
   const ph = lookupHash(phone);
   const recent = await db.otpCode.count({ where: { phoneHash: ph, createdAt: { gt: new Date(Date.now() - 10 * 60_000) } } });
   if (recent >= 3) return false;
@@ -79,7 +82,7 @@ export async function sendLoginCode(phone: string): Promise<boolean> {
   // Queued like every other message; the worker sends it with the authentication template.
   if (env.OTP_CHANNEL === 'whatsapp') await enqueue({ to: { phone }, language: 'en', class: 'otp', side: 'doctor', text: 'Rem login code', template: { name: 'otp', params: [code] }, expiresAt: new Date(Date.now() + OTP_MINUTES * 60_000) });
   else if (!isProd) log.devLoginCode(maskPhone(phone), code);
-  return true;
+  return showLoginCode() ? { code } : {};
 }
 
 /** Checks a login code: five tries, expires, works once. */

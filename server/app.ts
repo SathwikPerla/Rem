@@ -21,7 +21,10 @@ export function createApp(options: AppOptions = {}) {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
-  app.use(helmet());
+  // "Use https" headers (HSTS, upgrade-insecure-requests) only when the app is served over https. On http://localhost (Docker, dev) Safari
+  // obeys them, asks for the app's scripts over https and shows a blank page; Chrome happens to exempt localhost.
+  const https = env.APP_ORIGIN.startsWith('https://');
+  app.use(helmet({ strictTransportSecurity: https, contentSecurityPolicy: { directives: { upgradeInsecureRequests: https ? [] : null } } }));
   app.use(requestId);
 
   app.use(healthRouter, opsRouter(env.OPS_METRICS_TOKEN)); // /healthz /readyz, and /metrics /ops/alerts behind OPS_METRICS_TOKEN

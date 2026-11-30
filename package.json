@@ -20,7 +20,9 @@
     "db:reset": "prisma migrate reset --force",
     "lint": "eslint .",
     "worker": "tsx server/worker.ts",
-    "worker:watch": "tsx watch server/worker.ts"
+    "worker:watch": "tsx watch server/worker.ts",
+    "docker": "docker compose up --build",
+    "docker:down": "docker compose down"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.12.0",

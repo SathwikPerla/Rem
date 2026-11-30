@@ -17,8 +17,7 @@ RUN npm ci
 COPY . .
 RUN npx prisma generate && npm run build
 
-# Production dependencies only. The server runs TypeScript through tsx, which is a regular dependency for that reason
-# (as a dev dependency `--omit=dev` dropped it and the image could not start).
+# Production dependencies only (tsx, which runs the TypeScript server, is a regular dependency).
 FROM base AS prod-deps
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force

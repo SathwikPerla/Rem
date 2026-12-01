@@ -14,7 +14,7 @@ function Box({ label, value, numeric, onSave }: { label: string; value: string; 
   return (
     <label className="block text-sm text-muted">{label}
       <input
-        className={field} inputMode={numeric ? 'decimal' : 'text'} value={draft ?? value}
+        className={field} inputMode={numeric ? 'decimal' : 'text'} value={draft ?? value} placeholder="Not set"
         onChange={(e) => setDraft(e.target.value)}
         onBlur={() => { if (draft !== null) onSave(draft); setDraft(null); }}
         onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
@@ -29,10 +29,12 @@ export default function DetailsCard() {
   const name = useStore((s) => s.patients.find((p) => p.id === s.session.patientId)?.name);
   const save = (patch: Partial<PatientDetails>) => patchSession((s) => ({ details: { ...emptyDetails(), ...s.details, ...patch } }));
   const num = (v: string, lo: number, hi: number) => { const n = Number(v); return v.trim() && n >= lo && n <= hi ? n : undefined; };
+  const missing = [d.age === undefined && 'age', d.weightKg === undefined && 'weight', d.heightCm === undefined && 'height', !d.conditions.length && 'health conditions', !d.allergies.length && 'allergies'].filter(Boolean);
   return (
     <Card aria-label="Patient details">
       <h2 className="text-base font-semibold text-ink">Patient details{name ? `: ${name}` : ''}</h2>
       {d.allergies.length > 0 && <p className="mt-1 rounded-lg bg-urgent-soft px-2 py-1 text-base font-medium text-rose-800">Allergies: {d.allergies.join(', ')}</p>}
+      {!!missing.length && <p className="mt-1 text-sm text-amber-900">Not set: {missing.join(', ')}.</p>}
       <div className="mt-2 grid grid-cols-3 gap-2">
         <Box label="Age (years)" numeric value={d.age?.toString() ?? ''} onSave={(v) => save({ age: num(v, 0, 120) })} />
         <Box label="Weight (kg)" numeric value={d.weightKg?.toString() ?? ''} onSave={(v) => save({ weightKg: num(v, 1, 300) })} />

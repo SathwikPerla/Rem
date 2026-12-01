@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api } from '../api';
+import { clearDrafts } from '../rx/draft';
 import { auth, type ClinicSettings, type Me } from './client';
 import { setSpeechProvider } from '../lib/wispr';
 import { clearQueryCache } from './query';
@@ -83,6 +84,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     },
     logout: async () => {
       await auth.logout();
+      clearDrafts();
       clearQueryCache();
       setMe(null);
       setClinicState(null);

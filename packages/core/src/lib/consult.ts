@@ -150,6 +150,7 @@ const NUMBER_WORDS: Record<string, number> = {
   one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, once: 1, twice: 2, thrice: 3, half: 0.5,
   ek: 1, do: 2, teen: 3, char: 4, chaar: 4, paanch: 5, panch: 5, chhe: 6, saat: 7, aath: 8, nau: 9, das: 10, aadha: 0.5,
   okati: 1, oka: 1, rendu: 2, moodu: 3, mudu: 3, naalugu: 4, aidu: 5, aaru: 6, eedu: 7, enimidi: 8, tommidi: 9, padi: 10, ara: 0.5,
+  araganta: 0.5, aragantha: 0.5,
   onnu: 1, moonu: 3, naalu: 4, anju: 5, ondu: 1, eradu: 2, mooru: 3, nalku: 4,
 };
 const EN_NUMBER_WORDS = new Set(['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'once', 'twice', 'thrice', 'half']);

@@ -98,17 +98,18 @@ export function DosesTab({ detail }: { detail: Detail }) {
 export function HealthTab({ detail }: { detail: Detail }) {
   const { details, visits } = detail.health;
   const facts = [
-    details.age !== undefined && `Age ${details.age}`,
-    details.weightKg !== undefined && `Weight ${details.weightKg} kg`,
-    details.heightCm !== undefined && `Height ${details.heightCm} cm`,
-  ].filter(Boolean);
+    details.age !== undefined ? `Age ${details.age}` : 'Age not set',
+    details.weightKg !== undefined ? `Weight ${details.weightKg} kg` : 'Weight not set',
+    details.heightCm !== undefined ? `Height ${details.heightCm} cm` : 'Height not set',
+  ];
   if (!hasDetails(details) && !visits.length) return <EmptyState icon="calendar" title="Nothing recorded yet">Details and consultation notes appear here after a prescription.</EmptyState>;
   return (
     <>
       <Card aria-label="Patient details">
         {details.allergies.length > 0 && <p className="rounded-lg bg-urgent-soft px-2 py-1 text-base font-medium text-rose-800">Allergies: {details.allergies.join(', ')}</p>}
-        {facts.length > 0 && <p className="num mt-1 text-base">{facts.join(' · ')}</p>}
-        {details.conditions.length > 0 && <p className="mt-1 text-base">Health conditions: {details.conditions.join(', ')}</p>}
+        <p className="num mt-1 text-base">{facts.join(' · ')}</p>
+        <p className="mt-1 text-base">Health conditions: {details.conditions.join(', ') || 'not set'}</p>
+        {!details.allergies.length && <p className="mt-1 text-base">Allergies: not set</p>}
       </Card>
       {visits.map((v) => (
         <Card key={v.id}>

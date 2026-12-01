@@ -451,7 +451,7 @@ async function newPatient(applied: string) {
   }
   // What was heard, filled in or photographed before the patient was named belongs to this consultation: it is kept, not wiped.
   const prev = st.session;
-  const carried = !prev.patientId && prev.phase !== 'sent' ? { transcript: prev.transcript, notes: prev.notes, notesRun: prev.notesRun, photos: prev.photos, skipped: prev.skipped } : {};
+  const carried = !prev.patientId && prev.phase !== 'sent' ? { transcript: prev.transcript, notes: prev.notes, notesRun: prev.notesRun, photos: prev.photos, skipped: prev.skipped, details: prev.details } : {};
   const held = !prev.patientId && prev.phase !== 'sent' ? prev.pendingMeds ?? [] : [];
   store.set({
     session: {
@@ -462,6 +462,8 @@ async function newPatient(applied: string) {
   });
   // Follow-ups and routines accepted before there was a patient become cards now.
   for (const n of carried.notes ?? []) if (n.state === 'accepted') void cardsFromNote(n);
+  // Lines filled in before the language was known are filled again, so the patient gets them in that language.
+  if (patient.language && patient.language !== 'en' && carried.notes?.length) void organiseNotes();
   const q = nextQuestion();
   if (q) {
     patchSession({ pending: q.pending });
@@ -649,6 +651,8 @@ async function finishDictation() {
 
 export const acceptedNotes = (notes: SessionNote[] = []) => notes.filter((n) => n.state === 'accepted').map(({ group, text, quote, source, patientText }) => ({ group, text, quote, ...(source ? { source } : {}), ...(patientText ? { patientText } : {}) }));
 const noteKey = (n: { group: string; text: string }) => `${n.group}:${n.text.toLowerCase()}`;
+/** The words a line was made from: the same words filled in again (worded a little differently) are the same line. */
+const quoteKey = (n: { group: string; quote: string }) => `${n.group}:${n.quote.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim()}`;
 
 /**
  * Sends what has been heard to be sorted into notes. Nothing it returns changes a card, the patient details or the record until the doctor
@@ -664,8 +668,10 @@ export async function organiseNotes(force = false): Promise<void> {
   const s = store.get().session;
   const transcript = s.transcript.trim();
   const photos = s.photos ?? [];
-  // What the notes are made from: the words heard and which photos. The same input is not sent twice by itself; the doctor's tap always sends.
-  const from = `${transcript}\u0000${photos.map((p) => p.id).join(',')}`;
+  // What the notes are made from: the words heard, which photos, and a patient language other than English (the lines the patient gets are
+  // translated into it). The same input is not sent twice by itself; the doctor's tap always sends.
+  const language = sessionPatient()?.language;
+  const from = `${transcript}\u0000${photos.map((p) => p.id).join(',')}${language && language !== 'en' ? `\u0000${language}` : ''}`;
   if ((!transcript && !photos.length) || s.phase === 'sent') return;
   // The screen lost its server connection (the app was updated while open): say so instead of doing nothing.
   if (!io.organise) return patchSession({ notesRun: { status: 'offline', from } });
@@ -688,15 +694,25 @@ export async function organiseNotes(force = false): Promise<void> {
   patchSession((x) => {
     const kept = (x.notes ?? []).filter((n) => n.state !== 'new');
     const known = new Set(kept.map(noteKey));
+    const quoted = new Set(kept.filter((n) => n.source !== 'typed').map(quoteKey));
+    // A line already checked, or typed over, gets the translation that arrives now (the patient was set after the first fill).
+    const translations = new Map(r.notes.flatMap((n) => (n.patientText ? [[quoteKey(n), n.patientText] as const] : [])));
     // A proposal that comes back again keeps its id, so a line the doctor is reading or editing stays put while the form refills.
     const before = new Map((x.notes ?? []).filter((n) => n.state === 'new').map((n) => [noteKey(n), n.id]));
     // When the doctor speaks again after an earlier fill, the lines that are new this time are marked, so the update is easy to see.
     const refill = !!x.notes?.length;
-    const added = r.notes.filter((n) => !known.has(noteKey(n))).map((n): SessionNote => {
+    const added = r.notes.filter((n) => !known.has(noteKey(n)) && !quoted.has(quoteKey(n))).map((n): SessionNote => {
       const id = before.get(noteKey(n));
       return { ...n, id: id ?? uid(), state: 'new', ...(refill && !id ? { fresh: true } : {}) };
     });
-    return { notesRun: { status: 'done', from }, notes: [...kept.map(({ fresh: _f, ...k }) => k), ...added] };
+    const checked = kept.map(({ fresh: _f, ...k }) => {
+      const patientText = k.source !== 'typed' ? translations.get(quoteKey(k)) : undefined;
+      return patientText ? { ...k, patientText } : k;
+    });
+    // Lines that stay keep their place on the form; new ones follow.
+    const at = new Map((x.notes ?? []).map((n, i) => [n.id, i]));
+    const place = (n: SessionNote) => at.get(n.id) ?? at.size;
+    return { notesRun: { status: 'done', from }, notes: [...checked, ...added].sort((a, b) => place(a) - place(b)) };
   });
   // A medicine the model noticed that has no card is only offered, read by the app's own parser from the words said.
   for (const quote of r.medicineQuotes) {
@@ -785,6 +801,7 @@ export function editNote(id: string, text: string) {
   const changed = t !== note.text;
   const next: SessionNote = changed ? { ...note, text: t, source: 'typed', patientText: undefined, meaning: undefined, state: 'accepted' } : { ...note, state: 'accepted' };
   patchSession((x) => ({ notes: x.notes!.map((n) => (n.id === id ? next : n)) }));
+  detailsFromNote(next);
   void cardsFromNote(next);
 }
 
@@ -797,11 +814,22 @@ export function decideNote(id: string, state: 'accepted' | 'ignored') {
   const note = store.get().session.notes?.find((n) => n.id === id);
   if (!note) return;
   patchSession((x) => ({ notes: x.notes!.map((n) => (n.id === id ? { ...n, state } : n)) }));
-  if (state === 'accepted') void cardsFromNote(note);
+  if (state === 'accepted') {
+    void cardsFromNote(note);
+    detailsFromNote(note);
+  }
   // An accepted allergy also belongs on the patient's details, where it is shown in red.
   if (note.group === 'allergies' && state === 'accepted') {
     patchSession((x) => ({ details: mergeDetails(x.details ?? emptyDetails(), { conditions: [], allergies: [note.text.charAt(0).toUpperCase() + note.text.slice(1)] }) }));
   }
+}
+
+/** An accepted reading that clearly names the age, weight or height fills that box on the patient's details. */
+function detailsFromNote(note: SessionNote) {
+  if (note.group !== 'vitals') return;
+  const { age, weightKg, heightCm } = extractDetails(note.text);
+  const found = { ...(age !== undefined ? { age } : {}), ...(weightKg !== undefined ? { weightKg } : {}), ...(heightCm !== undefined ? { heightCm } : {}), conditions: [], allergies: [] };
+  if (hasDetails(found)) patchSession((x) => ({ details: mergeDetails(x.details ?? emptyDetails(), found) }));
 }
 
 // ---------- answering a pending question ----------

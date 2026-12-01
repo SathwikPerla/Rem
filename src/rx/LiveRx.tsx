@@ -6,6 +6,7 @@ import { Icon } from '../app/ui/Icon';
 import { partnerLang, patchSession, sessionPatient } from '../core';
 import { addSkipped, armAnswer, askField, cancel, dropSkipped, editTranscript, handleDoctorText, handleHeard, organiseNotes, readBack, TYPED_CONSULTATION_WORDS } from '../engine';
 import { LANG_NAME } from '../lib/i18n';
+import { emptyDetails, mergeDetails } from '../lib/details';
 import { itemStatus } from '../lib/item';
 import { hasNonEnglish, normalize, toEnglish } from '../lib/normalize';
 import { parseDictation } from '../lib/parser';
@@ -15,6 +16,7 @@ import { emptySession, initialState, setPersistence, setUi, store, useStore } fr
 import type { Patient } from '../types';
 import ConfirmSheet from './ConfirmSheet';
 import DetailsCard from './DetailsCard';
+import { readDraft, saveDraft } from './draft';
 import NotesPanel from './NotesPanel';
 import RxCard from './RxCard';
 import ShowToPatient from './ShowToPatient';
@@ -30,9 +32,9 @@ const last4 = (p?: string) => (p ? p.slice(-4) : '');
 
 /**
  * The prescription screen (PRODUCT_PLAN 4.2 "Prescribing", 02-design M11/M15/M16/M18). Voice and typed input are equals and feed the
- * same engine. The draft lives in memory only. Mount it at `/new`; `patientId` pre-fills a patient the clinic already knows.
+ * same engine. The unsent draft is kept for this tab only (see draft.ts). Mount it at `/new`; `patientId` pre-fills a patient the clinic already knows.
  */
-export function LiveRx({ patientId, doctorName = 'your doctor', onDone }: { patientId?: string; doctorName?: string; onDone?: () => void }) {
+export function LiveRx({ patientId, doctorId, doctorName = 'your doctor', onDone }: { patientId?: string; doctorId?: string; doctorName?: string; onDone?: () => void }) {
   const [ready, setReady] = useState(false);
   const [serverId, setServerId] = useState<string | null>(patientId ?? null);
   const [optedIn, setOptedIn] = useState(false);
@@ -49,9 +51,13 @@ export function LiveRx({ patientId, doctorName = 'your doctor', onDone }: { pati
   const patient = sessionPatient();
   const restore = useRef<ReturnType<typeof store.get> | null>(null);
 
-  // Live mode: server calls plugged into the engine, nothing saved in the browser, the doctor's dictionary loaded from the server.
+  // Set while the screen closes: the store goes back to what it held before, and that must never be saved as the draft.
+  const leaving = useRef(false);
+
+  // Live mode: server calls plugged into the engine, nothing saved in localStorage, the doctor's dictionary loaded from the server.
   useEffect(() => {
     restore.current = store.get();
+    leaving.current = false;
     setPersistence(false);
     const detach = attachEngine();
     let live = true;
@@ -59,7 +65,18 @@ export function LiveRx({ patientId, doctorName = 'your doctor', onDone }: { pati
       const dict = await loadDictionary();
       const fresh = initialState();
       store.replace({ ...fresh, onboarded: true, demoMode: false, doctor: { ...restore.current!.doctor, personalDictionary: dict?.entries ?? [] }, patients: [], session: emptySession() });
-      if (patientId) {
+      // After a refresh the unsent prescription comes back, unless a different patient was asked for.
+      const draft = doctorId ? readDraft(doctorId) : null;
+      if (draft && (!patientId || patientId === draft.serverId)) {
+        const h = draft.serverId ? await openPatient(draft.serverId) : null;
+        if (!live) return;
+        store.set({ patients: draft.patients, session: draft.session, log: draft.log });
+        setServerId(draft.serverId);
+        if (h) {
+          setOptedIn(h.optedIn);
+          setConsent(h.patient.consent);
+        }
+      } else if (patientId) {
         const h = await openPatient(patientId);
         if (!live) return;
         if (!h) return void setProblem('That patient could not be opened.');
@@ -72,6 +89,7 @@ export function LiveRx({ patientId, doctorName = 'your doctor', onDone }: { pati
     })();
     return () => {
       live = false;
+      leaving.current = true;
       detach();
       io.interrupt();
       if (store.get().ui.listening) toggleDoctorMic();
@@ -81,6 +99,16 @@ export function LiveRx({ patientId, doctorName = 'your doctor', onDone }: { pati
       rxContext.optIn = false;
     };
   }, [patientId]);
+
+  // Every change to the unsent prescription is saved for this tab. Only once the screen is ready, so a saved draft is never overwritten
+  // by the empty screen that comes before it is restored.
+  useEffect(() => {
+    if (!ready || !doctorId) return;
+    const save = () => { if (!leaving.current) saveDraft(doctorId, serverId); };
+    save();
+    const stop = store.subscribe(save);
+    return () => void stop();
+  }, [ready, doctorId, serverId]);
 
   // Rem never talks over a consultation: questions and acknowledgements are shown, not spoken. The mic only listens and writes down.
   useEffect(() => {
@@ -148,7 +176,8 @@ export function LiveRx({ patientId, doctorName = 'your doctor', onDone }: { pati
     const h = await openPatient(r.id);
     if (h) {
       setOptedIn(h.optedIn);
-      patchSession({ details: h.details, detailsLoaded: true });
+      // What was heard in this consultation wins over what was saved earlier; nothing heard is thrown away.
+      patchSession((x) => ({ details: mergeDetails(h.details, x.details ?? emptyDetails()), detailsLoaded: true }));
     }
     setPatientNote(r.created ? `${p.name} added to your patients.` : `${p.name} is already your patient: their health details are loaded.`);
     return null;
@@ -287,7 +316,7 @@ export function LiveRx({ patientId, doctorName = 'your doctor', onDone }: { pati
 export default function LiveRxScreen() {
   const { me } = useSession();
   const patient = useSearchParam('patient');
-  return <LiveRx key={patient} patientId={patient || undefined} doctorName={me?.doctor.name} />;
+  return <LiveRx key={patient} patientId={patient || undefined} doctorId={me?.doctor.id} doctorName={me?.doctor.name} />;
 }
 
 /** Name, number, language and partner. Tap the number to fix a misheard digit: the patient's own check is "Show to patient". */

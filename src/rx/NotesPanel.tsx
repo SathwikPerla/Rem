@@ -290,11 +290,12 @@ function PatientEntry({ onStart }: { onStart?: StartPatient }) {
       <input aria-label="Patient name" placeholder="Patient name" className={`min-h-11 min-w-40 flex-[2] rounded-lg border border-slate-300 bg-white px-3 text-base${autoRing(filled.includes('name'))}`} value={name} onChange={(e) => setName(e.target.value)} />
       <input aria-label="Patient phone" placeholder="Phone number" inputMode="numeric" className={`num min-h-11 min-w-36 flex-[1.4] rounded-lg border border-slate-300 bg-white px-3 text-base${autoRing(filled.includes('phone'))}`} value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))} />
       <select aria-label="Reminder language" className={`min-h-11 rounded-lg border border-slate-300 bg-white px-2 text-base${autoRing(filled.includes('language'))}`} value={lang} onChange={(e) => setLang(e.target.value as Lang)}>
-        <option value="">Language</option>
+        <option value="">Message language</option>
         {LANGS.map((l) => <option key={l} value={l}>{LANG_NAME[l]}</option>)}
       </select>
       <Button type="submit" variant="primary" disabled={!ok} className="whitespace-nowrap">{busy ? 'Adding…' : 'Start prescription'}</Button>
     </form>
+    <p className="mt-1 text-sm text-ink">The prescription and reminders are sent to the patient in the language chosen here. Check it before you start.</p>
     {filled.length > 0 && (
       <p role="status" className="mt-1 text-sm text-muted">
         Filled from the conversation: {filled.join(', ')}

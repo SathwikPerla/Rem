@@ -4,6 +4,7 @@ import { io } from './core';
 import { addSkipped, decideNote, handleDoctorText, handleHeard, organiseNotes } from './engine';
 import { itemStatus } from './lib/item';
 import { extractDetails, mentionVerdict } from './lib/details';
+import { groundConsult } from './lib/consult';
 import { initialState, store } from './state';
 
 const s = () => store.get().session;
@@ -245,5 +246,73 @@ describe('consultation notes (proposals only)', () => {
     release();
     await run;
     expect(s().notes).toBeUndefined();
+  });
+});
+
+describe('what is said before the patient is set', () => {
+  beforeEach(() => {
+    store.replace({ ...initialState(), onboarded: true, demoMode: false, patients: [] });
+    io.ambient = true;
+    io.holdCards = false;
+  });
+
+  it('keeps the patient details once the patient is set', async () => {
+    await hear('He is 45 years old. Weight is 72 kg.');
+    expect(s().patientId).toBeNull();
+    await handleDoctorText(patient);
+    expect(s().patientId).not.toBeNull();
+    expect(s().details).toMatchObject({ age: 45, weightKg: 72 });
+  });
+
+  it('turns a held medicine into a card once the patient is set', async () => {
+    await handleDoctorText('Paracetamol 650 1-0-1 after food 5 days');
+    expect(s().items).toEqual([]);
+    await handleDoctorText(patient);
+    expect(names()).toEqual(['Paracetamol']);
+  });
+
+  it('fills age, weight and height from a reading only when the doctor accepts it', () => {
+    store.set((x) => ({ session: { ...x.session, notes: [{ id: 'v', group: 'vitals', text: 'Age 35, weight 70 kg, height 170 cm.', quote: 'q', source: 'voice', state: 'new' }] } }));
+    expect(s().details).toBeUndefined();
+    decideNote('v', 'accepted');
+    expect(s().details).toMatchObject({ age: 35, weightKg: 70, heightCm: 170 });
+  });
+});
+
+describe('filling the form again', () => {
+  const line = (text: string, patientText?: string) => ({ group: 'advice' as const, text, quote: 'padukune mundu phone choodakandi', source: 'voice' as const, ...(patientText ? { patientText } : {}) });
+  const answers = (...n: ReturnType<typeof line>[]) => { io.organise = async () => ({ ok: true, notes: n, medicineQuotes: [], photoMedicines: [] }); };
+  beforeEach(() => {
+    store.replace({ ...initialState(), onboarded: true, demoMode: false, patients: [] });
+    store.set((x) => ({ session: { ...x.session, transcript: 'padukune mundu phone choodakandi' } }));
+  });
+  afterAll(() => { io.organise = null; });
+
+  it('does not repeat an accepted line that comes back worded differently', async () => {
+    answers(line('Do not look at phone before sleeping.'));
+    await organiseNotes();
+    decideNote(s().notes![0].id, 'accepted');
+    answers(line('Do not look at the phone before sleeping.'));
+    await organiseNotes(true);
+    expect(s().notes!.map((n) => n.text)).toEqual(['Do not look at phone before sleeping.']);
+  });
+
+  it('translates lines accepted before the patient and language were set', async () => {
+    answers(line('Do not look at phone before sleeping.'));
+    await organiseNotes();
+    decideNote(s().notes![0].id, 'accepted');
+    answers(line('Do not look at phone before sleeping.', 'సోనే సే పహలే'));
+    await handleDoctorText('New patient Ravi Kumar, 9876501234, in Telugu.');
+    await new Promise((r) => setTimeout(r, 0));
+    expect(s().notes).toHaveLength(1);
+    expect(s().notes![0]).toMatchObject({ state: 'accepted', patientText: 'సోనే సే పహలే' });
+  });
+});
+
+describe('a half hour said in Telugu', () => {
+  it('keeps the English translation of "oka araganta"', () => {
+    const said = 'Roju poddunne kaneesam oka araganta ayina bayata walkingki vellandi';
+    const r = groundConsult({ advice: [{ text: 'Walk outside for at least half an hour every morning.', quote: said, source: 'voice', said_in: 'other' }] }, said);
+    expect(r.notes[0]).toMatchObject({ text: 'Walk outside for at least half an hour every morning.', translated: true });
   });
 });

@@ -7,7 +7,7 @@ import { confirmBlockers, confirmButton } from '../engine';
 import { speak } from '../lib/speech';
 import { handSend } from '../lib/handSend';
 import { fill, LANG_NAME, planLine, T } from '../lib/i18n';
-import { adviceLines, PATIENT_GROUPS } from '../lib/consult';
+import { adviceLines, notEnglish, PATIENT_GROUPS } from '../lib/consult';
 import { itemSentence } from '../lib/item';
 import type { Item, Lang } from '../types';
 import { useStore } from '../state';
@@ -66,12 +66,14 @@ export default function ConfirmSheet({ items, recipient, doctorName, optedIn, co
     return () => o.disconnect();
   }, []);
 
+  // An English message must be English throughout: a line left in the words that were said is fixed or removed before it is sent.
+  const foreign = recipient.language === 'en' ? [...issue, ...advice].filter((n) => n.source !== 'typed' && !n.translated && notEnglish(n.text)) : [];
   // Listening mode never speaks the read-back, so only scrolling to the end counts as having seen it.
   const seen = atEnd || (readbackDone && !io.ambient);
   const blockers = confirmBlockers();
   // Every line filled in from the conversation or the photo is decided by the doctor before anything is set: none slips through unchecked.
-  const ready = blockers.length === 0 && unaccepted === 0 && seen && (!needsTick || tick) && replaces !== undefined && !busy;
-  const why = blockers[0] ?? (unaccepted ? `Check the ${unaccepted} filled-in line${unaccepted === 1 ? '' : 's'} on the prescription and tap Accept all first. Tap Change.` : !seen ? 'Scroll to the end of the list to unlock Confirm.' : needsTick && !tick ? 'Tick that the patient agreed to get messages from Rem.' : replaces === undefined ? 'Checking what this plan replaces…' : null);
+  const ready = blockers.length === 0 && unaccepted === 0 && foreign.length === 0 && seen && (!needsTick || tick) && replaces !== undefined && !busy;
+  const why = blockers[0] ?? (unaccepted ? `Check the ${unaccepted} filled-in line${unaccepted === 1 ? '' : 's'} on the prescription and tap Accept all first. Tap Change.` : foreign.length ? `${foreign.length} line${foreign.length === 1 ? ' is' : 's are'} not in English. Tap Change, then edit or remove ${foreign.length === 1 ? 'it' : 'them'}.` : !seen ? 'Scroll to the end of the list to unlock Confirm.' : needsTick && !tick ? 'Tick that the patient agreed to get messages from Rem.' : replaces === undefined ? 'Checking what this plan replaces…' : null);
 
   const lang = recipient.language;
   const s = T[lang];
@@ -95,6 +97,9 @@ export default function ConfirmSheet({ items, recipient, doctorName, optedIn, co
     >
       <p className="mb-3 text-base font-medium text-ink">Rem only records what you said. Check every card.</p>
       {unaccepted > 0 && <div className="mb-3"><Banner tone="warn" icon="alert" role="status">{unaccepted} line{unaccepted === 1 ? '' : 's'} filled in from the conversation or photo {unaccepted === 1 ? 'is' : 'are'} not checked yet. Tap Accept all on the prescription (after removing any that are wrong) before sending. <button type="button" className="font-medium underline" onClick={onChange}>Change</button></Banner></div>}
+      {!!foreign.length && (
+        <div className="mb-3"><Banner tone="warn" icon="alert" role="alert">The message is in English, but {foreign.length === 1 ? 'this line is' : 'these lines are'} not: {foreign.map((n) => `“${n.text}”`).join(', ')}. <button type="button" className="font-medium underline" onClick={onChange}>Change</button></Banner></div>
+      )}
       <section aria-label="Recipient" className="rounded-lg border border-line bg-surface-muted p-3">
         <p className="text-xs font-semibold uppercase tracking-wide text-subtle">To</p>
         <p className="text-lg font-semibold text-ink">{recipient.name}</p>

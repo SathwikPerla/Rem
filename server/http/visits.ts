@@ -106,6 +106,12 @@ visitsRouter.post('/visits', guard('visit.create'), async (req, res) => {
   }
   if (found.created) await auditRequest(req, 'patient.create', { targetType: 'ClinicPatient', targetId: found.patient.id });
   let patient = found.patient;
+  // The doctor has just seen this patient and confirmed a new plan for them, so a "deceased" mark on the record was a mistake: it is cleared and audited.
+  if (patient.deceasedAt) {
+    await repo(ctx).clinicPatient.update({ where: { id: patient.id }, data: { deceasedAt: null } });
+    await auditRequest(req, 'patient.deceased_cleared', { targetType: 'ClinicPatient', targetId: patient.id });
+    patient = (await repo(ctx).clinicPatient.findFirst({ where: { id: patient.id }, include: patientInclude }))!;
+  }
 
   // Held on the server for the undo window: nothing goes to the patient (or the partner) before planning.releaseDuePlans runs.
   const visit = await repo(ctx).visit.create({
@@ -144,7 +150,8 @@ visitsRouter.get('/visits/:id/share', guard('visit.create'), async (req, res) =>
   if (visit.status !== 'active' && visit.status !== 'pending_send') return void res.status(409).json({ error: 'not_current' });
   const p = await loadPatient(visit.clinicPatientId);
   const contact = p?.profile.contact;
-  if (!p || !contact?.phoneEnc || contact.erasedAt || p.deceasedAt) return void res.status(409).json({ error: 'no_phone' });
+  if (p?.deceasedAt) return void res.status(409).json({ error: 'deceased' });
+  if (!p || !contact?.phoneEnc || contact.erasedAt) return void res.status(409).json({ error: 'no_phone' });
   if (contact.optedOutAt || p.numberLockedAt || p.messagingConsent === 'declined' || p.messagingConsent === 'withdrawn') return void res.status(409).json({ error: 'patient_said_no' });
   if (p.messagingConsent !== 'given' && !hasOptIn(p)) return void res.status(409).json({ error: 'no_consent' });
   await auditRequest(req, 'visit.share_link', { targetType: 'Visit', targetId: id });

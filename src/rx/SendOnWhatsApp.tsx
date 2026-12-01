@@ -8,6 +8,7 @@ const WHY: Record<string, string> = {
   no_consent: 'The patient’s agreement to get WhatsApp messages is not recorded yet. Ask them first.',
   patient_said_no: 'This patient has said no to messages. Nothing can be sent.',
   no_phone: 'There is no usable phone number for this patient.',
+  deceased: 'This patient is marked as deceased in Rem, so nothing can be sent.',
   not_current: 'This prescription is no longer current.',
 };
 

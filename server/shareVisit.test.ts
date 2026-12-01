@@ -33,6 +33,18 @@ describe('GET /api/visits/:id/share (Send on WhatsApp, click to chat)', () => {
     expect(await db.auditLog.count({ where: { action: 'visit.share_link', targetId: w.visit.id } })).toBe(1);
   });
 
+  it('says the patient is marked deceased (not "no phone"), and a new confirmed plan clears a mistaken mark so it can be sent', async () => {
+    await db.clinicPatient.update({ where: { id: w.cp.id }, data: { deceasedAt: new Date() } });
+    expect((await share().expect(409)).body.error).toBe('deceased');
+    const text = 'Cetirizine 10 at night for 5 days';
+    const r = await request(app).post('/api/visits').set('Origin', ORIGIN).set('Cookie', w.cookies.ownerA)
+      .send({ patient: { name: WORLD.patientName, phone: WORLD.patientPhone, language: 'te' }, items: parseDictation(normalize(text)).items, transcript: text }).expect(201);
+    expect((await db.clinicPatient.findUniqueOrThrow({ where: { id: w.cp.id } })).deceasedAt).toBeNull();
+    expect(await db.auditLog.count({ where: { action: 'patient.deceased_cleared', targetId: w.cp.id } })).toBe(1);
+    const again = await share(w.cookies.ownerA, r.body.visitId).expect(200);
+    expect(again.body.phone).toBe(`91${WORLD.patientPhone}`);
+  });
+
   it("carries the doctor's accepted eat, avoid and advice lines word for word", async () => {
     const items = parseDictation(normalize(WORLD.rx)).items;
     expect(items.length).toBeGreaterThan(0);

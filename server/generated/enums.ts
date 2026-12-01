@@ -14,7 +14,25 @@ export const Lang = {
   hi: 'hi',
   te: 'te',
   ta: 'ta',
-  kn: 'kn'
+  kn: 'kn',
+  as: 'as',
+  bn: 'bn',
+  brx: 'brx',
+  doi: 'doi',
+  gu: 'gu',
+  kok: 'kok',
+  ks: 'ks',
+  mai: 'mai',
+  ml: 'ml',
+  mni: 'mni',
+  mr: 'mr',
+  ne: 'ne',
+  or: 'or',
+  pa: 'pa',
+  sa: 'sa',
+  sat: 'sat',
+  sd: 'sd',
+  ur: 'ur'
 } as const
 
 export type Lang = (typeof Lang)[keyof typeof Lang]

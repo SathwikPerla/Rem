@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import { planLine, type Lang } from '@rem/core';
 import { db } from './db';
 import { patientLanguage, patientName, patientPhone, visitItems } from './helpers';
+import { sentByHandOnly } from './share/offered';
 import { loadPatient } from './people';
 import { S } from './strings';
 
@@ -32,7 +33,7 @@ export const recordsFile = (lang: Lang) => `rem-records-${lang}.pdf`;
  */
 export async function buildRecordsPdf(clinicPatientId: string): Promise<Buffer | null> {
   const p = await loadPatient(clinicPatientId);
-  if (!p) return null;
+  if (!p || sentByHandOnly(p.profile.language)) return null;
   const lang = patientLanguage(p);
   const visits = await db.visit.findMany({ where: { clinicPatientId }, orderBy: { date: 'desc' }, include: { doctor: true, doseEvents: true } });
   if (!visits.length) return null;

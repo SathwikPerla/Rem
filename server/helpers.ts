@@ -1,4 +1,4 @@
-import type { Item, Lang } from '@rem/core';
+import { coreLang, isExtraLang, type Item, type Lang, type PatientLang } from '@rem/core';
 import { pilotLanguages } from './config';
 import { decrypt, encrypt } from './crypto';
 import { db } from './db';
@@ -16,9 +16,10 @@ export const isPilotLang = (x: unknown): x is Lang => isLang(x) && pilotLanguage
  * The language bot text is actually sent in. Normally the person's own; a person whose language is outside the pilot (an old record) gets English,
  * because the other languages have no reviewed text yet and an unreviewed consent or safety message must never reach a patient. English is the stated fallback.
  */
-export const effectiveLang = (l: Lang): Lang => {
+export const effectiveLang = (l: PatientLang): Lang => {
   const pilot = pilotLanguages();
-  return pilot.includes(l) ? l : pilot.includes('en') ? 'en' : (pilot[0] ?? 'en');
+  const own = coreLang(l);
+  return pilot.includes(own) ? own : pilot.includes('en') ? 'en' : (pilot[0] ?? 'en');
 };
 
 /** The reminder cadence (PRODUCT_PLAN 5.3), in minutes after the slot time T. */
@@ -36,6 +37,8 @@ export const minutes = (m: number, speed: number) => (m * 60_000) / speed;
 export const patientName = (p: PatientRec): string => (p.profile.nameEnc ? decrypt(p.profile.nameEnc) : '');
 export const patientPhone = (p: PatientRec): string => (p.profile.contact.phoneEnc ? decrypt(p.profile.contact.phoneEnc) : '');
 export const patientLanguage = (p: PatientRec): Lang => effectiveLang(p.profile.language);
+/** What the doctor chose, for the app's screens. Message text uses patientLanguage: nothing is sent automatically in an extra language (outbox.ts). */
+export const chosenLanguage = (p: PatientRec): PatientLang => (isExtraLang(p.profile.language) ? p.profile.language : patientLanguage(p));
 export const partnerPhone = (p: PatientRec): string | null => (p.partnerContact?.phoneEnc ? decrypt(p.partnerContact.phoneEnc) : null);
 export const partnerName = (p: PatientRec): string | null => (p.partnerNameEnc ? decrypt(p.partnerNameEnc) : null);
 /** The partner follows the patient's language unless one was set. */
@@ -48,7 +51,7 @@ export function patientView(p: PatientRec) {
     id: p.id,
     name: patientName(p),
     phone: patientPhone(p),
-    language: patientLanguage(p),
+    language: chosenLanguage(p),
     consent: p.messagingConsent,
     companion: hasActivePartner(p) && name ? { name, phone: partnerPhone(p), language: partnerLanguage(p) } : null,
   };

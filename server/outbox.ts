@@ -1,3 +1,4 @@
+import { coreLang } from '@rem/core';
 import type { Lang } from '@rem/core';
 import { decrypt, encrypt, waNumber } from './crypto';
 import { env, pilotLanguages } from './config';
@@ -7,6 +8,7 @@ import { addFlag, partnerLanguage, patientLanguage, raiseIncident } from './help
 import { log, redactText } from './log';
 import type { PatientRec } from './people';
 import { templateSendable } from './templates';
+import { sentByHandOnly } from './share/offered';
 import { ttsConfigured } from './tts';
 import { sendSms } from './sms';
 import * as wa from './whatsapp';
@@ -157,7 +159,7 @@ async function recoverStuck(now: Date) {
   }
 }
 
-type Loaded = Prisma.MessageGetPayload<{ include: { contact: true; user: true; clinicPatient: true } }>;
+type Loaded = Prisma.MessageGetPayload<{ include: { contact: true; user: true; clinicPatient: { include: { profile: { select: { language: true } } } } } }>;
 
 function phoneOf(m: Loaded): string | null {
   const enc = m.contact?.phoneEnc ?? m.user?.phoneEnc ?? m.recipientPhoneEnc;
@@ -169,6 +171,9 @@ function blocked(m: Loaded): string | null {
   if (m.contact?.erasedAt) return 'erased';
   if (m.contact?.optedOutAt && !ALLOWED_WHILE_OPTED_OUT.has(m.class)) return 'opted_out';
   if (m.clinicPatient?.numberLockedAt && m.class !== 'safety') return 'number_locked';
+  // A machine-translated language: nothing Rem writes by itself goes in English instead (rule 5). The emergency reply still goes: silence is worse.
+  const cp = m.clinicPatient;
+  if (cp && m.class !== 'safety' && sentByHandOnly((m.side === 'partner' ? cp.partnerLanguage : null) ?? cp.profile.language)) return 'language_sent_by_hand';
   return null;
 }
 
@@ -195,7 +200,7 @@ export async function recordDeliveryFailure(m: Pick<Loaded, 'contactId' | 'clini
 
 async function transmit(m: Loaded, to: string, pilot: readonly Lang[]): Promise<{ result: wa.SendResult; kind: MsgKind } | { skip: string }> {
   const text = m.bodyEnc ? decrypt(m.bodyEnc) : '';
-  const lang = m.language;
+  const lang = coreLang(m.language); // anything in a machine-translated language was stopped in blocked()
   // "Listen" is shown only when text-to-speech is set up: a button must never promise a voice note we cannot send.
   const buttons = (m.buttonActions ? (m.buttonActions as string[]).map((id, i) => ({ id, title: (m.buttons as string[])[i] })) : []).filter((b) => ttsConfigured() || !b.id.endsWith(':listen'));
   const open = !!m.contact && windowOpen(m.contact);
@@ -240,7 +245,7 @@ async function transmit(m: Loaded, to: string, pilot: readonly Lang[]): Promise<
 const buttonActions = (m: Loaded): string[] => (m.buttonActions ? (m.buttonActions as string[]) : []);
 
 async function sendOne(id: string, now: Date, pilot: readonly Lang[], out: OutboxResult) {
-  const m = await db.message.findUnique({ where: { id }, include: { contact: true, user: true, clinicPatient: true } });
+  const m = await db.message.findUnique({ where: { id }, include: { contact: true, user: true, clinicPatient: { include: { profile: { select: { language: true } } } } } });
   if (!m || m.status !== 'sending') return;
   const reason = blocked(m);
   if (reason) {

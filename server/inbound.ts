@@ -1,3 +1,4 @@
+import { coreLang } from '@rem/core';
 import { T, classifyPatient, classifySafety, fill as fillCore, medLabel, type Lang } from '@rem/core';
 import { answerConsent, answerIdentity, answerJoinLanguage, answerWrongNumber, askConsent, fitTitle, handleJoin, type FlowCtx } from './bot/consentFlow';
 import { classifyCommand } from './bot/intents';
@@ -126,7 +127,7 @@ async function handlePatient(c: PCtx, m: Inbound, text: string, sender: Sender, 
       case 'pa': {
         const rec = recordOf(a);
         const reply = rec && (b === 'yes' || b === 'no') ? await patientDecides(rec, b === 'yes', c.messageId) : null;
-        return void (reply && (await c.say(reply, { cp: rec, lang: rec!.profile.language })));
+        return void (reply && (await c.say(reply, { cp: rec, lang: coreLang(rec!.profile.language) })));
       }
       case 'ntc': {
         // The exact words of a stop notice, shown when the patient taps View on the plan_update template.

@@ -40,7 +40,7 @@ export default function ClinicPage() {
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="space-y-4">
           <Card><h2 className="mb-3 text-lg font-semibold">Clinic details</h2><DetailsFields draft={draft} set={set} errors={errors} /></Card>
-          <Card><h2 className="mb-3 text-lg font-semibold">Languages and time zone</h2><LanguageFields draft={draft} set={set} offered={clinic?.pilotLanguages ?? ['en']} errors={errors} /></Card>
+          <Card><h2 className="mb-3 text-lg font-semibold">Languages and time zone</h2><LanguageFields draft={draft} set={set} offered={clinic?.offeredLanguages ?? ['en']} errors={errors} /></Card>
           <TeamCard />
         </div>
         <div className="space-y-4">

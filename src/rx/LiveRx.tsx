@@ -1,3 +1,4 @@
+import { isExtraLang, languageName, type PatientLang } from '@rem/core';
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { useSession } from '../app/session';
 import { useSearchParam } from '../app/router';
@@ -32,7 +33,7 @@ const last4 = (p?: string) => (p ? p.slice(-4) : '');
  * The prescription screen (PRODUCT_PLAN 4.2 "Prescribing", 02-design M11/M15/M16/M18). Voice and typed input are equals and feed the
  * same engine. The draft lives in memory only. Mount it at `/new`; `patientId` pre-fills a patient the clinic already knows.
  */
-export function LiveRx({ patientId, doctorName = 'your doctor', onDone }: { patientId?: string; doctorName?: string; onDone?: () => void }) {
+export function LiveRx({ patientId, doctorName = 'your doctor', languages, onDone }: { patientId?: string; doctorName?: string; languages?: PatientLang[]; onDone?: () => void }) {
   const [ready, setReady] = useState(false);
   const [serverId, setServerId] = useState<string | null>(patientId ?? null);
   const [optedIn, setOptedIn] = useState(false);
@@ -142,7 +143,7 @@ export function LiveRx({ patientId, doctorName = 'your doctor', onDone }: { pati
   const startPatient = async (p: { name: string; phone: string; language: Patient['language'] & string }) => {
     const r = await createPatient(p);
     if (!r.ok) return { error: r.error, existingName: r.existingName };
-    await handleDoctorText(`New patient ${p.name}, ${p.phone}, reminders in ${LANG_NAME[p.language]}`);
+    await handleDoctorText(`New patient ${p.name}, ${p.phone}, reminders in ${languageName(p.language)}`);
     setServerId(r.id);
     setConsent(r.consent);
     const h = await openPatient(r.id);
@@ -206,7 +207,7 @@ export function LiveRx({ patientId, doctorName = 'your doctor', onDone }: { pati
 
       {session.phase === 'sent' ? (
         <div className="space-y-3">
-          <UndoBar name={patient?.name ?? 'the patient'} phone={patient?.phone} hold={session.hold} consent={consent} patientId={serverId} />
+          <UndoBar byHand={isExtraLang(patient?.language)} name={patient?.name ?? 'the patient'} phone={patient?.phone} hold={session.hold} consent={consent} patientId={serverId} />
           {session.sentVisitId && <SendOnWhatsApp visitId={session.sentVisitId} name={patient?.name ?? 'the patient'} />}
           {!session.hold && <Button onClick={() => { store.set({ session: emptySession() }); setServerId(null); setPatientNote(null); onDone?.(); }}>Next patient</Button>}
           <div className="space-y-3">{items.map((it) => <RxCard key={it.id} item={it} readOnly onSay={sayAgain} />)}</div>
@@ -247,7 +248,7 @@ export function LiveRx({ patientId, doctorName = 'your doctor', onDone }: { pati
             <FreeText />
           </div>
           <div className="space-y-3">
-            <NotesPanel doctorName={doctorName} onStartPatient={startPatient} patientNote={patientNote} onEnd={endConsultation} canEnd={!!items.length && !ending} endNote={hasProblem ? endNote : null} />
+            <NotesPanel doctorName={doctorName} languages={languages} onStartPatient={startPatient} patientNote={patientNote} onEnd={endConsultation} canEnd={!!items.length && !ending} endNote={hasProblem ? endNote : null} />
             {!!items.length && <h2 className="pt-1 text-sm font-semibold uppercase tracking-wide text-subtle">Medicine, routine and follow-up cards · change them here</h2>}
             {items.map((it) => <RxCard key={session.flash?.itemId === it.id ? `${it.id}:${session.flash.n}` : it.id} item={it} readOnly={false} flashN={session.flash?.itemId === it.id ? session.flash.n : undefined} onSay={sayAgain} />)}
           </div>
@@ -285,9 +286,9 @@ export function LiveRx({ patientId, doctorName = 'your doctor', onDone }: { pati
 
 /** The `/new` screen: reads the signed-in doctor and the `?patient=<id>` the Patients screens link with. */
 export default function LiveRxScreen() {
-  const { me } = useSession();
+  const { me, clinic } = useSession();
   const patient = useSearchParam('patient');
-  return <LiveRx key={patient} patientId={patient || undefined} doctorName={me?.doctor.name} />;
+  return <LiveRx key={patient} patientId={patient || undefined} doctorName={me?.doctor.name} languages={clinic?.offeredLanguages} />;
 }
 
 /** Name, number, language and partner. Tap the number to fix a misheard digit: the patient's own check is "Show to patient". */
@@ -300,7 +301,7 @@ function PatientStrip({ onShow }: { onShow: () => void }) {
     <Card aria-label="Patient">
       <p className="text-lg font-semibold text-ink">{p.name}</p>
       <p className="text-base text-muted">
-        {p.phone ? <>ending <span className="num font-medium text-ink">{last4(p.phone)}</span></> : <span className="text-rose-700">phone missing</span>} · {p.language ? LANG_NAME[p.language] : <span className="text-rose-700">language missing</span>}
+        {p.phone ? <>ending <span className="num font-medium text-ink">{last4(p.phone)}</span></> : <span className="text-rose-700">phone missing</span>} · {p.language ? languageName(p.language) : <span className="text-rose-700">language missing</span>}
       </p>
       {p.companionOn && p.companion && <p className="text-base text-muted">Partner {p.companion.name} · {LANG_NAME[partnerLang(p)]}{p.companion.phone ? '' : ' · phone missing'}</p>}
       <div className="mt-2 flex flex-wrap gap-2">

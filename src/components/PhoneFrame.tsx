@@ -1,3 +1,4 @@
+import { coreLang, languageName } from '@rem/core';
 import { useEffect, useRef, useState } from 'react';
 import { LANG_BCP, LANG_NAME, T } from '../lib/i18n';
 import { Listener, recognitionSupported, speak, stopSpeaking } from '../lib/speech';
@@ -85,7 +86,7 @@ export default function PhoneFrame() {
               <div className="min-w-0">
                 <div className="truncate font-semibold">Rem · {clinic || 'Clinic'}</div>
                 <div className="truncate text-xs opacity-80">
-                  to {contact ?? (tab === 'partner' ? 'no partner yet' : 'no patient yet')}{lang ? ` · ${LANG_NAME[lang]}` : ''}
+                  to {contact ?? (tab === 'partner' ? 'no partner yet' : 'no patient yet')}{lang ? ` · ${languageName(lang)}` : ''}
                 </div>
               </div>
             </div>
@@ -100,7 +101,7 @@ export default function PhoneFrame() {
 
           <Thread messages={list} events={threadEvents} onButton={(m, i) => (live ? sendLive(m.buttons![i], m.buttonActions?.[i]) : send(m.buttons![i], m.buttonActions?.[i], m.doseEventId))} empty={tab === 'partner' && !patient?.companionOn ? 'Companion mode is off for this patient.' : 'Messages appear here after the doctor confirms.'} />
 
-          <Composer disabled={!pid || (tab === 'partner' && !patient?.companion) || (live && wa === 'live')} lang={lang ?? 'en'} onSend={(t) => send(t)} onVoiceNote={live && tab === 'patient' ? sendVoiceNote : undefined} />
+          <Composer disabled={!pid || (tab === 'partner' && !patient?.companion) || (live && wa === 'live')} lang={coreLang(lang)} onSend={(t) => send(t)} onVoiceNote={live && tab === 'patient' ? sendVoiceNote : undefined} />
         </div>
       </div>
     </aside>

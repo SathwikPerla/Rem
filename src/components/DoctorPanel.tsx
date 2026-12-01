@@ -1,6 +1,6 @@
+import { languageName } from '@rem/core';
 import { useEffect, useRef, useState } from 'react';
 import { cancel, chooseOption, confirmBlockers, confirmButton, handleDoctorText, markUnknown, readBack } from '../engine';
-import { LANG_NAME } from '../lib/i18n';
 import { itemStatus } from '../lib/item';
 import { hasNonEnglish, toEnglish } from '../lib/normalize';
 import { recognitionSupported } from '../lib/speech';
@@ -91,11 +91,11 @@ export function Prescription() {
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2 text-sm">
           <div>
             <span className="font-semibold">{patient.name}</span>
-            <span className="text-slate-500"> · {patient.phone ?? <span className="text-rose-600">phone missing</span>} · reminders in {patient.language ? LANG_NAME[patient.language] : <span className="text-rose-600">language missing</span>}</span>
+            <span className="text-slate-500"> · {patient.phone ?? <span className="text-rose-600">phone missing</span>} · reminders in {patient.language ? languageName(patient.language) : <span className="text-rose-600">language missing</span>}</span>
           </div>
           <div className="text-xs text-slate-600">
             {patient.companionOn && patient.companion
-              ? <>Companion: <b>{patient.companion.name}</b> ({patient.companion.phone ?? 'phone missing'}, {LANG_NAME[partnerLang(patient)]})</>
+              ? <>Companion: <b>{patient.companion.name}</b> ({patient.companion.phone ?? 'phone missing'}, {languageName(partnerLang(patient))})</>
               : 'Companion mode off'}
           </div>
         </div>

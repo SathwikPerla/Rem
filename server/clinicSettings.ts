@@ -1,7 +1,8 @@
-import { isValidTimeZone, LANGS, type Lang } from '@rem/core';
-import { pilotLanguages } from './config';
+import { isValidTimeZone, type PatientLang } from '@rem/core';
 import { decrypt, maskPhone } from './crypto';
 import { db } from './db';
+import { pilotLanguages } from './config';
+import { isOfferedLang, offeredLanguages } from './share/offered';
 import type { Prisma } from './generated/client';
 import type { Ctx } from './policy';
 
@@ -61,11 +62,13 @@ export function clinicSettingsView(c: ClinicRow) {
     address: c.address ?? '',
     city: c.city ?? '',
     timezone: c.timezone,
-    languages: c.languages as Lang[],
+    languages: c.languages as PatientLang[],
     opdHours: hoursOf(c.opdHours),
     status: c.status,
     setup: { complete: missing.length === 0, missing },
     pilotLanguages: pilotLanguages(),
+    /** Everything the doctor may choose: the pilot languages, then the machine-translated ones. */
+    offeredLanguages: offeredLanguages(),
     away: {
       state: awayState(c),
       from: c.awayFrom,
@@ -82,15 +85,12 @@ export interface ClinicSettingsInput {
   address: string;
   city?: string;
   timezone: string;
-  languages: Lang[];
+  languages: PatientLang[];
   opdHours: OpdHours;
 }
 
-/** Only languages the pilot has approved templates for may be offered (rule 5: never a fallback language). */
-export const offerableLanguages = (langs: readonly string[]): Lang[] => {
-  const allowed = new Set<string>(pilotLanguages());
-  return [...new Set(langs)].filter((l): l is Lang => (LANGS as string[]).includes(l) && allowed.has(l));
-};
+/** Only the offered languages may be chosen: Rem's own, and the machine-translated ones the doctor sends by hand. */
+export const offerableLanguages = (langs: readonly string[]): PatientLang[] => [...new Set(langs)].filter(isOfferedLang);
 
 export const updateClinicSettings = (ctx: Pick<Ctx, 'clinic'>, i: ClinicSettingsInput) =>
   db.clinic.update({

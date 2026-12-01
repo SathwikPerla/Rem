@@ -1,3 +1,4 @@
+import { coreLang } from '@rem/core';
 import type { Lang } from '@rem/core';
 import { decrypt, encrypt } from './crypto';
 import { REMINDER_CLASSES, enqueue, recordDeliveryFailure } from './outbox';
@@ -76,7 +77,7 @@ export async function applyDeliveryStatus(waMessageId: string, status: keyof typ
   const retried = m.idempotencyKey.endsWith(RETRY_SUFFIX);
   if (REMINDER_CLASSES.has(m.class) && !retried && m.bodyEnc) {
     await enqueue({
-      to: { contactId: m.contactId }, clinicId: m.clinicId, clinicPatientId: m.clinicPatientId, side: m.side, language: m.language, class: m.class, text: decrypt(m.bodyEnc),
+      to: { contactId: m.contactId }, clinicId: m.clinicId, clinicPatientId: m.clinicPatientId, side: m.side, language: coreLang(m.language), class: m.class, text: decrypt(m.bodyEnc),
       template: m.templateName && m.paramsEnc ? { name: m.templateName, params: JSON.parse(decrypt(m.paramsEnc)) as string[] } : undefined,
       buttons: m.buttons ? (m.buttons as string[]).map((title, i) => ({ id: (m.buttonActions as string[])[i], title })) : undefined,
       reminderGroupId: m.reminderGroupId ?? undefined, idempotencyKey: `${m.idempotencyKey}${RETRY_SUFFIX}`, notBefore: new Date(Date.now() + RETRY_AFTER_MS), expiresAt: m.expiresAt ?? undefined,

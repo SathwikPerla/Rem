@@ -11,6 +11,7 @@ import { sendTo, windowOpen } from './outbox';
 import { afterPlanSent } from './partner';
 import { createSchedule } from './schedule';
 import { applySupersede } from './supersede';
+import { sentByHandOnly } from './share/offered';
 import { loadPatient, type PatientRec } from './people';
 import { render } from './templates';
 import { S } from './strings';
@@ -117,6 +118,7 @@ export async function sendPlanMessages(p: PatientRec, visit: Visit, d: User, key
  * begins once the patient's window is open (partner.ts): nobody but the patient is messaged before they agree.
  */
 export async function sendPlan(p: PatientRec, visit: Visit, d: User) {
+  if (sentByHandOnly(p.profile.language)) return void (await applySupersede(visit.id));
   const lang = patientLanguage(p);
   const open = windowOpen(p.profile.contact);
   const replaced = (await applySupersede(visit.id)) > 0;

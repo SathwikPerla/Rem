@@ -1,4 +1,4 @@
-import type { Lang } from '@rem/core';
+import type { PatientLang } from '@rem/core';
 import { encrypt, lookupHash } from './crypto';
 import { db } from './db';
 import type { Prisma } from './generated/client';
@@ -27,7 +27,7 @@ export const ensureContact = (phone: string) =>
  * Without options the person is CONFIRMED (at most 3 per phone). A clinic adding a patient passes its id and gets a PROVISIONAL profile:
  * no place on the phone is used until the phone holder confirms who it is (see identity.ts), and a clinic holds at most 3 per phone.
  */
-export async function addProfile(contactId: string, name: string, language: Lang, opts: { provisionalClinicId?: string } = {}) {
+export async function addProfile(contactId: string, name: string, language: PatientLang, opts: { provisionalClinicId?: string } = {}) {
   return db.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT "id" FROM "Contact" WHERE "id" = ${contactId} FOR UPDATE`;
     const provisional = opts.provisionalClinicId;

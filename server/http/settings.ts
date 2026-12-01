@@ -1,3 +1,4 @@
+import { PATIENT_LANGS } from '@rem/core';
 import { Router } from 'express';
 import { z } from 'zod';
 import { auditRequest } from '../audit';
@@ -20,7 +21,7 @@ const ClinicIn = z.object({
   address: clean(300).pipe(z.string().min(1)),
   city: clean(80).optional(),
   timezone: z.string().refine(validTimezone),
-  languages: z.array(z.string()).min(1).max(5),
+  languages: z.array(z.string()).min(1).max(PATIENT_LANGS.length),
   opdHours: OpdIn,
 });
 
@@ -32,7 +33,7 @@ settingsRouter.put('/clinic', guard('clinic.update'), async (req, res) => {
   const i = body.data;
   // OPD hours are required: the bot's honest "clinic is closed" line and the urgent escalation both depend on them.
   if (!validOpdHours(i.opdHours)) return void res.status(400).json({ error: 'invalid_request', fields: ['opdHours'] });
-  // Only the pilot's approved languages may be offered (rule 5: never a fallback language).
+  // Only offered languages (rule 5: never a fallback language).
   const languages = offerableLanguages(i.languages);
   if (!languages.length || languages.length !== new Set(i.languages).size) return void res.status(400).json({ error: 'invalid_request', fields: ['languages'] });
   const clinic = await updateClinicSettings(req.ctx!, { ...i, languages });

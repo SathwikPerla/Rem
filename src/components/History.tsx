@@ -1,5 +1,5 @@
+import { languageName } from '@rem/core';
 import { updatePatient } from '../core';
-import { LANG_NAME } from '../lib/i18n';
 import { adherence } from '../reminders';
 import { useStore } from '../state';
 import { simDate, simTime } from './ui';
@@ -23,7 +23,7 @@ export default function History() {
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-3 py-2">
               <div className="text-sm">
                 <span className="font-semibold">{p.name}</span>
-                <span className="text-slate-500"> · {p.phone ?? '—'} · {p.language ? LANG_NAME[p.language] : '—'}</span>
+                <span className="text-slate-500"> · {p.phone ?? '—'} · {p.language ? languageName(p.language) : '—'}</span>
               </div>
               <label className="flex items-center gap-1.5 text-xs text-slate-600" title="Simulates the patient's own choice. In the app the patient sets this by replying 'share with doctor' or 'stop sharing'.">
                 <input

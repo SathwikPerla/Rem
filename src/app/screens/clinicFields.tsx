@@ -1,5 +1,7 @@
 import type { ClinicSettings, Lang, OpdHours, Weekday } from '../client';
 import { LANGUAGE } from '../logic/labels';
+import { LanguageOptions } from '../ui/LanguageOptions';
+import { isExtraLang } from '@rem/core';
 import { copyToWeekdays, DEFAULT_WINDOW, TIMEZONES, WEEKDAYS } from '../logic/opd';
 import { Button, Field, inputClass } from '../ui/kit';
 
@@ -71,22 +73,30 @@ export function OpdEditor({ hours, set, error }: { hours: OpdHours; set: (h: Opd
 }
 
 export function LanguageFields({ draft, set, offered, errors }: { draft: ClinicDraft; set: (p: Partial<ClinicDraft>) => void; offered: Lang[]; errors: Errors }) {
-  const toggle = (l: Lang) => set({ languages: draft.languages.includes(l) ? draft.languages.filter((x) => x !== l) : [...draft.languages, l] });
+  const left = offered.filter((l) => !draft.languages.includes(l));
   return (
     <div className="space-y-4">
-      <fieldset>
-        <legend className="mb-1 text-base font-medium">Languages your patients read</legend>
-        <p className="mb-2 text-sm text-muted">Only languages Rem has approved messages for are listed. A patient’s messages are never sent in a different language.</p>
-        <div className="space-y-2">
-          {offered.map((l) => (
-            <label key={l} className="flex min-h-12 items-center gap-3 rounded-lg border border-slate-300 px-3">
-              <input type="checkbox" className="h-5 w-5 accent-emerald-700" checked={draft.languages.includes(l)} onChange={() => toggle(l)} />
-              <span className="text-base">{LANGUAGE[l].en}{l !== 'en' && <span className="ml-2 text-muted">{LANGUAGE[l].native}</span>}</span>
-            </label>
-          ))}
-        </div>
-        {errors.languages && <p role="alert" className="mt-1 text-sm text-rose-700">{errors.languages}</p>}
-      </fieldset>
+      <div>
+        <Field label="Languages your patients read" hint="A patient’s messages are never sent in a different language." error={errors.languages}>
+          {(id, d) => (
+            <select id={id} aria-describedby={d} aria-invalid={!!errors.languages} className={inputClass(!!errors.languages)} value="" disabled={!left.length} onChange={(e) => { if (e.target.value) set({ languages: [...draft.languages, e.target.value as Lang] }); }}>
+              <option value="">{left.length ? 'Add a language…' : 'All languages added'}</option>
+              <LanguageOptions languages={left} />
+            </select>
+          )}
+        </Field>
+        {draft.languages.length > 0 && (
+          <ul aria-label="Chosen languages" className="mt-2 space-y-2">
+            {draft.languages.map((l) => (
+              <li key={l} className="flex min-h-12 items-center justify-between gap-3 rounded-lg border border-slate-300 px-3">
+                <span className="text-base">{LANGUAGE[l].en}{l !== 'en' && <span className="ml-2 text-muted">{LANGUAGE[l].native}</span>}{isExtraLang(l) && <span className="ml-2 text-sm text-muted">computer-translated</span>}</span>
+                <button type="button" className="min-h-11 text-sm text-muted underline" aria-label={`Remove ${LANGUAGE[l].en}`} onClick={() => set({ languages: draft.languages.filter((x) => x !== l) })}>Remove</button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {offered.some(isExtraLang) && <p className="mt-2 text-sm text-muted">Computer-translated languages: only the prescription you send with “Send to patient” is written in them, translated by Sarvam and not checked by a native speaker. Rem sends no reminders or replies in them.</p>}
+      </div>
       <Field label="Time zone">
         {(id) => (
           <select id={id} className={inputClass()} value={draft.timezone} onChange={(e) => set({ timezone: e.target.value })}>

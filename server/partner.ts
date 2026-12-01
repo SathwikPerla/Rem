@@ -1,3 +1,4 @@
+import { coreLang } from '@rem/core';
 import { bareDoctorName, fill, type Lang } from '@rem/core';
 import { R } from './bot/lifecycleStrings';
 import { B } from './bot/strings';
@@ -58,7 +59,7 @@ export async function afterPlanSent(p: PatientRec): Promise<void> {
 /** The doctor replaced the partner: the old one gets the same neutral note as when a patient removes a helper. */
 async function flushPartnerChange(p: PatientRec) {
   if (!p.partnerPrevContactId) return;
-  const lang: Lang = p.partnerPrevLanguage ?? patientLanguage(p);
+  const lang: Lang = p.partnerPrevLanguage ? coreLang(p.partnerPrevLanguage) : patientLanguage(p);
   await enqueue({
     to: { contactId: p.partnerPrevContactId }, clinicId: p.clinicId, clinicPatientId: p.id, side: 'partner', language: lang, class: 'reply',
     text: fill(B[lang].partnerRemoved, { patient: firstName(patientName(p)) }), idempotencyKey: `partner-changed:${p.id}:${p.partnerPrevContactId}`,

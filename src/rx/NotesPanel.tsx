@@ -1,14 +1,16 @@
+import { isExtraLang, languageName, type PatientLang } from '@rem/core';
+import { LanguageOptions } from '../app/ui/LanguageOptions';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button, Card } from '../app/ui/kit';
 import { Icon } from '../app/ui/Icon';
 import { sessionPatient } from '../core';
 import { acceptAllNotes, addOwnNote, addPhoto, decideNote, editNote, handleDoctorText, organiseNotes, removePhoto } from '../engine';
 import { NOTE_GROUPS, NOTE_LABEL, PATIENT_GROUPS } from '../lib/consult';
-import { LANG_NAME, planLine, reminderLine } from '../lib/i18n';
+import { planLine, reminderLine } from '../lib/i18n';
 import { itemStatus } from '../lib/item';
 import { patientFromTalk } from '../lib/patientFromTalk';
 import { useStore } from '../state';
-import type { Item, Lang, NoteGroup, SessionNote, SessionPhoto } from '../types';
+import type { Item, NoteGroup, SessionNote, SessionPhoto } from '../types';
 
 /** After the mic stops, this long for the last words to settle, then the form is filled: ready before the doctor adds the photo. */
 const SETTLE_MS = 800;
@@ -140,7 +142,7 @@ function NoteLine({ n, lang }: { n: SessionNote; lang?: string }) {
           </p>
         )}
         {toPatient && lang && lang !== 'en' && (
-          <p className="text-xs text-ink"><span className="font-medium">Patient gets ({LANG_NAME[lang as keyof typeof LANG_NAME]}):</span> {n.patientText ?? <span className="text-amber-900">sent as written</span>}</p>
+          <p className="text-xs text-ink"><span className="font-medium">Patient gets ({languageName(lang as PatientLang)}):</span> {n.patientText ?? <span className="text-amber-900">sent as written</span>}</p>
         )}
       </div>
       <button type="button" aria-label={`Edit: ${n.text}`} title="Edit" onClick={() => { setText(n.text); setEditing(true); }} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-muted hover:bg-surface-muted hover:text-ink"><Icon name="pencil" className="h-4 w-4" /></button>
@@ -240,31 +242,32 @@ export function Reminders({ items, lang }: { items: Item[]; lang?: string }) {
           </li>
         ))}
       </ul>
-      <p className="text-sm text-muted">
-        Daily on WhatsApp{lang ? ` in ${LANG_NAME[lang as keyof typeof LANG_NAME]}` : ''}, each medicine until its days run out, with a Taken button.
+      {isExtraLang(lang) ? <p className="text-sm text-amber-900">Rem sends no reminders in {languageName(lang)}. The patient gets the prescription once, when you send it from WhatsApp.</p> : <p className="text-sm text-muted">
+        Daily on WhatsApp{lang ? ` in ${languageName(lang as PatientLang)}` : ''}, each medicine until its days run out, with a Taken button.
         {!!noReminder.length && ` No reminder for ${noReminder.map((i) => i.name).join(', ')} (only when needed or tapering).`}
         {waiting > 0 && ` ${waiting} card${waiting === 1 ? '' : 's'} still need${waiting === 1 ? 's' : ''} you before ${waiting === 1 ? 'its' : 'their'} reminders are set.`}
         {' '}Foods and advice go once with the plan.
-      </p>
+      </p>}
     </div>
   );
 }
 
-const LANGS = Object.keys(LANG_NAME) as Lang[];
+/** Without a server (Practice) only the five languages Rem has its own text for. */
+const LANGS: PatientLang[] = ['en', 'hi', 'te', 'ta', 'kn'];
 
 /** No patient yet: the pad starts here. The same words as saying "New patient …", so the engine checks the number and language the same way. */
-export type StartPatient = (p: { name: string; phone: string; language: Lang }) => Promise<{ error: string; existingName?: string } | null>;
+export type StartPatient = (p: { name: string; phone: string; language: PatientLang }) => Promise<{ error: string; existingName?: string } | null>;
 
-function PatientEntry({ onStart }: { onStart?: StartPatient }) {
+function PatientEntry({ onStart, languages = LANGS }: { onStart?: StartPatient; languages?: PatientLang[] }) {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [lang, setLang] = useState<Lang | ''>('');
+  const [lang, setLang] = useState<PatientLang | ''>('');
   // Filled from what was said (patientFromTalk), never over what the doctor typed: a box changes only while it is empty or still holds
   // the value filled in before. The doctor checks the boxes and taps Start prescription.
   const transcript = useStore((s) => s.session.transcript);
   const heard = useStore((s) => s.session.heardLanguages);
   const found = useMemo(() => patientFromTalk(transcript, heard), [transcript, heard]);
-  const auto = useRef<{ name?: string; phone?: string; lang?: Lang }>({});
+  const auto = useRef<{ name?: string; phone?: string; lang?: PatientLang }>({});
   useEffect(() => {
     const a = auto.current;
     if (found.name) setName((cur) => (cur === '' || cur === a.name ? ((a.name = found.name), found.name!) : cur));
@@ -278,9 +281,9 @@ function PatientEntry({ onStart }: { onStart?: StartPatient }) {
   const ok = name.trim().length > 1 && /^[6-9]\d{9}$/.test(phone) && !!lang && !busy;
   const start = async (useName = name.trim()) => {
     setProblem(null);
-    if (!onStart) return void handleDoctorText(`New patient ${useName}, ${phone}, reminders in ${LANG_NAME[lang as Lang]}`);
+    if (!onStart) return void handleDoctorText(`New patient ${useName}, ${phone}, reminders in ${languageName(lang as PatientLang)}`);
     setBusy(true);
-    const r = await onStart({ name: useName, phone, language: lang as Lang });
+    const r = await onStart({ name: useName, phone, language: lang as PatientLang });
     setBusy(false);
     if (r) setProblem(r);
   };
@@ -289,16 +292,16 @@ function PatientEntry({ onStart }: { onStart?: StartPatient }) {
     <form aria-label="Patient" className="mt-2 flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); if (ok) void start(); }}>
       <input aria-label="Patient name" placeholder="Patient name" className={`min-h-11 min-w-40 flex-[2] rounded-lg border border-slate-300 bg-white px-3 text-base${autoRing(filled.includes('name'))}`} value={name} onChange={(e) => setName(e.target.value)} />
       <input aria-label="Patient phone" placeholder="Phone number" inputMode="numeric" className={`num min-h-11 min-w-36 flex-[1.4] rounded-lg border border-slate-300 bg-white px-3 text-base${autoRing(filled.includes('phone'))}`} value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))} />
-      <select aria-label="Reminder language" className={`min-h-11 rounded-lg border border-slate-300 bg-white px-2 text-base${autoRing(filled.includes('language'))}`} value={lang} onChange={(e) => setLang(e.target.value as Lang)}>
+      <select aria-label="Reminder language" className={`min-h-11 rounded-lg border border-slate-300 bg-white px-2 text-base${autoRing(filled.includes('language'))}`} value={lang} onChange={(e) => setLang(e.target.value as PatientLang)}>
         <option value="">Language</option>
-        {LANGS.map((l) => <option key={l} value={l}>{LANG_NAME[l]}</option>)}
+        <LanguageOptions languages={languages} label={languageName} />
       </select>
       <Button type="submit" variant="primary" disabled={!ok} className="whitespace-nowrap">{busy ? 'Adding…' : 'Start prescription'}</Button>
     </form>
     {filled.length > 0 && (
       <p role="status" className="mt-1 text-sm text-muted">
         Filled from the conversation: {filled.join(', ')}
-        {filled.includes('language') && found.languageFrom === 'spoken' && found.language ? ` (most of it was heard in ${LANG_NAME[found.language]})` : ''}. Check, then tap Start prescription.
+        {filled.includes('language') && found.languageFrom === 'spoken' && found.language ? ` (most of it was heard in ${languageName(found.language)})` : ''}. Check, then tap Start prescription.
       </p>
     )}
     {problem && (
@@ -321,7 +324,7 @@ function PatientEntry({ onStart }: { onStart?: StartPatient }) {
  * "What to do" go to the patient with the plan (shown in the read-back first, rule 2). An accepted follow-up or routine with a time becomes a
  * card, and so a reminder. Fills by itself when listening stops or a photo is added; the doctor can also ask for it.
  */
-export default function NotesPanel({ doctorName, onStartPatient, patientNote, onEnd, canEnd, endNote }: { doctorName?: string; onStartPatient?: StartPatient; patientNote?: string | null; onEnd?: () => void; canEnd?: boolean; endNote?: string | null }) {
+export default function NotesPanel({ doctorName, languages, onStartPatient, patientNote, onEnd, canEnd, endNote }: { doctorName?: string; languages?: PatientLang[]; onStartPatient?: StartPatient; patientNote?: string | null; onEnd?: () => void; canEnd?: boolean; endNote?: string | null }) {
   const session = useStore((s) => s.session);
   const listening = useStore((s) => s.ui.listening);
   const busy = useStore((s) => !!s.ui.transcribing);
@@ -353,7 +356,7 @@ export default function NotesPanel({ doctorName, onStartPatient, patientNote, on
           <h2 className="text-lg font-semibold text-ink">Prescription</h2>
           <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 text-sm">
             <dt className="text-muted">Prescribed by</dt><dd className="font-medium text-ink">{doctorName ?? 'You'}</dd>
-            <dt className="text-muted">For</dt><dd className="font-medium text-ink">{patient ? <>{patient.name}{patient.phone && <span className="num font-normal text-muted"> · ending {patient.phone.slice(-4)}</span>}{lang ? <span className="font-normal text-muted"> · {LANG_NAME[lang]}</span> : null}</> : <span className="font-normal text-muted">Enter the patient below, or say “New patient …”</span>}</dd>
+            <dt className="text-muted">For</dt><dd className="font-medium text-ink">{patient ? <>{patient.name}{patient.phone && <span className="num font-normal text-muted"> · ending {patient.phone.slice(-4)}</span>}{lang ? <span className="font-normal text-muted"> · {languageName(lang)}</span> : null}</> : <span className="font-normal text-muted">Enter the patient below, or say “New patient …”</span>}</dd>
             <dt className="text-muted">Date</dt><dd className="text-ink">{today}</dd>
           </dl>
         </div>
@@ -361,7 +364,7 @@ export default function NotesPanel({ doctorName, onStartPatient, patientNote, on
           {status === 'working' ? (photos.length ? 'Reading…' : 'Filling in…') : 'Fill from conversation'}
         </Button>
       </div>
-      {!patient && <PatientEntry onStart={onStartPatient} />}
+      {!patient && <PatientEntry onStart={onStartPatient} languages={languages} />}
       {patient && patientNote && <p role="status" className="mt-2 rounded-lg bg-primary-soft px-3 py-2 text-sm font-medium text-emerald-900">{patientNote}</p>}
       <Photos />
       <p className="mt-2 text-sm text-muted">

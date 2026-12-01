@@ -1,3 +1,4 @@
+import { coreLang, type PatientLang } from '@rem/core';
 import type { OrganiseResult, VisitPayload, VisitResult } from './live';
 import type { ParseOutput } from './lib/parser';
 import { uid } from './lib/item';
@@ -14,7 +15,7 @@ export const io = {
   /** Stop the app talking (the doctor started a new input). */
   interrupt: () => {},
   /** Live mode: sorts the transcript and any prescription photos into notes on the server (Gemini). The result is only ever a proposal. */
-  organise: null as null | ((transcript: string, names: string[], extra?: { photos?: SessionPhoto[]; language?: Lang }) => Promise<OrganiseResult>),
+  organise: null as null | ((transcript: string, names: string[], extra?: { photos?: SessionPhoto[]; language?: PatientLang }) => Promise<OrganiseResult>),
   /** Listening mode (Live Rx voice): the mic hears the whole consultation, so speech only writes things down; it never commands or answers. */
   ambient: false,
   /** The read-back sheet is open: what is heard is still written down, but the cards under review do not change. */
@@ -70,7 +71,7 @@ export function editSessionPatient(patch: NonNullable<Session['draft']>) {
   else patchSession((x) => ({ draft: { ...x.draft, ...patch } }));
 }
 
-export const partnerLang = (p: Patient): Lang => p.companion?.language ?? p.language ?? 'en';
+export const partnerLang = (p: Patient): Lang => p.companion?.language ?? coreLang(p.language);
 
 export const firstName = (p?: Patient) => p?.name.split(' ')[0] ?? 'the patient';
 

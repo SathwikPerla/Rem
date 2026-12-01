@@ -1,13 +1,8 @@
+import { LANGUAGES } from '@rem/core';
 import type { Consent, FlagKind, Lang, Priority, PlanItem } from '../client';
 
 /** The patient's language as the doctor sees it: English name plus the language's own script, so the doctor can check it with the patient. */
-export const LANGUAGE: Record<Lang, { en: string; native: string }> = {
-  en: { en: 'English', native: 'English' },
-  hi: { en: 'Hindi', native: 'हिन्दी' },
-  te: { en: 'Telugu', native: 'తెలుగు' },
-  ta: { en: 'Tamil', native: 'தமிழ்' },
-  kn: { en: 'Kannada', native: 'ಕನ್ನಡ' },
-};
+export const LANGUAGE = LANGUAGES;
 export const languageLabel = (l: Lang) => (l === 'en' ? 'English' : `${LANGUAGE[l].en} · ${LANGUAGE[l].native}`);
 
 export const CONSENT: Record<Consent, { word: string; tone: 'warn' | 'good' | 'bad' | 'neutral'; icon: 'clock' | 'check' | 'x' | 'ban' }> = {

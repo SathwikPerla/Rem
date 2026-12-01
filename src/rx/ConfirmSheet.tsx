@@ -1,3 +1,4 @@
+import { coreLang, isExtraLang, languageName, type PatientLang } from '@rem/core';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { groupPhone } from '../app/logic/phone';
 import { Banner, Button, Sheet } from '../app/ui/kit';
@@ -14,7 +15,7 @@ import { useStore } from '../state';
 import { previewReplaces, rxContext, type ReplaceLine } from './server';
 import { Reminders } from './NotesPanel';
 
-export interface Recipient { name: string; phone: string; language: Lang; partner?: { name: string; phone?: string; language: Lang } | null }
+export interface Recipient { name: string; phone: string; language: PatientLang; partner?: { name: string; phone?: string; language: Lang } | null }
 
 /** The "Replaces: ... from ..." and look-alike lines a read-back line carries (rule 2: the doctor sees what changes before it is sent). */
 const chosenNote = (it: Item) => {
@@ -73,7 +74,9 @@ export default function ConfirmSheet({ items, recipient, doctorName, optedIn, co
   const ready = blockers.length === 0 && unaccepted === 0 && seen && (!needsTick || tick) && replaces !== undefined && !busy;
   const why = blockers[0] ?? (unaccepted ? `Check the ${unaccepted} filled-in line${unaccepted === 1 ? '' : 's'} on the prescription and tap Accept all first. Tap Change.` : !seen ? 'Scroll to the end of the list to unlock Confirm.' : needsTick && !tick ? 'Tick that the patient agreed to get messages from Rem.' : replaces === undefined ? 'Checking what this plan replaces…' : null);
 
-  const lang = recipient.language;
+  // A machine-translated language is written by the server at send time: the read-back here is in English and says so.
+  const byHand = isExtraLang(recipient.language);
+  const lang = coreLang(recipient.language);
   const s = T[lang];
   const previewLines = useMemo(() => [
     ...[...items].sort((a, b) => ({ medicine: 0, routine: 1, followup: 2 })[a.type] - ({ medicine: 0, routine: 1, followup: 2 })[b.type]).map((it, i) => `${i + 1}. ${planLine(it, lang)}`),
@@ -99,10 +102,12 @@ export default function ConfirmSheet({ items, recipient, doctorName, optedIn, co
         <p className="text-xs font-semibold uppercase tracking-wide text-subtle">To</p>
         <p className="text-lg font-semibold text-ink">{recipient.name}</p>
         <p className="num text-base text-ink">{groupPhone(recipient.phone)}</p>
-        <p className="text-base text-muted">Reminders in {LANG_NAME[lang]}</p>
+        <p className="text-base text-muted">{byHand ? 'Prescription' : 'Reminders'} in {languageName(recipient.language)}</p>
         {recipient.partner && <p className="text-base text-muted">Partner {recipient.partner.name}{recipient.partner.phone ? <> · ending <span className="num">{recipient.partner.phone.slice(-4)}</span></> : null} · {LANG_NAME[recipient.partner.language]}</p>}
-        <p className="mt-1 text-sm text-ink">Also sent: this prescription as a message (SMS or WhatsApp, as set up), with a link to the PDF. On WhatsApp: the plan, then the reminders at each time.</p>
-        {!consentGiven && <p className="mt-1 text-sm text-amber-900">{recipient.name} will first be asked to agree on WhatsApp before the plan and reminders follow there.</p>}
+        {byHand
+          ? <p className="mt-1 text-sm text-amber-900">Rem sends nothing by itself in {languageName(recipient.language)}: no reminders, no replies, no PDF. You send the prescription from WhatsApp; it is computer-translated, so check it there before you press send.</p>
+          : <p className="mt-1 text-sm text-ink">Also sent: this prescription as a message (SMS or WhatsApp, as set up), with a link to the PDF. On WhatsApp: the plan, then the reminders at each time.</p>}
+        {!consentGiven && !byHand && <p className="mt-1 text-sm text-amber-900">{recipient.name} will first be asked to agree on WhatsApp before the plan and reminders follow there.</p>}
         <Button className="mt-2 w-full" onClick={onShowPatient}>Show to patient · Scan to connect</Button>
       </section>
 
@@ -135,16 +140,18 @@ export default function ConfirmSheet({ items, recipient, doctorName, optedIn, co
             {advice.map((n) => (
               <li key={n.id}>
                 <span className="font-medium">{n.group === 'avoid' ? 'Avoid' : n.group === 'eat' ? 'Eat' : 'Do'}:</span> {n.text}
-                {lang !== 'en' && <span className="block text-sm text-muted">{LANG_NAME[lang]}: {n.patientText ?? 'no translation, sent as written'}</span>}
+                {recipient.language !== 'en' && <span className="block text-sm text-muted">{languageName(recipient.language)}: {n.patientText ?? (byHand ? 'translated when you send' : 'no translation, sent as written')}</span>}
               </li>
             ))}
           </ul>
         </section>
       )}
-      <section aria-label="Reminders that will be set" className="mt-3 rounded-lg border border-line p-3">
-        <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-subtle">Reminders that will be set when you confirm</p>
-        <Reminders items={items} lang={lang} />
-      </section>
+      {!byHand && (
+        <section aria-label="Reminders that will be set" className="mt-3 rounded-lg border border-line p-3">
+          <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-subtle">Reminders that will be set when you confirm</p>
+          <Reminders items={items} lang={lang} />
+        </section>
+      )}
       <div ref={end} className="h-px" aria-hidden />
 
       {needsTick && (
@@ -155,14 +162,14 @@ export default function ConfirmSheet({ items, recipient, doctorName, optedIn, co
       )}
 
       <div className="mt-3 flex flex-wrap gap-2">
-        <Button onClick={() => setPreview(!preview)} aria-expanded={preview}>Preview {recipient.name.split(' ')[0]}'s WhatsApp ({LANG_NAME[lang]})</Button>
+        <Button onClick={() => setPreview(!preview)} aria-expanded={preview}>Preview {recipient.name.split(' ')[0]}'s WhatsApp ({byHand ? 'English' : languageName(recipient.language)})</Button>
         <Button variant="ghost" onClick={() => { io.interrupt(); void speak(items.map(itemSentence).join(' '), 'en'); }}>Read aloud</Button>
         <Button variant="ghost" onClick={() => io.interrupt()}>Pause</Button>
         <Button variant="ghost" onClick={onChange}>Change</Button>
       </div>
       {preview && (
         <div aria-label="Preview of the patient's WhatsApp" className="keep-light mt-3 rounded-lg bg-[#efeae2] p-3">
-          <p className="mb-1 text-xs font-semibold text-slate-700">Preview only. Nothing has been sent.</p>
+          <p className="mb-1 text-xs font-semibold text-slate-700">Preview only. Nothing has been sent.{byHand ? ` The ${languageName(recipient.language)} message is shown after you confirm.` : ''}</p>
           <div className="whitespace-pre-wrap rounded-lg bg-[#d9fdd3] p-3 text-base text-slate-900">
             {[fill(s.greeting, { patient: recipient.name, doctor: doctorName }), ...previewLines, '', fill(s.planFooter, { taken: s.taken })].join('\n')}
           </div>

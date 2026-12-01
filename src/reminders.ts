@@ -1,3 +1,4 @@
+import { coreLang } from '@rem/core';
 import { addFlag, getPatient, now, partnerLang, pushMessages, updatePatient } from './core';
 import { classifyPartner, classifyPatient } from './lib/bot';
 import { T, fill, fmtLocal, followupReminderText, medLabel, planLine, reminderLine } from './lib/i18n';
@@ -27,7 +28,7 @@ const doctorName = () => store.get().doctor.name;
 type NewMsg = Omit<Message, 'id' | 'sentAt'>;
 
 function botMsg(p: Patient, to: 'patient' | 'partner', text: string, extra: Partial<NewMsg> = {}): NewMsg {
-  const language = to === 'partner' ? partnerLang(p) : p.language ?? 'en';
+  const language = to === 'partner' ? partnerLang(p) : coreLang(p.language);
   return { to, patientId: p.id, language, text, from: 'bot', ...extra };
 }
 
@@ -44,7 +45,7 @@ export function partnerIntro(p: Patient): NewMsg | null {
 }
 
 export function planMessages(p: Patient, visit: Visit): NewMsg[] {
-  const lang = p.language ?? 'en';
+  const lang = coreLang(p.language);
   const s = T[lang];
   const order = { medicine: 0, routine: 1, followup: 2 } as const;
   const items = [...visit.items].sort((a, b) => order[a.type] - order[b.type]);
@@ -68,7 +69,7 @@ export function planMessages(p: Patient, visit: Visit): NewMsg[] {
 function sendReminder(ev: DoseEvent, p: Patient, out: NewMsg[], at: number): DoseEvent {
   const it = findItem(ev);
   if (!it) return { ...ev, status: 'missed' };
-  const lang = p.language ?? 'en';
+  const lang = coreLang(p.language);
   if (!ev.tracked) {
     out.push(botMsg(p, 'patient', followupReminderText(it, doctorName(), lang)));
     return { ...ev, status: 'taken', remindersSent: 1 };
@@ -173,7 +174,7 @@ function flagQuestion(p: Patient, who: 'patient' | 'partner', text: string, emer
 export function patientReply(patientId: string, text: string, action?: ButtonAction, doseEventId?: string) {
   const p = getPatient(patientId);
   if (!p) return;
-  const lang = p.language ?? 'en';
+  const lang = coreLang(p.language);
   const s = T[lang];
   pushMessages([{ to: 'patient', patientId, language: lang, text, from: 'user' }]);
   const intent = action ?? classifyPatient(text);

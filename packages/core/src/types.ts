@@ -1,3 +1,4 @@
+import type { PatientLang } from './lib/languages';
 export type Lang = 'en' | 'hi' | 'te' | 'ta' | 'kn';
 export type Food = 'before' | 'after' | 'any';
 export type Slot = 'morning' | 'afternoon' | 'evening' | 'night' | 'bedtime' | 'custom';
@@ -38,7 +39,7 @@ export interface Patient {
   id: string;
   name: string;
   phone?: string;
-  language?: Lang;
+  language?: PatientLang;
   companion?: Companion;
   companionOn?: boolean;
   sharing: { allowedDoctorIds: string[] };

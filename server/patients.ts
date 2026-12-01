@@ -1,7 +1,7 @@
-import type { Lang } from '@rem/core';
+import type { Lang, PatientLang } from '@rem/core';
 import { encrypt, maskPhone, normalizePhone } from './crypto';
 import type { PartnerStatus } from './generated/client';
-import { patientLanguage, patientName, patientPhone } from './helpers';
+import { chosenLanguage, patientName, patientPhone } from './helpers';
 import { addProfile, ensureContact, patientInclude, ProfileLimitError, type PatientRec } from './people';
 import type { Ctx } from './policy';
 import { repo } from './tenant';
@@ -24,7 +24,7 @@ export function identityView(p: PatientRec, shared: boolean) {
     id: p.id,
     name: patientName(p),
     last4: phone.slice(-4),
-    language: patientLanguage(p),
+    language: chosenLanguage(p),
     consent: p.messagingConsent,
     sharing: shared,
     // T0: whether a partner is named (waiting for approval counts); nothing about who.
@@ -42,7 +42,7 @@ export async function sharingSet(ctx: Ctx, profileIds: string[]): Promise<Set<st
 export interface PatientInput {
   name: string;
   phone: string;
-  language: Lang;
+  language: PatientLang;
   companion?: { name: string; phone: string; language?: Lang };
   confirmName?: boolean;
   /** Put them on Today's list. */
@@ -60,7 +60,7 @@ export async function lookupPatient(ctx: Ctx, input: Pick<PatientInput, 'name' |
 
 type PartnerFields = {
   partnerStatus?: PartnerStatus; partnerContactId?: string | null; partnerNameEnc?: string | null; partnerLanguage?: Lang | null; partnerOptInAt?: Date | null;
-  partnerPrevContactId?: string | null; partnerPrevLanguage?: Lang | null;
+  partnerPrevContactId?: string | null; partnerPrevLanguage?: PatientLang | null;
 };
 
 export type UpsertResult =

@@ -44,7 +44,7 @@ Link: **http://127.0.0.1:5173** (local). Nothing is sent to a real phone.
 **DO:**
 - **Step 1, Clinic:** paste Your name, Clinic name, Clinic phone, Address, City → **Continue**.
 - **Step 2, Opening hours:** tick **Monday** → **Copy Monday to Tuesday–Friday** → **Continue**.
-- **Step 3, Languages:** tick **English**, **Hindi**, **Telugu** → **Save clinic**.
+- **Step 3, Languages:** open **Add a language…** (pause on the list so it shows), pick **English** (if it is not listed below already), then **Hindi**, then **Telugu** → **Save clinic**.
 - **Step 4, Alerts:** point at "Urgent alerts after clinic hours" → **Finish and open Rem**.
 
 **SAY:** "Clinic details once. Opening hours, so Rem can tell patients honestly when the clinic is closed. The languages my patients read. And urgent alerts reach me even after hours."

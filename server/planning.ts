@@ -1,10 +1,12 @@
+import { EXTRA_LANGS } from '@rem/core';
 import { db } from './db';
 import { hasOptIn } from './connect';
 import { env } from './config';
 import { log } from './log';
 import { loadPatient } from './people';
 import { sendConsentRequest, sendPlan } from './plan';
-import { removeLinks } from './supersede';
+import { applySupersede, removeLinks } from './supersede';
+import { sentByHandOnly } from './share/offered';
 import { sendRxSms } from './rxSms';
 
 /**
@@ -32,6 +34,9 @@ export async function dispatchVisit(visitId: string) {
   if (!visit || visit.status !== 'active' || visit.planSentAt) return;
   const p = await loadPatient(visit.clinicPatientId);
   if (!p) return;
+  // A machine-translated language: Rem sends nothing by itself (never another language, rule 5). The earlier plan is still replaced; the
+  // doctor sends this one by hand ("Send to patient").
+  if (sentByHandOnly(p.profile.language)) return void (await applySupersede(visit.id));
   // The prescription by SMS, once the patient agreed to messages (the doctor's tick or the QR join) and has not said no or withdrawn since.
   // Consent and reminders stay on WhatsApp.
   const smsOk = p.messagingConsent === 'given' || (p.messagingConsent === 'pending' && hasOptIn(p));
@@ -51,7 +56,7 @@ export async function releaseDuePlans(now = new Date()): Promise<number> {
     n++;
   }
   // A release that died half way (status active, consent given, never sent) is picked up again; every step is idempotent.
-  const stuck = await db.visit.findMany({ where: { status: 'active', planSentAt: null, undoUntil: { lte: new Date(now.getTime() - 60_000) }, clinicPatient: { messagingConsent: 'given' } }, take: 50, select: { id: true } });
+  const stuck = await db.visit.findMany({ where: { status: 'active', planSentAt: null, undoUntil: { lte: new Date(now.getTime() - 60_000) }, clinicPatient: { messagingConsent: 'given', profile: { language: { notIn: [...EXTRA_LANGS] } } } }, take: 50, select: { id: true } });
   for (const { id } of stuck) await dispatchVisit(id).catch((e) => log.error('dispatch_failed', e, { visitId: id }));
   return n;
 }

@@ -14,6 +14,7 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "templates": "tsx server/scripts/templates.ts",
+    "share-words": "tsx server/scripts/share-words.ts",
     "db:create": "tsx server/scripts/db-create.ts",
     "db:generate": "prisma generate",
     "db:seed": "tsx server/scripts/seed.ts",

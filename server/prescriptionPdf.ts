@@ -6,6 +6,7 @@ import { patientLanguage, patientName, patientPhone, visitItems } from './helper
 import { readNotes } from './healthDetails';
 import { loadPatient } from './people';
 import { dir, FONT, mixed } from './records';
+import { sentByHandOnly } from './share/offered';
 import { S } from './strings';
 
 export const prescriptionFile = (lang: Lang) => `prescription-${lang}.pdf`;
@@ -23,6 +24,8 @@ export async function buildPrescriptionPdf(clinicPatientId: string, visitId?: st
   if (!p) return null;
   const visit = await db.visit.findFirst({ where: { clinicPatientId, ...(visitId ? { id: visitId } : {}) }, orderBy: { date: 'desc' }, include: { doctor: true } });
   if (!visit) return null;
+  // No PDF in a machine-translated language: there is no font or checked text for it, and never another language (rule 5).
+  if (sentByHandOnly(p.profile.language)) return null;
   const lang = patientLanguage(p);
   const s = S[lang].rx;
   const t = T[lang];

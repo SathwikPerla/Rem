@@ -1,3 +1,4 @@
+import { type PatientLang } from '@rem/core';
 import { api } from '../api';
 import { io } from '../core';
 import type { ParseOutput } from '../lib/parser';
@@ -10,7 +11,7 @@ export interface RxPatient {
   id: string;
   name: string;
   phone: string;
-  language: Lang;
+  language: PatientLang;
   consent: 'pending' | 'given' | 'declined' | 'withdrawn';
   companion: { name: string; phone: string; language: Lang } | null;
 }
@@ -38,14 +39,14 @@ export async function connectCode(patientId: string): Promise<Connect | null> {
 }
 
 /** A patient the server does not know yet (dictated "new patient") is created when the doctor needs a code for them. */
-export async function ensurePatient(p: { name: string; phone: string; language: Lang }): Promise<{ id: string; consent: string } | 'name_mismatch' | null> {
+export async function ensurePatient(p: { name: string; phone: string; language: PatientLang }): Promise<{ id: string; consent: string } | 'name_mismatch' | null> {
   const r = await api<{ patient?: { id: string; consent: string }; error?: string }>('POST', '/api/patients', p);
   if (r.ok && r.data.patient) return r.data.patient;
   return r.status === 409 && r.data.error === 'name_mismatch' ? 'name_mismatch' : null;
 }
 
 /** Adds the patient to the clinic now (or finds them by number), so they are in Patients from the start of the prescription. */
-export async function createPatient(p: { name: string; phone: string; language: Lang }): Promise<
+export async function createPatient(p: { name: string; phone: string; language: PatientLang }): Promise<
   { ok: true; id: string; consent: string; created: boolean } | { ok: false; existingName?: string; error: string }> {
   const r = await api<{ patient?: { id: string; consent: string }; error?: string; existingName?: string }>('POST', '/api/patients', p);
   if (r.ok && r.data.patient) return { ok: true, id: r.data.patient.id, consent: r.data.patient.consent, created: r.status === 201 };
@@ -57,12 +58,13 @@ export async function patientConsent(patientId: string): Promise<string | null> 
   return r.ok ? r.data.patient.consent : null;
 }
 
-export type Share = { ok: true; phone: string; text: string } | { ok: false; error: string };
+export type Share = { ok: true; phone: string; text: string; translated?: boolean } | { ok: false; error: string; line?: string };
 
 /** The confirmed plan text and number for "Send on WhatsApp". */
 export async function shareVisit(visitId: string): Promise<Share> {
-  const r = await api<{ phone?: string; text?: string; error?: string }>('GET', `/api/visits/${visitId}/share`);
-  return r.ok && r.data.phone && r.data.text ? { ok: true, phone: r.data.phone, text: r.data.text } : { ok: false, error: r.data.error ?? 'failed' };
+  const r = await api<{ phone?: string; text?: string; translated?: boolean; error?: string; line?: string }>('GET', `/api/visits/${visitId}/share`);
+  if (r.ok && r.data.phone && r.data.text) return { ok: true, phone: r.data.phone, text: r.data.text, translated: r.data.translated };
+  return { ok: false, error: r.data.error ?? 'failed', line: r.data.line };
 }
 
 export const loadDictionary = async () => {
@@ -105,7 +107,7 @@ async function undo(visitId: string): Promise<'ok' | 'too_late' | 'failed'> {
   return r.ok ? 'ok' : r.status === 409 ? 'too_late' : 'failed';
 }
 
-async function organise(transcript: string, names: string[], extra: { photos?: SessionPhoto[]; language?: Lang } = {}): Promise<OrganiseResult> {
+async function organise(transcript: string, names: string[], extra: { photos?: SessionPhoto[]; language?: PatientLang } = {}): Promise<OrganiseResult> {
   const photos = (extra.photos ?? []).map(({ mime, data }) => ({ mime, data }));
   const r = await api<OrganiseResult>('POST', '/api/summarize', { transcript: transcript.slice(-60000), names, photos, language: extra.language });
   return r.ok ? r.data : { ok: false, reason: 'failed' };

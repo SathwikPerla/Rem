@@ -1,5 +1,5 @@
 import { startOfLocalDay } from '@rem/core';
-import { patientLanguage, patientName } from './helpers';
+import { chosenLanguage, patientName } from './helpers';
 import { inboxList } from './flags';
 import { clinicToday, identityView, sharingSet } from './patients';
 import { patientInclude } from './people';
@@ -41,7 +41,7 @@ export async function todayOverview(ctx: Ctx, now = new Date()) {
     },
     inbox: inbox.counts,
     today: listed.map((p) => ({ ...identityView(p, sharing.has(p.profileId)), planToday: visitsToday.some((v) => v.clinicPatientId === p.id) })),
-    sentToday: visitsToday.map((v) => ({ visitId: v.id, patientId: v.clinicPatientId, name: patientName(v.clinicPatient), language: patientLanguage(v.clinicPatient), consent: v.clinicPatient.messagingConsent, sent: v.planSentAt !== null, at: v.confirmedAt })),
+    sentToday: visitsToday.map((v) => ({ visitId: v.id, patientId: v.clinicPatientId, name: patientName(v.clinicPatient), language: chosenLanguage(v.clinicPatient), consent: v.clinicPatient.messagingConsent, sent: v.planSentAt !== null, at: v.confirmedAt })),
     waitingForConsent: waiting.map((p) => ({ patientId: p.id, name: patientName(p), hours: hoursAgo(p.consentRequestedAt!), overdue: now.getTime() - p.consentRequestedAt!.getTime() > 24 * HOUR })),
     heldPlans: held.map((v) => ({ visitId: v.id, patientId: v.clinicPatientId, name: patientName(v.clinicPatient), hours: hoursAgo(v.confirmedAt) })),
     numbers: { sent: visitsToday.filter((v) => v.planSentAt).length, missed: missed.filter((m) => sharing.has(m.clinicPatient.profileId)).length, questions: inbox.counts.P1 },

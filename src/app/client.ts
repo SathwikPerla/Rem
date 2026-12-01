@@ -1,3 +1,4 @@
+import type { PatientLang } from '@rem/core';
 import type { ConsultNote, PatientDetails as PatientHealth } from '../types';
 import { api, type ApiResult } from '../api';
 
@@ -7,7 +8,8 @@ import { api, type ApiResult } from '../api';
  */
 
 export type Role = 'OWNER' | 'FRONT_DESK';
-export type Lang = 'en' | 'hi' | 'te' | 'ta' | 'kn';
+/** Any language a patient can read (core lib/languages.ts). */
+export type Lang = PatientLang;
 export type Consent = 'pending' | 'given' | 'declined' | 'withdrawn';
 export type Priority = 'P0' | 'P1' | 'P2' | 'P3';
 export type FlagKind = 'emergency' | 'self_harm' | 'question' | 'directed' | 'voice' | 'missed' | 'streak' | 'delivery' | 'wrong_number' | 'declined' | 'opt_out' | 'data_request' | 'no_response' | 'pause_due';
@@ -33,7 +35,7 @@ export interface ClinicSettings {
   opdHours: OpdHours;
   status: 'PENDING' | 'ACTIVE' | 'SUSPENDED' | 'CLOSED';
   setup: { complete: boolean; missing: string[] };
-  pilotLanguages: Lang[];
+  offeredLanguages: Lang[];
   away: { state: 'off' | 'scheduled' | 'active'; from: string | null; until: string | null; delegate: string | null };
 }
 

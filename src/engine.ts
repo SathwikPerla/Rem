@@ -1,3 +1,4 @@
+import { EXTRA_LANGS, isExtraLang, languageName, type PatientLang } from '@rem/core';
 import { teachableWord } from './engine-guards';
 import { handSend } from './lib/handSend';
 import { flushNow } from './state';
@@ -30,6 +31,9 @@ export function detectLang(text: string): Lang | undefined {
 }
 
 const LANG_NAMES_RE = 'english|hindi|telugu|tamil|kannada';
+/** The patient's language as said or typed. With a server, the machine-translated languages can be named too (by their English names). */
+const patientLangIn = (text: string): PatientLang | undefined =>
+  detectLang(text) ?? (io.live ? EXTRA_LANGS.find((l) => new RegExp(`\\b${languageName(l)}\\b`, 'i').test(text)) : undefined);
 const YES_RE = /^(yes|yeah|yep|haan|han|ha|correct|right|ok|okay|theek hai|thik hai|sahi|avunu|aam|houdu)\b/;
 /**
  * Voice never sends on everyday chatter (PRODUCT_PLAN decision 9, F5): "theek hai", "okay send" and "haan" are what doctors say to staff all day.
@@ -175,7 +179,7 @@ const lastDigits = (phone?: string) => (phone ? phone.slice(-4).split('').join('
 function recipientsText(): string {
   const p = sessionPatient();
   if (!p) return '';
-  let t = `Messages go to ${p.name}, number ending ${lastDigits(p.phone)}, in ${LANG_NAME[p.language ?? 'en']}.`;
+  let t = `Messages go to ${p.name}, number ending ${lastDigits(p.phone)}, in ${languageName(p.language ?? 'en')}.`;
   if (p.companionOn && p.companion) t += ` Partner ${p.companion.name}, number ending ${lastDigits(p.companion.phone)}, in ${LANG_NAME[partnerLang(p)]}.`;
   return t;
 }
@@ -430,7 +434,7 @@ async function processText(raw: string, confidence: number) {
 async function newPatient(applied: string) {
   const body = applied.replace(/^.*?new patient[\s,.:-]*/i, '');
   const phone = extractPhone(body);
-  const lang = detectLang(body);
+  const lang = patientLangIn(body);
   const nameRaw = body
     .split(/[\d,.]|\b(?:reminders?|phone|number|mobile|language|in (?:english|hindi|telugu|tamil|kannada))\b/i)[0]
     .replace(/\b(name is|named|called)\b/i, '')
@@ -476,7 +480,7 @@ async function newPatient(applied: string) {
 }
 
 async function greetPatient(p: Patient, returning = false) {
-  await say(`${returning ? 'Returning patient' : 'New patient'} ${p.name}. Reminders in ${LANG_NAME[p.language ?? 'en']}. Go ahead with the prescription.`);
+  await say(`${returning ? 'Returning patient' : 'New patient'} ${p.name}. Reminders in ${languageName(p.language ?? 'en')}. Go ahead with the prescription.`);
 }
 
 async function companion(applied: string, p: string) {
@@ -831,7 +835,7 @@ async function answerPending(pending: Pending, p: string, n: string, applied: st
       return true;
     }
     case 'patient_language': {
-      const lang = detectLang(applied);
+      const lang = patientLangIn(applied);
       if (!lang) return false;
       editSessionPatient({ language: lang });
       patchSession({ pending: null });
@@ -1341,7 +1345,9 @@ export async function confirm() {
     patchSession({ phase: 'sent', pending: null, doneRequested: false, draft: undefined, createdPatientId: undefined, confirmName: undefined, hold: r.visitId && until > Date.now() ? { visitId: r.visitId, until } : undefined, sentVisitId: r.visitId });
     await say(r.consent === 'declined'
       ? `${p.name} has declined messages from Rem, so nothing will be sent.`
-      : `Sending to ${p.name}, number ending ${lastDigits(p.phone)}, in 10 seconds. Say cancel to stop.`);
+      : isExtraLang(p.language)
+        ? `Saved. Send it to ${p.name}, number ending ${lastDigits(p.phone)}, from WhatsApp. Rem sends nothing by itself in ${languageName(p.language)}. Say cancel to undo.`
+        : `Sending to ${p.name}, number ending ${lastDigits(p.phone)}, in 10 seconds. Say cancel to stop.`);
     return;
   }
   // A new visit replaces the pending doses of the same medicines from earlier visits.
@@ -1354,7 +1360,7 @@ export async function confirm() {
   pushMessages(planMessages(p, visit), at);
   patchSession({ phase: 'sent', sentVisitId: visit.id, pending: null, doneRequested: false, draft: undefined, createdPatientId: undefined });
   flushNow();
-  await say(`Plan sent to ${p.name} on WhatsApp in ${LANG_NAME[p.language ?? 'en']}.${p.companionOn && p.companion ? ` ${p.companion.name} has been told about their role.` : ''}`);
+  await say(`Plan sent to ${p.name} on WhatsApp in ${languageName(p.language ?? 'en')}.${p.companionOn && p.companion ? ` ${p.companion.name} has been told about their role.` : ''}`);
   tick();
 }
 

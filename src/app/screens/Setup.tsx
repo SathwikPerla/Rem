@@ -66,7 +66,7 @@ export default function Setup({ onFinish }: { onFinish: () => void }) {
         </Card>
       )}
       {step === 1 && <Card><OpdEditor hours={draft.opdHours} set={(h) => set({ opdHours: h })} error={errors.opdHours} /></Card>}
-      {step === 2 && <Card><LanguageFields draft={draft} set={set} offered={clinic?.pilotLanguages ?? ['en']} errors={errors} /></Card>}
+      {step === 2 && <Card><LanguageFields draft={draft} set={set} offered={clinic?.offeredLanguages ?? ['en']} errors={errors} /></Card>}
       {step === 3 && <div className="space-y-4"><p className="text-base text-muted">Your clinic is saved. One more thing: urgent messages from patients must reach you.</p><NotificationsCard /></div>}
 
       {formError && <p role="alert" className="mt-3 text-base text-rose-700">{formError}</p>}

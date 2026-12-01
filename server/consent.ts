@@ -1,4 +1,4 @@
-import { T, type Lang } from '@rem/core';
+import { T, coreLang, type Lang, type PatientLang } from '@rem/core';
 import { audit } from './audit';
 import { db } from './db';
 import type { ConsentAction, ConsentChannel, ConsentPurpose, ConsentState, Prisma } from './generated/client';
@@ -19,7 +19,7 @@ export interface ConsentInput {
   clinicId: string;
   purpose: ConsentPurpose;
   action: ConsentAction;
-  language: Lang;
+  language: PatientLang;
   channel: ConsentChannel;
   waMessageId?: string;
   /** Someone other than the profile's own phone gave it (the partner). */
@@ -31,10 +31,11 @@ export type Tx = Prisma.TransactionClient;
 /** The consent text row for this wording. If the wording changed since the last row, it becomes the next version, so a record always points at what was shown. */
 async function textRow(tx: Tx, c: Pick<ConsentInput, 'purpose' | 'language'>) {
   const { key, body } = TEXT[c.purpose];
-  const now = body(c.language);
-  const latest = await tx.consentText.findFirst({ where: { key, language: c.language }, orderBy: { version: 'desc' } });
+  const shown = coreLang(c.language); // consent wording exists in the five only
+  const now = body(shown);
+  const latest = await tx.consentText.findFirst({ where: { key, language: shown }, orderBy: { version: 'desc' } });
   if (latest && latest.body === now) return latest;
-  return tx.consentText.create({ data: { key, version: (latest?.version ?? 0) + 1, language: c.language, body: now } });
+  return tx.consentText.create({ data: { key, version: (latest?.version ?? 0) + 1, language: shown, body: now } });
 }
 
 export async function append(tx: Tx, c: ConsentInput) {

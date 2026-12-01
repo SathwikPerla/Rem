@@ -23,7 +23,7 @@ Every variable the code reads (`server/config.ts`, plus the few read elsewhere).
 | `OPS_ALERT_PHONE` | Rem on-call number (10 digits); gets `doctor_alert` when a P0 is unacknowledged at 30 min | `9XXXXXXXXX` | no (personal data: keep out of git) |
 | `OPS_METRICS_TOKEN` | Bearer token for `/metrics` and `/ops/alerts` (min 24 chars). Unset = both return 404 | `openssl rand -hex 24` | **yes** |
 | `GRIEVANCE_CONTACT` | Where a privacy complaint goes (shown in Help & privacy). Default `grievance@rem.health` | `grievance@rem.example.com` | no |
-| `PILOT_LANGUAGES` | Languages whose templates are approved and may be sent outside the 24 h window. Default `en,hi` | `en,hi` | no |
+| `PILOT_LANGUAGES` | Languages Rem has its own text for that are offered and may be sent outside the 24 h window. All five: `en,hi,te,ta,kn`. Default `en,hi` | `en,hi` | no |
 | `UNDO_HOLD_MS` | Server-held undo window, default `10000`. Leave it | `10000` | no |
 
 ## WhatsApp
@@ -50,7 +50,7 @@ Every variable the code reads (`server/config.ts`, plus the few read elsewhere).
 | `STT_PROVIDER` | `browser` (Chrome's built-in speech, default), `wispr` (Wispr Flow) or `sarvam` (Sarvam AI, Saaras v4). With `wispr` and a key, the Live Rx mic records each utterance and the server transcribes it (`POST /api/transcribe`, owner only), and patients' WhatsApp voice notes are transcribed (known patients only; the words get the same safety check as text and are never a command) | `wispr` | no |
 | `WISPR_API_KEY` | Wispr Flow API key (bearer). Server only: never sent to the browser, never logged. Unset = `/api/transcribe` answers 503 `stt_not_configured` and the app uses Chrome speech | | **yes** |
 | `WISPR_API_URL` | Wispr Flow API base URL, default `https://platform-api.wisprflow.ai/api/v1/dash` | | no |
-| `SARVAM_API_KEY` | Sarvam AI key (`api-subscription-key` header). Server only, never logged. Used when `STT_PROVIDER=sarvam`. No language is sent: Sarvam detects it. Clips over 30 s are split | | **yes** |
+| `SARVAM_API_KEY` | Sarvam AI key (`api-subscription-key` header). Server only, never logged. Used when `STT_PROVIDER=sarvam`; whenever it is set, the machine-translated patient languages are also offered (hand-sent prescription only). No language is sent: Sarvam detects it. Clips over 30 s are split | | **yes** |
 | `SARVAM_STT_MODE` | `translit` (default: any Indian language in Latin letters, which the parser reads), `codemix`, `transcribe`, `verbatim` or `translate` | `translit` | no |
 | `GOOGLE_TTS_API_KEY` | Optional Google Text-to-Speech key for patient voice notes. Unset = no voice notes | | **yes** |
 

@@ -3,6 +3,7 @@ import { noteIfForeign } from '../access';
 import { auditRequest } from '../audit';
 import { decrypt } from '../crypto';
 import { isPilotLang, patientName, patientPhone, patientView, visitItems } from '../helpers';
+import { isOfferedLang } from '../share/offered';
 import { patientInclude } from '../people';
 import { clinicToday, identityView, maskedPhone, sharingSet, upsertPatient } from '../patients';
 import { can, type Ctx } from '../policy';
@@ -16,7 +17,7 @@ export const patientsRouter = Router();
 export const PatientIn = z.object({
   name: clean(80).pipe(z.string().min(1)),
   phone: z.string().max(20),
-  language: z.string().refine(isPilotLang, 'language_not_available'),
+  language: z.string().refine(isOfferedLang, 'language_not_available'),
   companion: z.object({ name: clean(80).pipe(z.string().min(1)), phone: z.string().max(20), language: z.string().refine(isPilotLang, 'language_not_available').optional() }).optional(),
 });
 

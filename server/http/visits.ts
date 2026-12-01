@@ -1,4 +1,4 @@
-import { itemStatus, syncItem, type Item } from '@rem/core';
+import { itemStatus, syncItem, type Item, isExtraLang } from '@rem/core';
 import { z } from 'zod';
 import { auditRequest } from '../audit';
 import { decrypt, encrypt, waNumber } from '../crypto';
@@ -9,6 +9,8 @@ import { cancelVisit, undoUntil } from '../planning';
 import { findReplaced, linkKey, recordLinks, replacesView } from '../supersede';
 import { loadPatient, patientInclude } from '../people';
 import { planShareText } from '../plan';
+import { extraShareText } from '../share/extraShare';
+import { TranslateError } from '../share/sarvam';
 import { lookupPatient, upsertPatient } from '../patients';
 import { repo } from '../tenant';
 import { clean } from './clinic';
@@ -147,9 +149,18 @@ visitsRouter.get('/visits/:id/share', guard('visit.create'), async (req, res) =>
   if (!p || !contact?.phoneEnc || contact.erasedAt || p.deceasedAt) return void res.status(409).json({ error: 'no_phone' });
   if (contact.optedOutAt || p.numberLockedAt || p.messagingConsent === 'declined' || p.messagingConsent === 'withdrawn') return void res.status(409).json({ error: 'patient_said_no' });
   if (p.messagingConsent !== 'given' && !hasOptIn(p)) return void res.status(409).json({ error: 'no_consent' });
+  const language = p.profile.language;
+  let text: string;
+  try {
+    text = isExtraLang(language) ? await extraShareText(p, visit, visit.doctor, language) : planShareText(p, visit, visit.doctor);
+  } catch (e) {
+    if (!(e instanceof TranslateError)) throw e;
+    // Nothing is sent half translated: the doctor is told which line stopped it.
+    return void res.status(502).json({ error: e.reason === 'unsafe' ? 'translation_unsafe' : 'translation_unavailable', line: e.line });
+  }
   await auditRequest(req, 'visit.share_link', { targetType: 'Visit', targetId: id });
   res.setHeader('Cache-Control', 'no-store');
-  res.json({ phone: waNumber(decrypt(contact.phoneEnc)), text: planShareText(p, visit, visit.doctor) });
+  res.json({ phone: waNumber(decrypt(contact.phoneEnc)), text, ...(isExtraLang(language) ? { translated: true } : {}) });
 });
 
 /**

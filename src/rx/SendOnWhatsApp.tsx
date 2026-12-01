@@ -9,6 +9,8 @@ const WHY: Record<string, string> = {
   patient_said_no: 'This patient has said no to messages. Nothing can be sent.',
   no_phone: 'There is no usable phone number for this patient.',
   not_current: 'This prescription is no longer current.',
+  translation_unavailable: 'The translation service did not answer, so nothing was prepared. Try again.',
+  translation_unsafe: 'This line could not be translated safely, so nothing was prepared. Cancel and reword it, or choose another language.',
 };
 
 /** WhatsApp's own links: both open the patient's chat with the text typed, and the doctor presses send there. */
@@ -49,10 +51,10 @@ export default function SendOnWhatsApp({ visitId, name }: { visitId: string; nam
   if (!share.ok) {
     return (
       <div className="flex flex-wrap items-center gap-2">
-        <p role="status" className="text-sm text-muted">{WHY[share.error] ?? 'The WhatsApp message could not be prepared.'}</p>
+        <p role="status" className="text-sm text-muted">{WHY[share.error] ?? 'The WhatsApp message could not be prepared.'}{share.line ? <> Line: “{share.line}”</> : null}</p>
         {share.error === 'no_consent' && <Button variant="primary" className="w-full" onClick={() => void agreed()}>Patient agreed to get WhatsApp messages · Send to patient</Button>}
         {failed && <p role="alert" className="text-sm text-rose-700">Could not record that. Check the connection and try again.</p>}
-        {!WHY[share.error] && <Button onClick={() => { setShare(null); setAttempt((n) => n + 1); }}>Try again</Button>}
+        {(!WHY[share.error] || share.error.startsWith('translation_')) && <Button onClick={() => { setShare(null); setAttempt((n) => n + 1); }}>Try again</Button>}
       </div>
     );
   }
@@ -64,6 +66,7 @@ export default function SendOnWhatsApp({ visitId, name }: { visitId: string; nam
         <Button onClick={() => void navigator.clipboard?.writeText(share.text).then(() => setCopied(true))}>{copied ? 'Copied' : 'Copy message'}</Button>
         <a href={clickToChat(share.phone, share.text)} target="_blank" rel="noopener noreferrer" onClick={handSend.markOpened} className="text-sm text-muted underline">WhatsApp app did not open? Use the browser</a>
       </div>
+      {share.translated && <p className="text-sm text-amber-900">Computer-translated by Sarvam and not checked by a native speaker. Medicine names, numbers and times are as you confirmed them.</p>}
       <div className="whitespace-pre-wrap rounded-lg border border-line p-3 text-sm text-ink">{preview(share.text)}</div>
     </section>
   );

@@ -1,3 +1,4 @@
+import { type PatientLang } from '@rem/core';
 import { useSyncExternalStore } from 'react';
 import { api } from './api';
 import { io } from './core';
@@ -131,7 +132,7 @@ export async function loadMessages(patientId: string) {
 export type OrganiseResult = { ok: true; notes: ConsultNote[]; medicineQuotes: string[]; photoMedicines?: string[] } | { ok: false; reason: 'not_configured' | 'key_rejected' | 'rate_limited' | 'busy' | 'failed' };
 
 export interface VisitPayload {
-  patient: { name: string; phone: string; language: Lang; companion?: { name: string; phone: string; language?: Lang } };
+  patient: { name: string; phone: string; language: PatientLang; companion?: { name: string; phone: string; language?: Lang } };
   items: Item[];
   transcript: string;
   details?: PatientDetails;

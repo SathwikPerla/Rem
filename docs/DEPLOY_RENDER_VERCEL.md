@@ -20,6 +20,9 @@ browser ──> https://<app>.vercel.app ──(static files)
    DATABASE_URL='<neon url without -pooler>' DATA_KEY='<same>' HASH_KEY='<same>' npm run db:seed
    ```
 
+**After every update that adds a folder in `server/prisma/migrations/`**, run the `prisma migrate deploy` line again before (or right as)
+Render deploys the new code. `20261205000000_sarvam_languages` is one: without it the new code fails when it reads or saves languages.
+
 (Render Postgres works too: Render → New → Postgres → Free, then use its **External** URL above and its **Internal** URL on the service.
 Render's free database is deleted after 30 days.)
 
@@ -52,7 +55,8 @@ Keep them in a password manager. Never commit them or paste them in chat.
 | `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN` | from step 2 |
 | `DEMO_LOGIN_PHONE`, `DEMO_LOGIN_CODE` | e.g. `9000000001` and a 6-digit code you choose: how judges log in |
 | `LLM_PROVIDER`, `LLM_MODEL`, `LLM_API_KEY` | `gemini`, `gemini-3.5-flash-lite`, your Gemini key |
-| `STT_PROVIDER`, `SARVAM_API_KEY`, `SARVAM_STT_MODE` | `sarvam`, your Sarvam key, `translit` |
+| `STT_PROVIDER`, `SARVAM_API_KEY`, `SARVAM_STT_MODE` | `sarvam`, your Sarvam key, `translit` (the key also switches on the machine-translated patient languages) |
+| `PILOT_LANGUAGES` | `en,hi,te,ta,kn` to offer all of Rem's own languages |
 | `RX_CHANNEL`, `SMS_PROVIDER` | `sms`, `mock` (or `twilio` + the `TWILIO_*` values) |
 
 Do **not** set `PORT` (Render sets it), `ENABLE_DEV_ROUTES`, or `WHATSAPP_TOKEN` (unless you really connect Meta).

@@ -5,7 +5,7 @@
  * Terms (ai.google.dev/gemini-api/terms, read 2026-11-28): the Gemini API may not be used in clinical practice, and unpaid use may be read
  * by people and used for training. Demo with made-up patients only.
  */
-import { NOTE_GROUPS, groundConsult, type GroundedConsult, type Lang } from '@rem/core';
+import { NOTE_GROUPS, groundConsult, languageName, type GroundedConsult, type PatientLang } from '@rem/core';
 import { env } from './config';
 import { SYSTEM_PROMPT } from './consultPrompt';
 import { log } from './log';
@@ -27,17 +27,15 @@ const SCHEMA = {
 
 export const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'] as const;
 export interface ConsultPhoto { mime: (typeof PHOTO_TYPES)[number]; data: string }
-export interface ConsultExtra { photos?: ConsultPhoto[]; language?: Lang }
+export interface ConsultExtra { photos?: ConsultPhoto[]; language?: PatientLang }
 
 /** Takes the raw model call so tests can fake it. */
 export type ConsultCall = (transcript: string, signal: AbortSignal, extra?: ConsultExtra) => Promise<unknown>;
 
-const LANG_WORD: Record<Lang, string> = { en: 'English', hi: 'Hindi', te: 'Telugu', ta: 'Tamil', kn: 'Kannada' };
-
 /** The words the model reads: the transcript (or a note that there is none) and, for lines the patient gets, which language to use. */
 function inputText(transcript: string, extra: ConsultExtra): string {
   const n = extra.photos?.length ?? 0;
-  const lang = extra.language && extra.language !== 'en' ? `\nPatient language: ${LANG_WORD[extra.language]}. Give "patientText" for every eat, avoid and advice line.` : '\nPatient language: English. Leave "patientText" out.';
+  const lang = extra.language && extra.language !== 'en' ? `\nPatient language: ${languageName(extra.language)}. Give "patientText" for every eat, avoid and advice line.` : '\nPatient language: English. Leave "patientText" out.';
   return `Transcript:\n${transcript || '(nothing was recorded)'}\n\nPrescription photos attached: ${n}.${lang}`;
 }
 

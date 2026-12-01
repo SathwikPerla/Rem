@@ -1,3 +1,4 @@
+import { coreLang } from '@rem/core';
 import { T, type Item } from '@rem/core';
 import { db } from '../db';
 import type { Sender } from './sender';
@@ -16,7 +17,7 @@ export type DoseIntent = 'taken' | 'later' | 'skip';
 /** "Taken" for every slot the person is being asked about. */
 async function taken(c: MenuCtx, groups: Awaiting[], now: Date) {
   const rec = groups[0].rec;
-  const lang = rec.profile.language;
+  const lang = coreLang(rec.profile.language);
   let said = false;
   for (const a of groups) {
     const r = await takeGroup(a.group.id, 'patient', now);
@@ -33,7 +34,7 @@ async function taken(c: MenuCtx, groups: Awaiting[], now: Date) {
 
 export async function applyDose(c: MenuCtx, intent: DoseIntent, groups: Awaiting[], now = new Date()) {
   const { rec, group } = groups[0];
-  const lang = rec.profile.language;
+  const lang = coreLang(rec.profile.language);
   if (intent === 'taken') return taken(c, groups, now);
   if (intent === 'later') {
     const r = await snoozeGroup(group, rec, now);
@@ -46,7 +47,7 @@ export async function applyDose(c: MenuCtx, intent: DoseIntent, groups: Awaiting
 /** A bare "ok" or "yes" is never counted as taken (rule 3): ask, with the two buttons. */
 export async function askTaken(c: MenuCtx, groups: Awaiting[]) {
   const { group, rec } = groups[0];
-  const lang = rec.profile.language;
+  const lang = coreLang(rec.profile.language);
   const time = slotTime(group.scheduledAt, rec.timezone, lang);
   await c.say(fill(B[lang].askTaken, { time }), { cp: rec, lang, buttons: [{ id: `dose:${group.id}:taken`, title: T[lang].taken }, { id: `dose:${group.id}:no`, title: B[lang].notYet }] });
 }
@@ -56,7 +57,7 @@ export async function doseButton(c: MenuCtx, groupId: string, action: string, se
   const group = await db.reminderGroup.findUnique({ where: { id: groupId }, include: { doseEvents: true } });
   const rec = group && sender.people.find((r) => r.id === group.clinicPatientId);
   if (!group || !rec || rec.messagingConsent !== 'given') return;
-  const lang = rec.profile.language;
+  const lang = coreLang(rec.profile.language);
   if (action === 'no') return void (await c.say(B[lang].noted, { cp: rec, lang }));
   const a = [{ group, rec, profileId: rec.profileId }];
   if (action === 'taken') return taken(c, a, now);

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { messageFor, patients, type Identity, type Lang } from '../client';
-import { LANGUAGE } from '../logic/labels';
+import { LanguageOptions } from '../ui/LanguageOptions';
 import { mobileDigits } from '../logic/phone';
 import { Button, Field, inputClass, Sheet } from '../ui/kit';
 
@@ -64,7 +64,7 @@ export default function AddPatientSheet({ languages, onClose, onAdded }: { langu
             {(id, d) => (
               <select id={id} aria-describedby={d} aria-invalid={!!errors.language} className={inputClass(!!errors.language)} value={language} onChange={(e) => setLanguage(e.target.value as Lang)}>
                 <option value="">Choose…</option>
-                {languages.map((l) => <option key={l} value={l}>{l === 'en' ? 'English' : `${LANGUAGE[l].en} · ${LANGUAGE[l].native}`}</option>)}
+                <LanguageOptions languages={languages} />
               </select>
             )}
           </Field>

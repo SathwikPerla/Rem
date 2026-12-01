@@ -18,3 +18,4 @@ export * from './lib/safety';
 export * from './lib/schedule';
 export * from './lib/zone';
 export * from './templates';
+export * from './lib/languages';

@@ -1,7 +1,7 @@
 import { localParts, shiftDate, zonedToUtc, type Item } from '@rem/core';
 import { maskPhone } from './crypto';
 import { db } from './db';
-import { hasActivePartner, partnerLanguage, partnerName, patientLanguage, patientPhone, visitItems } from './helpers';
+import { hasActivePartner, partnerLanguage, partnerName, chosenLanguage, patientPhone, visitItems } from './helpers';
 import type { PatientRec } from './people';
 import { identityView } from './patients';
 import type { Ctx } from './policy';
@@ -61,7 +61,7 @@ export async function patientDetail(ctx: Ctx, p: PatientRec, shared: boolean, no
     patient: {
       ...identity,
       phone: maskPhone(patientPhone(p)),
-      language: patientLanguage(p),
+      language: chosenLanguage(p),
       canRead: p.canRead,
       partner: partnerView(p),
       pausedUntil: p.pausedUntil,

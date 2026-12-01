@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from './app';
 import { env } from './config';
 import { db } from './db';
-import { resetDemoLogin } from './session';
+import { resetDemoLogin, showLoginCode } from './session';
 import { buildWorld, resetDb } from './test/helpers';
 
 const app = createApp({ devRoutes: false });
@@ -38,6 +38,20 @@ describe('demo login (DEMO_LOGIN_PHONE + DEMO_LOGIN_CODE)', () => {
     await post('/api/auth/otp/request', { phone: '9000000002' }).expect(200);
     expect(await db.otpCode.count()).toBe(1);
     await post('/api/auth/otp/verify', { phone: '9000000002', code: '246810' }).expect(401);
+  });
+
+  it('shows the code in production only with SHOW_LOGIN_CODE=true', async () => {
+    expect(showLoginCode(true)).toBe(false);
+    Object.assign(env, { SHOW_LOGIN_CODE: 'true' });
+    try {
+      expect(showLoginCode(true)).toBe(true);
+      const demo = await post('/api/auth/otp/request', { phone: DEMO }).expect(200);
+      expect(demo.body.code).toBe('246810');
+      const other = await post('/api/auth/otp/request', { phone: '9000000002' }).expect(200);
+      await post('/api/auth/otp/verify', { phone: '9000000002', code: other.body.code }).expect(200);
+    } finally {
+      Object.assign(env, { SHOW_LOGIN_CODE: 'false' });
+    }
   });
 
   it('is off unless both settings are set', async () => {

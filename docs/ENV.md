@@ -20,6 +20,7 @@ Every variable the code reads (`server/config.ts`, plus the few read elsewhere).
 | `TRUST_PROXY_HOPS` | Proxies in front of the API, to find the visitor's real IP for rate limits. `1` (default) on Render/Railway/Cloud Run alone; `2` behind Vercel's `/api` rewrite too | `2` | no |
 | `RUN_WORKER_IN_API` | `true` = the worker's jobs run inside the API process (free hosting with one service, e.g. Render free). Never together with a separate worker. Default `false` | `true` | no |
 | `DEMO_LOGIN_PHONE`, `DEMO_LOGIN_CODE` | Hosted demo only (judges): this one 10-digit phone logs in with the fixed 6-digit code; no code is sent, other phones unchanged, 10 wrong tries per 10 min. Leave unset for real clinics | `9000000001`, `246810` | code: **yes** |
+| `SHOW_LOGIN_CODE` | Hosted demo only: `true` shows the login code on the login screen, in production too. **Anyone with the link can log in with any number** and see that account's data: made-up patients only | `false` | no |
 | `OPS_ALERT_PHONE` | Rem on-call number (10 digits); gets `doctor_alert` when a P0 is unacknowledged at 30 min | `9XXXXXXXXX` | no (personal data: keep out of git) |
 | `OPS_METRICS_TOKEN` | Bearer token for `/metrics` and `/ops/alerts` (min 24 chars). Unset = both return 404 | `openssl rand -hex 24` | **yes** |
 | `GRIEVANCE_CONTACT` | Where a privacy complaint goes (shown in Help & privacy). Default `grievance@rem.health` | `grievance@rem.example.com` | no |

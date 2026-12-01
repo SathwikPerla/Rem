@@ -69,11 +69,11 @@ let demoMisses: number[] = [];
 export const resetDemoLogin = () => { demoMisses = []; };
 
 /** Show the login code on the login screen: only when codes are not really sent (OTP_CHANNEL=console) and never in production. */
-export const showLoginCode = () => env.OTP_CHANNEL === 'console' && !isProd;
+export const showLoginCode = (prod: boolean = isProd) => env.SHOW_LOGIN_CODE === 'true' || (env.OTP_CHANNEL === 'console' && !prod);
 
 /** Creates and sends a login code. Returns false when the phone asked too often; otherwise the code itself when it is shown on screen. */
 export async function sendLoginCode(phone: string): Promise<false | { code?: string }> {
-  if (isDemoPhone(phone)) return {};
+  if (isDemoPhone(phone)) return showLoginCode() ? { code: env.DEMO_LOGIN_CODE } : {};
   const ph = lookupHash(phone);
   const recent = await db.otpCode.count({ where: { phoneHash: ph, createdAt: { gt: new Date(Date.now() - 10 * 60_000) } } });
   if (recent >= 3) return false;

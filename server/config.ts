@@ -33,6 +33,12 @@ const Env = z.object({
   DEMO_LOGIN_PHONE: z.preprocess((v) => (v === '' ? undefined : v), z.string().regex(/^[6-9]\d{9}$/).optional()),
   DEMO_LOGIN_CODE: z.preprocess((v) => (v === '' ? undefined : v), z.string().regex(/^\d{6}$/).optional()),
 
+  /**
+   * Hosted demo only: show the login code on the login screen, in production too. Anyone with the link can then log in with any number and
+   * see that account's data, so use it with made-up patients only.
+   */
+  SHOW_LOGIN_CODE: z.enum(['true', 'false']).default('false'),
+
   WHATSAPP_TOKEN: z.string().optional(),
   WHATSAPP_PHONE_NUMBER_ID: z.string().optional(),
   WHATSAPP_APP_SECRET: z.string().optional(),

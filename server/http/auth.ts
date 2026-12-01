@@ -11,7 +11,8 @@ import { publicRoute } from './guard';
 
 export const authRouter = Router();
 
-const otpLimiter = rateLimit({ windowMs: 60 * 60_000, limit: env.NODE_ENV === 'test' ? 1000 : 10, standardHeaders: true, legacyHeaders: false });
+// A demo that shows the code gets a higher limit: judges on one Wi-Fi share an IP.
+const otpLimiter = rateLimit({ windowMs: 60 * 60_000, limit: env.NODE_ENV === 'test' ? 1000 : env.SHOW_LOGIN_CODE === 'true' ? 200 : 10, standardHeaders: true, legacyHeaders: false });
 const phoneOf = (x: unknown) => (typeof x === 'string' ? normalizePhone(x) : null);
 
 authRouter.post('/otp/request', publicRoute, otpLimiter, async (req, res) => {
@@ -23,7 +24,7 @@ authRouter.post('/otp/request', publicRoute, otpLimiter, async (req, res) => {
   if (!(await canLogIn(phone))) return void reply();
   const sent = await sendLoginCode(phone);
   if (!sent) return void res.status(429).json({ error: 'too_many_requests' });
-  // Local and demo setups (OTP_CHANNEL=console, never production) show the code on the login screen instead of sending it.
+  // Local setups, and hosted demos with SHOW_LOGIN_CODE=true, show the code on the login screen.
   reply(sent.code);
 });
 

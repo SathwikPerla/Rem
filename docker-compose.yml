@@ -1,15 +1,14 @@
 # Local full stack in one command: Postgres, migrations + demo data, the API (with the built web app) and the worker.
-#   docker compose up --build            -> http://localhost:8080  (login codes are printed in the api log: `docker compose logs -f api`)
-#   Demo logins: 9000000001 (doctor, owner) and 9000000002 (front desk); any other number signs up as a new doctor.
-#   Your .env (if present) supplies the API keys (Gemini, Sarvam, Twilio, ...); the database, host and port below always win.
-#   REM_SEED=false docker compose up --build   -> no demo clinic
-#   docker compose up -d db              -> only Postgres, for `npm run dev` / `npm test` on the host, on port 5433 (not 5432, so it
-#   never clashes with a Postgres already installed on the machine):
-#   DATABASE_URL=postgresql://rem:rem@localhost:5433/rem_dev
-#   TEST_DATABASE_URL=postgresql://rem:rem@localhost:5433/rem_test   (created automatically by `npm test`)
+#   docker compose up -d                 -> http://localhost:8080  (the login code appears on the login screen)
+#   Demo logins: 9000000001 (doctor, owner; code 123456) and 9000000002 (front desk); any other number signs up as a new doctor.
+#   No .env file is needed. If there is one, it supplies the API keys (Gemini, Sarvam, Twilio, ...); the database, host and port below always win.
+#   REM_SEED=false docker compose up -d  -> no demo clinic
+#   REM_API_PORT=8090 docker compose up -d  -> if port 8080 is taken
 #   docker compose down                  -> stop (add -v to also delete the database volume)
-# Set REM_PG_PORT / REM_API_PORT if a port is taken. The values below are local-only placeholders: never use them anywhere real.
-# DATA_KEY / HASH_KEY are left unset on purpose: outside production the app uses its built-in development key (with a warning).
+#   The database is not published on the host, so nothing can clash with it. For `npm run dev` / `npm test` on the host:
+#   docker compose -f docker-compose.yml -f docker-compose.db-port.yml up -d db
+# The values below are local-only placeholders: never use them anywhere real.
+# DATA_KEY / HASH_KEY are blank on purpose: outside production the app uses its built-in development key (with a warning).
 x-app-env: &app-env
   DATABASE_URL: postgresql://rem:rem@db:5432/rem_dev
   # A host .env may say HOST=127.0.0.1 or point at a local database; inside the container these must be:
@@ -20,6 +19,13 @@ x-app-env: &app-env
   OPS_METRICS_TOKEN: local-only-ops-metrics-token-0123
   APP_ORIGIN: http://localhost:${REM_API_PORT:-8080}
   OTP_CHANNEL: console
+  # The login code is shown on the login screen (nobody has to read the logs), with room for many logins in a row.
+  SHOW_LOGIN_CODE: 'true'
+  # The demo doctor always has the same code and can log in as often as needed.
+  DEMO_LOGIN_PHONE: '9000000001'
+  DEMO_LOGIN_CODE: '123456'
+  DATA_KEY: ''
+  HASH_KEY: ''
   PRIVACY_URL: http://localhost/privacy
   # No WHATSAPP_TOKEN / WHATSAPP_PHONE_NUMBER_ID: mock mode (messages are stored as sent, nothing leaves the machine).
   # K_SERVICE is unset and NODE_ENV=development so the local keys and dev routes are allowed here; real deployments use NODE_ENV=production.
@@ -28,6 +34,8 @@ x-app-env: &app-env
 
 x-app: &app
   build: { context: ., target: runtime }
+  # Always build from the code in this folder, so `up -d` never starts an older image after the code changes (cached, so it is quick).
+  pull_policy: build
   restart: unless-stopped
   # API keys from your .env (optional file). Everything under `environment` overrides it.
   env_file:
@@ -45,8 +53,6 @@ services:
       POSTGRES_USER: rem
       POSTGRES_PASSWORD: rem
       POSTGRES_DB: rem_dev
-    ports:
-      - '${REM_PG_PORT:-5433}:5432'
     volumes:
       - rem-pgdata:/var/lib/postgresql
     healthcheck:
@@ -58,11 +64,13 @@ services:
   # Applies the migrations, then (unless REM_SEED=false) adds the demo clinic. The seed is idempotent: restarting never duplicates it.
   migrate:
     build: { context: ., target: migrate }
+    pull_policy: build
     command: ['sh', '-c', 'node_modules/.bin/prisma migrate deploy && if [ "$$REM_SEED" != "false" ]; then node_modules/.bin/tsx server/scripts/seed.ts; fi']
-    environment:
-      DATABASE_URL: postgresql://rem:rem@db:5432/rem_dev
-      NODE_ENV: development
-      REM_SEED: ${REM_SEED:-true}
+    # Same settings as the app, so the demo data is written with the keys the app reads it with.
+    env_file:
+      - path: .env
+        required: false
+    environment: { <<: *app-env, REM_SEED: '${REM_SEED:-true}' }
     depends_on:
       db: { condition: service_healthy }
     restart: 'no'

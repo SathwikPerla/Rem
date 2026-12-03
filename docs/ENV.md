@@ -71,7 +71,7 @@ Every variable the code reads (`server/config.ts`, plus the few read elsewhere).
 | `REMINDER_SPEED` | Compresses reminder timing for live tests (60 = repeat every 15 s). Keep `1` | `1` |
 | `TEST_DATABASE_URL` | Database for `npm test` (name must contain `test`; it is wiped) | `postgresql://rem:rem@localhost:5432/rem_test` |
 | `REM_API_URL` | Where the Vite dev server proxies `/api` and `/webhook` | `http://127.0.0.1:8787` |
-| `REM_PG_PORT`, `REM_API_PORT` | docker-compose host ports | `5432`, `8080` |
+| `REM_PG_PORT`, `REM_API_PORT` | docker-compose host ports (the database is published only with `docker-compose.db-port.yml`) | `5433`, `8080` |
 
 `K_SERVICE` is set by Cloud Run itself and is only read to detect production. `.env` is loaded automatically for local runs (existing environment variables win).
 

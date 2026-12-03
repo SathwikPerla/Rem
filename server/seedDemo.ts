@@ -26,7 +26,7 @@ export async function seedDemo() {
     owner?.memberships[0]?.clinicId ??
     (
       await db.clinic.create({
-        data: { name: 'Demo Clinic', displayName: 'Demo Clinic', phone: '9000000100', city: 'Hyderabad', languages: ['en', 'hi', 'te'], opdHours: OPD_HOURS, status: 'ACTIVE' },
+        data: { name: 'Demo Clinic', displayName: 'Demo Clinic', phone: '9000000100', address: '12 Demo Street', city: 'Hyderabad', languages: ['en', 'hi', 'te'], opdHours: OPD_HOURS, status: 'ACTIVE' },
       })
     ).id;
   owner ??= await db.user.create({ data: { name: 'Dr. Demo Owner', phoneHash: lookupHash(DEMO.ownerPhone), phoneEnc: encrypt(DEMO.ownerPhone) }, include: { memberships: true } });

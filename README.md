@@ -1,8 +1,29 @@
 # Rem
 
-Voice-first prescription reminders. The doctor speaks once; Rem reads it back; only after the doctor confirms does the patient get the plan and WhatsApp-style reminders in their own language. No backend: everything is in the browser (localStorage).
+Voice-first prescription reminders. The doctor speaks once; Rem reads it back; only after the doctor confirms does the patient get the plan and WhatsApp-style reminders in their own language. The app has a server, a worker and a PostgreSQL database; one Docker command runs all of it locally.
 
-## Run
+## Run it locally (one command)
+
+Needs only [Docker Desktop](https://www.docker.com/products/docker-desktop/), running. No `.env` file, API key, Node or database setup.
+
+```bash
+git clone https://github.com/SathwikPerla/Rem.git
+cd Rem
+docker compose up -d
+```
+
+The first run downloads and builds everything, which takes a few minutes. Then open **http://localhost:8080** in Chrome (if the page does not load yet, wait a few seconds and refresh).
+
+**Log in:** enter **9000000001** (the demo doctor) and ask for the code. The code is **123456**, and it also appears on the login screen. Any other 10-digit mobile number signs up as a new doctor with an empty clinic; **9000000002** is the front desk.
+
+This starts Postgres, applies the database migrations, adds a demo clinic with made-up patients, and runs the app and its worker. Nothing is sent to any phone (mock messaging). Without API keys the AI form filling and server speech-to-text are off; dictation uses Chrome's built-in speech, and you can always type.
+
+- Stop: `docker compose down` (add `-v` to also delete the data).
+- Port 8080 already in use: `REM_API_PORT=8090 docker compose up -d`, then open http://localhost:8090.
+- Something not loading: `docker compose ps -a` and `docker compose logs api migrate`.
+- Open it as `localhost`, not `127.0.0.1`.
+
+## Develop the browser prototype
 
 ```bash
 npm install
@@ -86,22 +107,16 @@ One click runs a scripted case. It covers the 9 from the spec plus the remaining
 
 Same screen, with a **Demo (browser)** / **Live (server)** switch in the top bar. Live mode adds a backend, doctor login, real WhatsApp, a scheduler and a dashboard. Demo mode is unchanged and needs no server.
 
-## Quick start with Docker (one command)
+## Docker
 
-Needs only Docker Desktop running.
-
-```bash
-docker compose up --build        # or: npm run docker
-```
-
-Open http://localhost:8080. This starts Postgres, applies the migrations, adds a demo clinic, and runs the API (with the web app) and the worker. Log in as **9000000001** (doctor) or **9000000002** (front desk); any other number signs up as a new doctor with their own clinic. The login code is printed in the API log: `docker compose logs -f api`. API keys (Gemini, Sarvam, Twilio, ...) come from your `.env` if you have one; without it the app runs with mock messaging and no AI fill. Stop with `docker compose down` (add `-v` to delete the database). `REM_SEED=false` skips the demo clinic; `REM_API_PORT` / `REM_PG_PORT` change the ports (the database is published on 5433, so it never clashes with a local Postgres).
+See [Run it locally](#run-it-locally-one-command) at the top. `REM_SEED=false docker compose up -d` skips the demo clinic. If you have a `.env`, its API keys (Gemini, Sarvam, Twilio, ...) are used; the database, host and port settings in `docker-compose.yml` always win.
 
 ## Run it (mock WhatsApp: no Meta account needed)
 
 ```bash
 npm install
 # PostgreSQL 18 is needed. The defaults match docker-compose.yml (user rem, password rem):
-docker compose up -d db            # Postgres on localhost:5433 (then use port 5433 in DATABASE_URL / TEST_DATABASE_URL), or use your own Postgres (see .env.example)
+docker compose -f docker-compose.yml -f docker-compose.db-port.yml up -d db   # Postgres on localhost:5433 (use port 5433 in DATABASE_URL / TEST_DATABASE_URL), or use your own (see .env.example)
 cp .env.example .env
 npm run db:create                  # creates the rem_dev database if it is missing
 npm run db:deploy                  # applies the migrations

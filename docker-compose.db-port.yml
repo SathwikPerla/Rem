@@ -1,0 +1,8 @@
+# Developers only: also publish the database on the host (5433, so it never clashes with a Postgres already installed), for `npm run dev` / `npm test`.
+#   docker compose -f docker-compose.yml -f docker-compose.db-port.yml up -d db
+#   DATABASE_URL=postgresql://rem:rem@localhost:5433/rem_dev
+#   TEST_DATABASE_URL=postgresql://rem:rem@localhost:5433/rem_test   (created automatically by `npm test`)
+services:
+  db:
+    ports:
+      - '127.0.0.1:${REM_PG_PORT:-5433}:5432'

@@ -14,7 +14,7 @@ export type FlagKind = 'emergency' | 'self_harm' | 'question' | 'directed' | 'vo
 export type Outcome = 'called_patient' | 'sent_quick_reply' | 'asked_to_visit' | 'already_handled' | 'no_action' | 'other';
 
 export interface Me {
-  doctor: { id: string; name: string; clinic: string; languageProfile?: string; speech?: 'browser' | 'wispr' | 'sarvam' };
+  doctor: { id: string; name: string; clinic: string; languageProfile?: string; speech?: 'browser' | 'wispr' | 'sarvam'; aiFill?: boolean };
   role: Role;
 }
 

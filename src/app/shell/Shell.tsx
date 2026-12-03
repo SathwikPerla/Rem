@@ -212,8 +212,10 @@ function Interstitial() {
 }
 const fromRow = (r: FlagRow): FlagDetail => ({ ...r, patient: r.patient ? { ...r.patient, phone: '', language: null, partner: null } : null, windowClosesAt: null, quickReplies: [], note: null });
 
+const LIVE_URL = 'https://rem-iugo.onrender.com';
+
 function Banners() {
-  const { clinic } = useSession();
+  const { me, clinic } = useSession();
   const online = useOnline();
   const away = clinic?.away.state === 'active';
   return (
@@ -222,6 +224,13 @@ function Banners() {
         <div role="status" className="flex items-center gap-2 rounded-lg bg-offline px-4 py-3 text-base text-white">
           <Icon name="wifiOff" /> Offline. You can read what is on screen. Nothing can be sent or changed until you are back online.
         </div>
+      )}
+      {/* A copy run from GitHub has no API keys: say why the AI features do nothing, instead of letting them look broken. */}
+      {me?.role === 'OWNER' && me.doctor.aiFill === false && window.location.origin !== LIVE_URL && (
+        <Banner tone="warn" icon="alert" role="status" action={<a href={LIVE_URL} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-lg px-3 font-medium underline">Use the live link</a>}>
+          AI features are off on this copy because no API key is included (keys are never committed to GitHub). “Fill from conversation” and prescription photo reading will not work
+          {me.doctor.speech === 'browser' ? ', and speech uses only your browser' : ''}. Add your own key (see the README) or use the live link.
+        </Banner>
       )}
       {away && (
         <Banner tone="info" icon="calendar" role="status" action={<Link to={paths.settings()} className="inline-flex min-h-11 items-center rounded-lg px-3 font-medium underline">Change</Link>}>

@@ -5,6 +5,7 @@ import { db } from './db';
 import type { Clinic, FlagKind, FlagPriority, User } from './generated/client';
 import type { PatientRec } from './people';
 import { sttName } from './stt';
+import { consultConfigured } from './consult';
 
 export const firstName = (full: string): string => full.trim().split(/\s+/)[0] || full;
 
@@ -63,6 +64,8 @@ export function doctorView(u: User, clinic: Clinic) {
     personalDictionary: u.personalDictionary as { heard: string; correct: string }[],
     /** Which speech-to-text the dictation screen uses (never the key). */
     speech: sttName(),
+    /** Whether the server has an AI key for "Fill from conversation" (yes or no, never the key). */
+    aiFill: consultConfigured(),
   };
 }
 

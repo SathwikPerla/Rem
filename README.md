@@ -2,6 +2,12 @@
 
 Voice-first prescription reminders. The doctor speaks once; Rem reads it back; only after the doctor confirms does the patient get the plan and WhatsApp-style reminders in their own language. The app has a server, a worker and a PostgreSQL database; one Docker command runs all of it locally.
 
+## Try it
+
+**Live link (recommended): https://rem-iugo.onrender.com** has the AI features set up, so you do not need a key. It is on free hosting, so the first load can take about a minute. Use made-up patients only.
+
+**On your own computer:** see below. **No API keys are included in this repository** (we never commit them to GitHub), so on a local copy the AI form filling ("Fill from conversation", including reading a prescription photo) and server speech-to-text do not work unless you [add your own keys](#add-your-own-api-keys-optional).
+
 ## Run it locally (one command)
 
 Needs only [Docker Desktop](https://www.docker.com/products/docker-desktop/), running. No `.env` file, API key, Node or database setup.
@@ -16,7 +22,27 @@ The first run downloads and builds everything, which takes a few minutes. Then o
 
 **Log in:** enter **9000000001** (the demo doctor) and ask for the code. The code is **123456**, and it also appears on the login screen. Any other 10-digit mobile number signs up as a new doctor with an empty clinic; **9000000002** is the front desk.
 
-This starts Postgres, applies the database migrations, adds a demo clinic with made-up patients, and runs the app and its worker. Nothing is sent to any phone (mock messaging). Without API keys the AI form filling and server speech-to-text are off; dictation uses Chrome's built-in speech, and you can always type.
+This starts Postgres, applies the database migrations, adds a demo clinic with made-up patients, and runs the app and its worker. Rem sends nothing to any phone by itself (mock messaging).
+
+### Add your own API keys (optional)
+
+Why some features do not work on a local copy: they call paid or account-based services (Google Gemini, Sarvam AI), and our keys are not in this repository. The app still runs: dictation uses Chrome's built-in speech, and you can always type the medicines.
+
+To switch the AI features on, create a file named `.env` in the `Rem` folder with your own keys:
+
+```bash
+# AI form filling and prescription photo (key from https://aistudio.google.com/apikey)
+LLM_PROVIDER=gemini
+LLM_MODEL=gemini-3.5-flash-lite
+LLM_API_KEY=your-gemini-key
+
+# Server speech-to-text for Indian languages (key from https://dashboard.sarvam.ai)
+STT_PROVIDER=sarvam
+SARVAM_STT_MODE=translit
+SARVAM_API_KEY=your-sarvam-key
+```
+
+Then run `docker compose up -d` again. Either block can be used on its own. What you say or upload is sent to that provider, so use made-up patients only.
 
 - Stop: `docker compose down` (add `-v` to also delete the data).
 - Port 8080 already in use: `REM_API_PORT=8090 docker compose up -d`, then open http://localhost:8090.
